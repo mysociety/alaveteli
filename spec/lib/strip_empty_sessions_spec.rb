@@ -13,18 +13,18 @@ RSpec.describe StripEmptySessions do
   end
 
   let(:application_response_headers) do
-    { 'Content-Type' => 'text/html',
-      'Set-Cookie' => 'mykey=f274c61a35320c52d45; path=/; HttpOnly'.freeze }
+    { 'content-type' => 'text/html',
+      'set-cookie' => 'mykey=f274c61a35320c52d45; path=/; HttpOnly'.freeze }
   end
 
   let(:no_set_cookie_header) do
-    { 'Content-Type' => 'text/html' }
+    { 'content-type' => 'text/html' }
   end
 
   let(:several_set_cookie_headers) do
-    { 'Content-Type' => 'text/html',
-      'Set-Cookie' => ['mykey=f274c61a35320c52d45; path=/; HttpOnly',
-                       'other=mydata'].join("\n").freeze }
+    { 'content-type' => 'text/html',
+      'set-cookie' => ['mykey=f274c61a35320c52d45; path=/; HttpOnly',
+                       'other=mydata'].freeze }
   end
 
   context 'there is meaningful data in the session' do
@@ -37,7 +37,7 @@ RSpec.describe StripEmptySessions do
     it 'does not prevent a cookie being set' do
       response = make_response(session_data, application_response_headers)
 
-      expect(response.headers['Set-Cookie']).
+      expect(response.headers['set-cookie']).
         to eq('mykey=f274c61a35320c52d45; path=/; HttpOnly')
     end
   end
@@ -50,49 +50,36 @@ RSpec.describe StripEmptySessions do
 
     it 'does not strip any other header' do
       response = make_response(session_data, application_response_headers)
-      expect(response.headers['Content-Type']).to eq('text/html')
+      expect(response.headers['content-type']).to eq('text/html')
     end
 
     it 'strips the session cookie setting header ' do
       response = make_response(session_data, application_response_headers)
-      expect(response.headers['Set-Cookie']).to eq('')
+      expect(response.headers['set-cookie']).to eq('')
     end
 
     it 'strips the session cookie setting header even with a locale' do
       session_data['locale'] = 'en'
       response = make_response(session_data, application_response_headers)
-      expect(response.headers['Set-Cookie']).to eq('')
+      expect(response.headers['set-cookie']).to eq('')
     end
 
     it 'does not strip the session cookie setting for admins' do
       session_data['using_admin'] = 1
       response = make_response(session_data, application_response_headers)
 
-      expect(response.headers['Set-Cookie']).
+      expect(response.headers['set-cookie']).
         to eq('mykey=f274c61a35320c52d45; path=/; HttpOnly')
     end
 
     it 'strips only the session cookie setting header if there are several' do
       response = make_response(session_data, several_set_cookie_headers)
-      expect(response.headers['Set-Cookie']).to eq('other=mydata')
+      expect(response.headers['set-cookie']).to eq(['other=mydata'])
     end
 
     it 'does not add a set-cookie header if the application does not set it' do
       response = make_response(session_data, no_set_cookie_header)
-      expect(response.headers['Set-Cookie']).to eq(nil)
-    end
-
-    # Rack::Lint rejects an array here until Rack 3, so call the middleware
-    # directly rather than through Rack::MockRequest.
-    it 'strips the session cookie when Rack gives an array of cookies' do
-      app = ->(env) do
-        env['rack.session'] = session_data
-        [200, { 'set-cookie' => ['mykey=f274c61a35320c52d45; path=/',
-                                 'other=mydata'] }, ['content']]
-      end
-
-      _, headers, = described_class.new(app, key: 'mykey').call({})
-      expect(headers['set-cookie']).to eq(['other=mydata'])
+      expect(response.headers['set-cookie']).to eq(nil)
     end
   end
 end

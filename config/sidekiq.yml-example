@@ -6,9 +6,10 @@ production:
 
 :queues:
   - default
-  - xapian
-  - low
 
-:limits:
-  xapian: 1
-  low: 1
+:capsules:
+  xapian:
+    :concurrency: 1
+    :queues:
+      - xapian
+      - low
