@@ -169,8 +169,8 @@ gem 'money', '~> 7.1.1'
 gem 'mime-types', '< 4.0.0', require: false
 
 # Assets
-gem 'bootstrap-sass', '~> 2.3.2.2'
-gem 'sass-rails', '~> 5.0.8'
+gem 'bootstrap-sass', '~> 2.3.2.2', require: 'bootstrap-sass/engine'
+gem 'dartsass-sprockets', '~> 3.2.1'
 gem 'sprockets', '~> 3.7.5'
 # Modern Assets
 gem 'importmap-rails', '~> 2.2.3'
