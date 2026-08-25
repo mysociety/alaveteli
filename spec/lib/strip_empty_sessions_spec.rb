@@ -81,5 +81,18 @@ RSpec.describe StripEmptySessions do
       response = make_response(session_data, no_set_cookie_header)
       expect(response.headers['Set-Cookie']).to eq(nil)
     end
+
+    # Rack::Lint rejects an array here until Rack 3, so call the middleware
+    # directly rather than through Rack::MockRequest.
+    it 'strips the session cookie when Rack gives an array of cookies' do
+      app = ->(env) do
+        env['rack.session'] = session_data
+        [200, { 'set-cookie' => ['mykey=f274c61a35320c52d45; path=/',
+                                 'other=mydata'] }, ['content']]
+      end
+
+      _, headers, = described_class.new(app, key: 'mykey').call({})
+      expect(headers['set-cookie']).to eq(['other=mydata'])
+    end
   end
 end
