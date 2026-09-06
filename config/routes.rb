@@ -78,6 +78,13 @@ Rails.application.routes.draw do
   ##### Locales controller
   resource :locale, only: :update
 
+  ##### Sitemaps controller
+  get '/sitemap.xml' => 'sitemaps#show', as: :sitemap, format: false
+  get '/sitemap:number.xml.gz' => 'sitemaps#show',
+      as: :sitemap_file,
+      constraints: { number: /\d+/ },
+      format: false
+
   ##### AtiNetwork controller
   match '/access-to-information-around-the-world' => 'ati_network#showcase',
         as: :ati_network_showcase,
