@@ -523,7 +523,7 @@ spec/support/
 
 # Search in Alaveteli
 
-Alaveteli is moving from `xapian`, which it has used since its creation, to the `postgresql` database's own search.
+Alaveteli uses the postgresql database's search capabilities to progressively replace `xapian` that was used since its creation. As of v0.47, both options are still supported via a unified interface (see below).
 
 The goal is to simplify the code (by storing all data in a single place) by allowing to chain rails ORM calls directly after the search call itself. This avoids an expensive pattern where `xapian` (or another external search index) is first called, then checks need to be done in postgresql, eg. to verify permissions. It also simplifies deployment, as there is no need for a separate search tool to deploy and maintain.
 
@@ -548,7 +548,7 @@ For each set, there are 2 columns:
 
 #### raw_content
 
-`raw_content` (respectively `raw_admin_content`) stores plain text for a model instance, typically a concatenation of the various fields we want to be able to search. This field can be expensive to rebuild (eg. it can contain multiple ruby method calls, or even require pulling a file from S3).
+`raw_content` (respectively `raw_admin_content`) stores plain text for a model instance, typically a concatenation of the various fields we want to be able to search. This field can be expensive to rebuild (eg. it can contain multiple ruby method calls, or even require pulling a file from S3 and extract text content from it via an external program).
 
 It is kept in the database to back the "exact" search (using SQL `LIKE`, or `ILIKE` when `case_sensitive: false` is passed). A use case for this is finding all users whose email address uses `@somedomain.com`. It would be possible to get rid of this column, and implement an "exact" search using a SQL query for each model. This would not work for models that do not store all their content in the database (`FoiAttachment` for instance).
 
@@ -558,11 +558,11 @@ There is no index to back this search type at the moment (it would use the built
 
 `content_tsv` (resp. `admin_content_tsv`) stores the searchable data stemmed and tokenised according to the language used by the platform (or the specific content where multiple languages are used). postgresql uses `ts_vector` format for this.
 
-The `ts_vector` search system only searches words by their start (ie. it can search for `the_user@somedomain.com` if it is the full email address, but it won't match the domain only without some further custom preprocessing). This is the part that will match `requester`, `requesting`, etc... when searching for `request`. But it will not find `request` if the search has a typo, such as swapped letters.
+The `ts_vector` search system only searches words by their start (ie. it can search for `the_user@somedomain.com` if it is the full email address, but it won't match the domain only without some further custom preprocessing). This is the part that will match `requester`, `requesting`, etc... when searching for `request`. But it will not find `request` if the search has a typo, such as swapped letters, nor `quest` (a different word root).
 
 ## Semantic search
 
-There is currently no semantic search support. It would be relatively easy to add a vector column to the `search_documents` table, the harder part being to run the LLM to produce the vectors.
+There is currently no semantic search support. It would be easy to add a vector column to the `search_documents` table, the harder part being to run the LLM to produce the vectors.
 
 ## Usage
 
@@ -570,11 +570,23 @@ There is currently no semantic search support. It would be relatively easy to ad
 
 Updating the search index for an object is as simple as `object.reindex`, eg. `PublicBody.find(123).reindex`.
 
-It is possible to reindex the entire set of objects for a model with `PublicBody.reindex_all`. This will not remove existing entries, but overwrite them in batches. This means it is possible to reindex the entire dataset without service interruption.
+To reindex every searchable model, or one model, use the rake tasks:
 
-Beware though, that this operation can take several minutes to several days for larger setups when reindexing all `FoiAttachment`s for instance.
+```bash
+bin/rails reindex:all
+bin/rails 'reindex:all[FoiAttachment]'
+RESET=1 bin/rails reindex:missing
+```
 
-The preferred logic (after initial backfilling of the `search_documents` table) is to `.reindex` a model after it has had modifications that would affect its searchable content.
+Most models are rebuilt by one SQL statement inside the database (see `reindex_inside_db?`). It empties the model's search table and fills it again in one transaction, which blocks searches on that model until it commits. `reindex:missing` rebuilds these models in full too.
+
+Models that need Ruby code to build their content, such as `FoiAttachment`, are indexed in chunks. Existing entries are overwritten, not removed, so search keeps working during the run. For these models, `reindex:missing` only indexes records that have no search document yet.
+
+Each chunk of records runs in a new process, so memory use stays flat. The tasks record their progress in `tmp/reindex/`, so an interrupted run continues where it left off. Both tasks share this progress, so set `RESET=1` to start again, or to run `reindex:missing` after `reindex:all` has finished.
+
+Beware though, that a full reindex can take several minutes to several days for larger setups when reindexing all `FoiAttachment`s for instance.
+
+The preferred logic (after initial backfilling of the `search_documents` table) is to `.reindex` a model after it has had modifications that would affect its searchable content. At the moment, an `after_commit` rails hook calls `reindex_later`, which queues a `Search::ReindexJob` to do this.
 
 ### Defining what is indexed
 
@@ -587,11 +599,13 @@ Add a `searchable` definition on a model to make it searchable. It looks like th
              },
              admin_index: {
                # same logic as above
-             }
+             },
+             root: :info_request
 ```
 The above means:
 - `.name` (note the leading `.`) calls the ruby method `object.name` (which should return a string).
 - `home_page` uses the postgresql column directly (this is much faster, but less flexible)
+- `root` names the record a result belongs to, so hits on a message can be grouped under their request. Leave it out when the model is its own root.
 
 The letter that follows `A|B|C|D` defines the weights assigned to the field for the `ts_vector` value, with A being highest. This is used to rank results.
 
@@ -603,25 +617,29 @@ When you run `object.reindex`, the following happens:
 - the same process is done for the `admin_index` elements.
 - all fields are upserted in `search_documents`. postgresql automatically updates its indices to reflect the data in the table.
 
-There is nothing further to call for this data to be searchable.
+There is nothing further to call for this data to be searchable: the content is immediately visible in search results.
 
 ### Searching
 
 Searching through the entire database can be done with:
 
 ```ruby
-SearchDocument.newsearch("some text")
+SearchDocument.hybrid_search("some text")
 ```
-This returns a `ActiveRecord::Relation` of `SearchDocument` which can then be chained with rails ORM calls.
+This returns an `ActiveRecord::Relation` of `SearchDocument` which can then be chained with rails ORM calls.
 
 Searching for a single model is done with:
 ```ruby
-PublicBody.newsearch("some text")
+PublicBody.search_scope("some text", backend: :postgresql)
 ```
-It returns the same `ActiveRecord::Relation` of whatever model was used to call the search (`PublicBody` in this example.
+It returns the same `ActiveRecord::Relation` of whatever model was used to call the search (`PublicBody` in this example).
 
 The method takes optional keyword arguments:
-- `admin_mode` (default: `false`), set to `true` to search for content that is not public.
-- `exact_mode` (default: `false`), set to `true` to use the SQL `LIKE` search.
-- `language` (default: `nil`) pass a language to limit search to the given translation. This only makes sense for translated models, it won't return anything for untranslated models. By default, search in any language.
-- `limit` (default: 10) is pretty obvious. Setting the limit too low might prevent relevant results from being returned.
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `admin_mode` | `false` | Also search the admin-only index, ie. non-public content |
+| `exact_mode` | `false` | Also match the query as a raw substring, using a SQL `LIKE` search. |
+| `case_sensitive` | `true` | Only affects `exact_mode`; when `false` substrings match regardless of case. |
+| `language` | `nil` | Language for tokenising the query. Pass a language to limit search to the given translation. This only makes sense for translated models, it won't return anything for untranslated models. By default, search in any language. |
+| `limit` | `1000` | Cap on matched records. Setting the limit too low might prevent relevant results from being returned. For better search results, it is better to keep this `limit` relatively high, and to add a `.limit()` call, like: `PublicBody.search_scope("some text", backend: :postgresql).limit(10)`. |
