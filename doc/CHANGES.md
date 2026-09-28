@@ -2,6 +2,8 @@
 
 ## Highlighted Features
 
+* Add request and authority results to site search with the PostgreSQL search
+  backend (Graeme Porteous)
 * Fix Pro request form losing drafts and missing validation (Graeme Porteous)
 * Set a canonical URL for attachments so search engines index the URL without
   query params (Gareth Rees)
