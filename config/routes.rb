@@ -762,11 +762,13 @@ Rails.application.routes.draw do
 
   #### Admin::IncomingMessages::RedeliveriesController
   #### Admin::IncomingMessages::ErasuresController
+  #### Admin::IncomingMessages::ProminenceController
   namespace :admin do
     resources :incoming_messages, only: [] do
       scope module: :incoming_messages do
         resource :redelivery, only: [:create]
         resources :erasures, only: [:create]
+        resource :prominence, controller: :prominence, only: [:update]
       end
     end
   end
@@ -782,6 +784,9 @@ Rails.application.routes.draw do
       resources :erasures,
                 controller: 'admin/outgoing_messages/erasures',
                 only: [:create]
+      resource :prominence,
+               controller: 'admin/outgoing_messages/prominence',
+               only: [:update]
     end
   end
   ####
