@@ -101,6 +101,88 @@ RSpec.describe IncomingMessage do
     it { is_expected.to eq(response_event) }
   end
 
+  describe '#update_and_log_event' do
+    let(:incoming_message) { FactoryBot.create(:incoming_message) }
+    let(:info_request) { incoming_message.info_request }
+
+    def last_event
+      info_request.info_request_events.last
+    end
+
+    it 'logs prominence and reason changes' do
+      incoming_message.update_and_log_event(
+        prominence: 'hidden', prominence_reason: 'just because'
+      )
+      expect(last_event.event_type).to eq('edit_incoming')
+      expect(last_event.params).to include(
+        old_prominence: 'normal',
+        prominence: 'hidden',
+        old_prominence_reason: nil,
+        prominence_reason: 'just because'
+      )
+    end
+
+    it 'logs the saved tag string' do
+      incoming_message.update_and_log_event(tag_string: 'foo  bar')
+      expect(last_event.params).
+        to include(old_tag_string: '', tag_string: 'foo bar')
+    end
+
+    it 'logs additional event data' do
+      incoming_message.update_and_log_event(
+        prominence: 'hidden', event: { editor: 'me' }
+      )
+      expect(last_event.params[:editor]).to eq('me')
+    end
+
+    it 'returns false and does not log an event if update fails' do
+      expect do
+        expect(incoming_message.update_and_log_event(prominence: nil)).
+          to eq(false)
+      end.to_not change { last_event }
+    end
+  end
+
+  describe '#update_and_log_event!' do
+    let(:incoming_message) { FactoryBot.create(:incoming_message) }
+    let(:info_request) { incoming_message.info_request }
+
+    def last_event
+      info_request.info_request_events.last
+    end
+
+    it 'updates and logs an edit_incoming event' do
+      incoming_message.update_and_log_event!(prominence_reason: 'just because')
+      expect(incoming_message.reload.prominence_reason).to eq('just because')
+      expect(last_event.event_type).to eq('edit_incoming')
+    end
+
+    it 'raises an exception if update fails' do
+      expect do
+        incoming_message.update_and_log_event!(prominence: nil)
+      end.to raise_error(ActiveRecord::RecordInvalid)
+    end
+
+    it 'does not log an event if update fails' do
+      expect do
+        incoming_message.update_and_log_event!(prominence: nil)
+      rescue ActiveRecord::RecordInvalid
+        # expected
+      end.to_not change { last_event }
+    end
+
+    it 'rolls back the update if logging fails' do
+      allow(incoming_message).to receive(:log_event).
+        and_raise(ActiveRecord::RecordInvalid)
+
+      expect do
+        incoming_message.update_and_log_event!(prominence: 'hidden')
+      rescue ActiveRecord::RecordInvalid
+        # expected
+      end.to_not change { incoming_message.reload.prominence }
+    end
+  end
+
   describe '#parse_raw_email!' do
     subject { message.parse_raw_email! }
 

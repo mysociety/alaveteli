@@ -26,6 +26,7 @@
 # Email: hello@mysociety.org; WWW: http://www.mysociety.org/
 
 class OutgoingMessage < ApplicationRecord
+  include Eventable
   include MessageProminence
   include Rails.application.routes.url_helpers
   include LinkToHelper
@@ -331,30 +332,6 @@ class OutgoingMessage < ApplicationRecord
     original_default = get_default_message.clone
     @default_letter = text
     self.body = get_default_message if raw_body == original_default
-  end
-
-  def update_and_log_event(event: {}, options: {}, **params)
-    options[:skip_body_logging] ||= false
-
-    old_tag_string = tag_string
-
-    return false unless update(params)
-
-    log_event(
-      'edit_outgoing',
-      event.merge(
-        outgoing_message_id: id,
-        old_body: options[:skip_body_logging] ? nil : body_previously_was,
-        body: options[:skip_body_logging] ? nil : raw_body,
-        body_changed: body_previously_changed?,
-        old_prominence: prominence_previously_was,
-        prominence: prominence,
-        old_prominence_reason: prominence_reason_previously_was,
-        prominence_reason: prominence_reason,
-        old_tag_string: old_tag_string,
-        tag_string: tag_string
-      )
-    )
   end
 
   private

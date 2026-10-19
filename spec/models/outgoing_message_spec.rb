@@ -2056,6 +2056,49 @@ RSpec.describe OutgoingMessage do
       end.to_not change { last_event }
     end
   end
+
+  describe '#update_and_log_event!' do
+    let(:outgoing_message) do
+      FactoryBot.create(:initial_request, tag_string: 'foo')
+    end
+
+    let(:info_request) { outgoing_message.info_request }
+
+    def last_event
+      info_request.info_request_events.last
+    end
+
+    it 'updates and logs an edit_outgoing event' do
+      outgoing_message.update_and_log_event!(prominence_reason: 'just because')
+      expect(outgoing_message.reload.prominence_reason).to eq('just because')
+      expect(last_event.event_type).to eq('edit_outgoing')
+    end
+
+    it 'raises an exception if update fails' do
+      expect do
+        outgoing_message.update_and_log_event!(prominence: nil)
+      end.to raise_error(ActiveRecord::RecordInvalid)
+    end
+
+    it 'does not log an event if update fails' do
+      expect do
+        outgoing_message.update_and_log_event!(prominence: nil)
+      rescue ActiveRecord::RecordInvalid
+        # expected
+      end.to_not change { last_event }
+    end
+
+    it 'rolls back the update if logging fails' do
+      allow(outgoing_message).to receive(:log_event).
+        and_raise(ActiveRecord::RecordInvalid)
+
+      expect do
+        outgoing_message.update_and_log_event!(prominence: 'hidden')
+      rescue ActiveRecord::RecordInvalid
+        # expected
+      end.to_not change { outgoing_message.reload.prominence }
+    end
+  end
 end
 
 RSpec.describe OutgoingMessage, " when making an outgoing message" do
