@@ -76,6 +76,9 @@ Rails.application.routes.draw do
 
   #####
 
+  ##### Locales controller
+  resource :locale, only: :update
+
   ##### Statistics controller
   get '/statistics' => 'statistics#index'
   get '/body_statistics' => redirect('/statistics#public_bodies'), :as => :public_bodies_statistics
