@@ -2,6 +2,7 @@
 
 ## Highlighted Features
 
+* Remove change password pretoken (Gareth Rees, Graeme Porteous)
 * Fix timeout on raw emails that landed in holding pen (Laurent Savaete, Graeme
   Porteous)
 * Publish an XML sitemap, so search engines can index the requests and
