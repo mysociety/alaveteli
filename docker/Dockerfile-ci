@@ -1,0 +1,23 @@
+# Image for running core and theme specs in CI. Build it with the core
+# version's config/packages in the build context.
+ARG RUBY_VERSION=4.0
+ARG DEBIAN=trixie
+FROM ruby:${RUBY_VERSION}-${DEBIAN}
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+# The base image has Ruby and its tools. Debian only ships pdftk as
+# pdftk-java, and trixie has no pdftk package. Migrations need pg_dump
+# to write db/structure.sql.
+COPY config/packages /tmp/packages
+RUN apt-get update -y && \
+    apt-get install -y --no-install-recommends \
+      exim4-daemon-light \
+      postgresql-client \
+      $(cut -d ' ' -f 1 /tmp/packages | \
+        grep -Ev '(^#|^$|wkhtml|bundler|^ruby|^rake|^irb$|^rdoc$)' | \
+        sed 's/^pdftk$/pdftk-java/') && \
+    rm -rf /var/lib/apt/lists/* /tmp/packages
+
+# CI jobs run as root in a workspace that another user owns.
+RUN git config --system --add safe.directory '*'
