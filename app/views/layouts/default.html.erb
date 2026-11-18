@@ -15,7 +15,7 @@
     <%= render :partial => 'layouts/favicon' %>
 
     <%= render :partial => 'general/stylesheet_includes' %>
-    <% if admin_session.valid? %>
+    <% if admin_navbar? %>
       <%= stylesheet_link_tag "admin", :title => "Main", :rel => "stylesheet" %>
     <% end %>
 
@@ -50,7 +50,7 @@
     <%= content_for :javascript_head %>
   </head>
   <body class="<%= yield :body_class -%> <% if @in_pro_area %>alaveteli-pro<% end %>">
-    <% if admin_session.valid? %>
+    <% if admin_navbar? %>
       <%= render :partial => 'admin_general/admin_navbar' %>
     <% end %>
     <div class="entirebody">
@@ -101,7 +101,7 @@
 
       <%= javascript_include_tag "application", nonce: true %>
 
-      <% if admin_session.valid? %>
+      <% if admin_navbar? %>
         <%= javascript_include_tag "bootstrap-dropdown", nonce: true %>
       <% end %>
 

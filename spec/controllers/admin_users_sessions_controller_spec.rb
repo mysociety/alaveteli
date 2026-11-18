@@ -14,6 +14,11 @@ RSpec.describe AdminUsersSessionsController do
       expect(session[:admin_id]).to eq(admin_user.id)
     end
 
+    it 'remembers the current admin login token' do
+      post :create, params: { id: target_user.id }
+      expect(session[:admin_login_token]).to eq(admin_user.login_token)
+    end
+
     it 'logs in as another user' do
       post :create, params: { id: target_user.id }
       expect(session[:user_id]).to eq(target_user.id)
@@ -72,33 +77,98 @@ RSpec.describe AdminUsersSessionsController do
   end
 
   describe 'DELETE #destroy' do
+    let(:login_as_session) do
+      {
+        admin_id: admin_user.id,
+        admin_login_token: admin_user.login_token,
+        user_circumstance: 'login_as'
+      }
+    end
+
     before do
+      allow(controller).to receive(:authenticate).and_call_original
       sign_in target_user
     end
 
     it 'clears the current admin' do
-      delete :destroy, session: { admin_id: admin_user.id }
+      delete :destroy, session: login_as_session
       expect(session[:admin_id]).to be_nil
+      expect(session[:admin_login_token]).to be_nil
     end
 
     it 'logs in as admin user' do
-      delete :destroy, session: { admin_id: admin_user.id }
+      delete :destroy, session: login_as_session
       expect(session[:user_id]).to eq(admin_user.id)
     end
 
     it 'sets the login token' do
-      delete :destroy, session: { admin_id: admin_user.id }
+      delete :destroy, session: login_as_session
       expect(session[:user_login_token]).to eq(admin_user.login_token)
     end
 
     it 'clears the user_circumstance' do
-      delete :destroy, session: { admin_id: admin_user.id }
+      delete :destroy, session: login_as_session
       expect(session[:user_circumstance]).to be_nil
     end
 
     it 'redirects to the target admin user page' do
-      delete :destroy, session: { admin_id: admin_user.id }
+      delete :destroy, session: login_as_session
       expect(response).to redirect_to(admin_user_path(target_user))
+    end
+
+    shared_examples 'does not revert' do
+      it 'signs out' do
+        delete :destroy, session: login_as_session
+        expect(session[:user_id]).to be_nil
+        expect(session[:admin_id]).to be_nil
+      end
+
+      it 'redirects to sign in' do
+        delete :destroy, session: login_as_session
+        expect(response).to redirect_to(signin_path)
+      end
+    end
+
+    context 'when not in "Log in as"' do
+      before { login_as_session.delete(:user_circumstance) }
+      include_examples 'does not revert'
+    end
+
+    context 'when the admin role has been removed' do
+      before { admin_user.remove_role(:admin) }
+      include_examples 'does not revert'
+    end
+
+    context 'when the admin password has been changed' do
+      before do
+        login_as_session
+        admin_user.update!(password: 'a new secure password')
+      end
+
+      include_examples 'does not revert'
+    end
+
+    context 'when admins must use two factor auth' do
+      before do
+        allow(AlaveteliConfiguration).
+          to receive(:enable_two_factor_auth).and_return(true)
+        AdminController.require_two_factor_auth = true
+      end
+
+      after do
+        AdminController.require_two_factor_auth = false
+      end
+
+      include_examples 'does not revert'
+
+      context 'with an admin with two factor auth' do
+        let(:admin_user) { FactoryBot.create(:admin_user, :enable_totp) }
+
+        it 'logs in as admin user' do
+          delete :destroy, session: login_as_session
+          expect(session[:user_id]).to eq(admin_user.id)
+        end
+      end
     end
   end
 end

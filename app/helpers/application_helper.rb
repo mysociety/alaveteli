@@ -129,6 +129,12 @@ module ApplicationHelper
     admin_session.valid?
   end
 
+  def admin_navbar?
+    return true if admin_session.valid?
+
+    session[:user_circumstance] == 'login_as' && current_user.present?
+  end
+
   def cache_if_caching_fragments(key, *args)
     return yield unless AlaveteliConfiguration.cache_fragments && key
 
