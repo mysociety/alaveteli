@@ -27,9 +27,22 @@ Note that there are [other ways to install Alaveteli]({{ page.baseurl }}/docs/in
 
 ### Target operating system
 
-These instructions assume a 64-bit version of Debian (bullseye, bookworm or
-trixie) or Ubuntu (focal or jammy). Debian is the best supported deployment platform. We also
-have instructions for [installing on MacOS]({{ page.baseurl }}/docs/installing/macos/).
+These instructions assume a 64-bit version of one of these operating systems:
+
+* Debian 12 (Bookworm)
+* Debian 13 (Trixie)
+* Ubuntu 22.04 LTS (Jammy Jellyfish)
+* Ubuntu 24.04 LTS (Noble Numbat)
+* Ubuntu 26.04 LTS (Resolute Raccoon)
+
+We recommend Debian 13 (Trixie) or Ubuntu 26.04 LTS (Resolute Raccoon). The
+others are still supported. Debian is the best supported deployment platform.
+
+Alaveteli 0.47.0.0 and later do not support Debian 11 (Bullseye) or Ubuntu
+20.04 LTS (Focal Fossa). These releases no longer get security updates.
+
+We also have instructions for
+[installing on MacOS]({{ page.baseurl }}/docs/installing/macos/).
 
 ### Set the locale
 

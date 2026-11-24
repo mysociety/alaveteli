@@ -18,11 +18,11 @@ is for setting up Alaveteli on your own server.
 
 ## Installing with the installation script
 
-If you have a clean installation of 64-bit Debian (bullseye, bookworm or
-trixie) or Ubuntu (focal or jammy), you can
-use an install script in our commonlib repository to set up a working instance
-of Alaveteli. By default this sets up the site running in production mode; you
-can pass the `--dev` option instead to set up a local development environment.
+If you have a clean installation of 64-bit Debian 12 (Bookworm), Debian 13
+(Trixie), Ubuntu 22.04 LTS, Ubuntu 24.04 LTS or Ubuntu 26.04 LTS, you can use
+an install script in our commonlib repository to set up a working instance of
+Alaveteli. By default this sets up the site running in production mode; you can
+pass the `--dev` option instead to set up a local development environment.
 Either way, the script should set up a functional installation of the site,
 which can send and receive email.
 
@@ -97,6 +97,3 @@ calls them for you:
 ## What next?
 
 Check out the [next steps]({{ page.baseurl }}/docs/installing/next_steps/).
-
-
-
