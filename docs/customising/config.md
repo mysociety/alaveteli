@@ -2447,12 +2447,6 @@ which you can copy into place.
     database settings (as per Rails)
   </dd>
   <dt>
-    <strong>deploy.yml</strong>
-  </dt>
-  <dd>
-    deployment specifications used by Capistrano
-  </dd>
-  <dt>
     <strong>httpd.conf, nginx.conf</strong>
   </dt>
   <dd>
