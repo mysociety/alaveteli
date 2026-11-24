@@ -308,6 +308,25 @@ after a software update, like precompiling static assets for a production instal
 That the first time you run this script can take a *long* time, as it must
 compile native dependencies for `xapian-full`.
 
+Set up the Rails credentials:
+
+    cd /var/www/alaveteli
+    sudo -u alaveteli RAILS_ENV=production \
+      bin/rails config_files:set_credentials
+
+This creates `config/master.key` and `config/credentials.yml.enc` if they do
+not exist. It also adds the keys that Alaveteli uses to encrypt sensitive
+database columns. It does not change values that are already set, so you can
+run it again safely.
+
+<div class="attention-box warning">
+  Back up <code>config/master.key</code> and
+  <code>config/credentials.yml.enc</code>. Keep the copies in a safe place that
+  is not on the server. Git does not keep these files. If you lose
+  <code>config/master.key</code>, Alaveteli cannot read the credentials or the
+  encrypted database columns.
+</div>
+
 Create the index for the search engine (Xapian):
 
     sudo -u alaveteli RAILS_ENV=production \
