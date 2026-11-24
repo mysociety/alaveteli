@@ -9,9 +9,9 @@ title: For developers
     Alaveteli is an open source project. Full-time mySociety developers together with devs from all around the world actively contribute to the codebase. These notes and links will help you if you want to help too.
 </p>
 
-* The software is written in **Ruby on Rails 8.x**.
+* The software is written in **Ruby on Rails 8.1** and needs Ruby 3.4.
 
-* We support postgresql as the backend database.
+* We support PostgreSQL 14 or later as the backend database, and recommend 15.
 
 * A configured mail transfer agent (MTA) like exim, postfix or sendmail is
   necessary to parse incoming emails.

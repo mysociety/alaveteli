@@ -44,6 +44,19 @@ Alaveteli 0.47.0.0 and later do not support Debian 11 (Bullseye) or Ubuntu
 We also have instructions for
 [installing on MacOS]({{ page.baseurl }}/docs/installing/macos/).
 
+### Ruby and PostgreSQL versions
+
+Alaveteli needs Ruby 3.4. None of the supported operating systems has a Ruby
+3.4 package, so install it with rbenv, as [Install Ruby](#install-ruby) shows
+below. The [installation script]({{ page.baseurl }}/docs/installing/script/)
+does this for you.
+
+Alaveteli needs PostgreSQL 14 or later, and we recommend 15. Ubuntu 22.04 LTS
+has PostgreSQL 14. It works, but it has reached the end of its upstream
+support, and a future release will need 15. On that release, consider adding
+the [PostgreSQL apt repository](https://www.postgresql.org/download/linux/ubuntu/)
+to install 15 before you install the dependencies.
+
 ### Set the locale
 
 **Debian**
@@ -141,7 +154,7 @@ user doesn't have their local gem bin path in their path. Add it, making sure yo
 directory you see in the warning message:
 
 <pre><code>cat >> /home/alaveteli/.bashrc <<EOF
-export PATH="\$HOME/.gem/ruby/3.2.0/bin:\$PATH"
+export PATH="\$HOME/.gem/ruby/3.4.0/bin:\$PATH"
 EOF
 exec $SHELL</code></pre>
 
@@ -149,7 +162,7 @@ exec $SHELL</code></pre>
 
 ## Install Ruby
 
-Alaveteli requires Ruby 3.2.6 (see `.ruby-version.example` in the source).
+Alaveteli requires Ruby 3.4.13 (see `.ruby-version.example` in the source).
 Most of the supported Debian and Ubuntu releases package an older version of
 Ruby, so unless your distribution's `ruby` package is at least this version,
 install the required version with [rbenv](https://github.com/rbenv/rbenv) and
@@ -178,17 +191,17 @@ Add rbenv to the user's `PATH` and initialise it on login:
     EOF
     exec $SHELL
 
-Install Ruby 3.2.6, set it as the default for this user, and install bundler:
+Install Ruby 3.4.13, set it as the default for this user, and install bundler:
 
-    rbenv install 3.2.6
-    rbenv global 3.2.6
+    rbenv install 3.4.13
+    rbenv global 3.4.13
     gem install bundler
 
 ## Configure Database
 
 There has been a little work done in trying to make the code work with other
 databases (e.g., SQLite), but the currently supported database is PostgreSQL
-("postgres").
+("postgres"). Alaveteli needs PostgreSQL 14 or later, and we recommend 15.
 
 Create a `foi` user from the command line, like this:
 
