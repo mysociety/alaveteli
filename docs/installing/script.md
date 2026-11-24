@@ -31,6 +31,11 @@ significant changes to your server’s setup, including modifying your nginx
 setup, creating a user account, creating a database, installing new packages
 etc.**
 
+On newer OSs you may see the script prints "Unsupported distribution and version
+combination", and says that it is not adding the mySociety repository. If
+Alaveteli supports your choose OS then you can ignore both messages. Every
+package that Alaveteli needs comes from the Debian or Ubuntu archive.
+
 To download the script, run the following command:
 
     curl -O https://raw.githubusercontent.com/mysociety/commonlib/master/bin/install-site.sh
