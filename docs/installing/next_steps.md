@@ -32,7 +32,8 @@ will be using your own admin account instead.
 First, in the browser:
 
 * Go to `/profile/sign_in` and create a user by signing up.
-* Check your email and confirm your account.
+* Check your email and confirm your account. From Alaveteli 0.47.0.0, you
+  choose your password when you confirm your account, not when you sign up.
 * Type `bin/rails console` in the root of your Alaveteli installation (or if
   using Docker, type `docker compose exec app bin/rails console`).
 * Type `User.find_by(email: 'you@example.com').add_role(:admin)`, replacing the
