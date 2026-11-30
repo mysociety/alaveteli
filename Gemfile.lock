@@ -125,7 +125,7 @@ GEM
       securerandom (>= 0.3)
       tzinfo (~> 2.0, >= 2.0.5)
       uri (>= 0.13.1)
-    addressable (2.9.2)
+    addressable (2.10.0)
       public_suffix (>= 2.0.2, < 8.0)
     annotaterb (4.26.0)
       activerecord (>= 6.0.0)
@@ -420,7 +420,7 @@ GEM
       method_source (~> 1.0)
       reline (>= 0.6.0)
     pstore (0.3.0)
-    public_suffix (7.0.5)
+    public_suffix (7.1.0)
     puma (8.1.2)
       nio4r (~> 2.0)
     racc (1.8.1)
@@ -658,7 +658,7 @@ DEPENDENCIES
   active_model_otp
   activejob-unique (~> 0.5.1)
   acts_as_versioned!
-  addressable (~> 2.9.2)
+  addressable (~> 2.10.0)
   alaveteli_features!
   annotaterb (~> 4.26.0)
   aws-sdk-s3
