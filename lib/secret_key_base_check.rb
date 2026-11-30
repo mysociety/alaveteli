@@ -20,6 +20,10 @@ class SecretKeyBaseCheck
     new(secret).verify!
   end
 
+  def self.secure_or_generate(secret)
+    new(secret).secure? ? secret : SecureRandom.hex(64)
+  end
+
   def initialize(secret)
     @secret = secret.to_s
   end

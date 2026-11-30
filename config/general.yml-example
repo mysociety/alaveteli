@@ -447,21 +447,14 @@ RAW_EMAILS_LOCATION: 'files/raw_emails'
 # deployments not yet migrated and will be removed in a future release. See the
 # Upgrade Notes in doc/CHANGES.md for setting up credentials.
 #
-# Rails 4.0 introduces ActiveSupport::KeyGenerator and uses this as a base from
-# which to generate and verify signed cookies (among other things). You can
-# generate a key with `rake secret`.
+# Used to sign and encrypt cookies and other messages. Anyone who knows it can
+# forge sessions, so keep it secret. Run `bin/rails secret` to make one. The
+# site won't start when this is short or blank.
 #
-# SECRET_KEY_BASE - String (default: 'this default is insecure as
-#                           code is open source, please override
-#                           for live sites in config/general; this
-#                           will do for local development')
-#
-# Examples:
-#
-#   SECRET_KEY_BASE: 'uIngVC238Jn9NsaQizMNf89pliYmDBFugPjHS2JJmzOp8'
+# SECRET_KEY_BASE - String (default: '')
 #
 # ---
-SECRET_KEY_BASE: 'your secret key here, make it long and random'
+SECRET_KEY_BASE: ''
 
 # If present, puts the site in read only mode, and uses the text as reason
 # (whole paragraph). Please use a read-only database user as well, as it only

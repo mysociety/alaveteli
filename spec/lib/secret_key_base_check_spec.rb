@@ -39,4 +39,22 @@ RSpec.describe SecretKeyBaseCheck do
       end
     end
   end
+
+  describe '.secure_or_generate' do
+    it 'returns a secure secret' do
+      secret = SecureRandom.hex(64)
+      expect(described_class.secure_or_generate(secret)).to eq(secret)
+    end
+
+    it 'generates a new secret for a public value' do
+      secret = described_class::PUBLIC_VALUES.first
+      generated = described_class.secure_or_generate(secret)
+      expect(described_class.new(generated)).to be_secure
+    end
+
+    it 'generates a new secret for a blank value' do
+      generated = described_class.secure_or_generate('')
+      expect(described_class.new(generated)).to be_secure
+    end
+  end
 end
