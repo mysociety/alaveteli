@@ -107,10 +107,10 @@ RSpec.describe PublicTokensController, type: :controller do
 
       it 'sets a flash notice' do
         post :create, params: { url_title: 'URL_TITLE' }
-        expect(flash.notice[:inline]).to match(
+        expect(flash.notice[:locals][:html]).to match(
           %r(This request is now publicly accessible via <a[^>]+>[^<]+</a>)
         )
-        expect(flash.notice[:inline]).to match(
+        expect(flash.notice[:locals][:html]).to match(
           %r(http://test.host/r/ABC)
         )
       end
