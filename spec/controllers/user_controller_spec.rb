@@ -209,15 +209,13 @@ RSpec.describe UserController do
         comment2 = FactoryBot.create(:visible_comment,
                                      info_request: shown_request,
                                      user: user)
-        comment_event = FactoryBot.create(:info_request_event,
-                                          event_type: 'comment',
-                                          comment: comment2,
-                                          info_request: shown_request)
+        FactoryBot.create(:info_request_event,
+                          event_type: 'comment',
+                          comment: comment2,
+                          info_request: shown_request)
 
         expect(user.reload.comments.size).to eq(2)
         expect(user.reload.comments.visible.size).to eq(1)
-
-        stub_search_results(items: [comment_event], total: 1)
 
         make_request
 
@@ -261,6 +259,21 @@ RSpec.describe UserController do
                    }
 
         expect(assigns[:request_results]).to eq([request_1])
+      end
+
+      it 'filters annotations by the given query' do
+        badger = FactoryBot.create(:visible_comment, user: user,
+                                                     body: 'Badger count')
+        event = FactoryBot.create(:comment_event, comment: badger)
+        FactoryBot.create(:comment_event,
+                          comment: FactoryBot.create(:visible_comment,
+                                                     user: user))
+
+        get :show, params: {
+          url_name: user.url_name, view: 'requests', user_query: 'badger'
+        }
+
+        expect(assigns[:comment_results]).to eq([event])
       end
 
       it 'filters private requests by the given query' do
@@ -391,15 +404,13 @@ RSpec.describe UserController do
         comment2 = FactoryBot.create(:visible_comment,
                                      info_request: shown_request,
                                      user: user)
-        comment_event = FactoryBot.create(:info_request_event,
-                                          event_type: 'comment',
-                                          comment: comment2,
-                                          info_request: shown_request)
+        FactoryBot.create(:info_request_event,
+                          event_type: 'comment',
+                          comment: comment2,
+                          info_request: shown_request)
 
         expect(user.reload.comments.size).to eq(2)
         expect(user.reload.comments.visible.size).to eq(1)
-
-        stub_search_results(items: [comment_event], total: 1)
 
         make_request
 
