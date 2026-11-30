@@ -7,18 +7,31 @@ class AddMailServerLogCleanupFunctions < ActiveRecord::Migration[8.0]
       LANGUAGE SQL
       IMMUTABLE PARALLEL SAFE
       AS $$
-        SELECT string_agg(emails, ' ')
-        FROM (
-          SELECT distinct
-            array_to_string(
-              regexp_matches(
-                rtrim(logline, chr(10)),
-                '<([^>]+?@[^>]+?\.\w{2,25})>|relay=([^\[]+?)\[',
-                'g'
-              ),
-            ' '
-          ) as emails) q
-        WHERE emails NOT LIKE concat('%', server_name)
+        WITH
+          emails AS (
+            SELECT string_agg(email, ' ') AS address FROM (
+              SELECT distinct array_to_string(
+                regexp_matches(
+                  rtrim(logline, chr(10)),
+                  '<([^>]{1,64}?@[^>]+?\.\w{2,25})>|relay=([^\[,\s]+?)\[',
+                  'g'
+                  ),
+                ' '
+              ) as email) q
+            WHERE email NOT LIKE concat('%', server_name)
+          ),
+          servernames AS (
+            SELECT string_agg(word, ' ') AS all_words FROM (
+              SELECT array_to_string(
+                regexp_matches(
+                  logline,
+                  'connect to ([^ ]+?)\[',
+                  'g'
+                ),
+              ' ') AS word) q
+            )
+        SELECT concat_ws(' ', emails.address, servernames.all_words)
+        FROM emails full join servernames on true
       $$;
       SQL
     )
@@ -35,7 +48,7 @@ class AddMailServerLogCleanupFunctions < ActiveRecord::Migration[8.0]
               SELECT distinct array_to_string(
                 regexp_matches(
                   replace(logline, chr(10), ' '),
-                  '([\w\-_\+\.=]+?@[\w\-_\.]+?\.\w{2,25})[ >)]',
+                  '([\w\-_\+\.='']{1,64}?@[\w\-_\.]{1,252}?\.\w{2,25})[ >),]',
                   'g'
                   ),
                 ' '
@@ -52,7 +65,7 @@ class AddMailServerLogCleanupFunctions < ActiveRecord::Migration[8.0]
                 ),
               ' ') AS word) q
             )
-        SELECT concat_ws(' || ', emails.address, words.all_words)
+        SELECT concat_ws(' ', emails.address, words.all_words)
         FROM emails full join words on true
       $$;
       SQL

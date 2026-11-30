@@ -611,11 +611,12 @@ RSpec.describe MailServerLog do
     end
 
     context 'cleans up log lines' do
-      def check(log_line, expected_bits)
+      def check(log_line, expected_bits, unwanted_bits=nil)
         # actual log lines are all saved with a newline at the end
+        # "#{ActiveRecord::Base.connection.quote(log_line) + "\n"}",
         sql = <<-SQL.chomp
         SELECT cleanup_mail_server_logs_for_search(
-              '#{log_line + "\n"}',
+              #{ActiveRecord::Base.connection.quote(log_line + "\n")},
               '#{mta}',
               '#{alaveteli_server_name}'
               )
@@ -634,6 +635,9 @@ RSpec.describe MailServerLog do
         else
           expect(cleaned_string).to include(*expected_bits)
           expect(cleaned_string).not_to include('@' + alaveteli_server_name)
+        end
+        if unwanted_bits
+          expect(cleaned_string).not_to include(*unwanted_bits)
         end
       end
 
@@ -671,8 +675,20 @@ RSpec.describe MailServerLog do
             'Oct 21 08:58:20 dadaprod1 postfix/qmgr[26500]: 0E206420F2: from=' \
             '<foi+request-2-12345678@alaveteli.org>, size=2078, nrcpt=1 ' \
             '(queue active)'
-          expected_bits = nil
-          check(log_line, expected_bits)
+          expected_string = ""
+          check(log_line, expected_string)
+        end
+
+        it 'removes useless relaying information' do
+          log_line =
+            'to=<foi@council.fr>, relay=none, delay=5, status=deferred (' \
+            'connect to mx.somename.fr[5.4.3.2]:25: timed out)'
+          expected_bits = [
+            "foi@council.fr",
+            "mx.somename.fr"
+          ]
+          unwanted_bits = ["none", "deferred"]
+          check(log_line, expected_bits, unwanted_bits)
         end
       end
 
@@ -759,6 +775,19 @@ RSpec.describe MailServerLog do
             "mspop001sovb.srv.mysociety.org"
           ]
           check(log_line, expected_bits)
+        end
+
+        it 'keeps multiple comma-separated emails' do
+          log_line =
+            '/path/script/mailin (a@x.org, b@x.org) <request-1-1@alaveteli.org>'
+          expected_string = "a@x.org b@x.org"
+          check(log_line, expected_string)
+        end
+
+        it 'handles single quotes in email addresses' do
+          log_line = "o'brien@council.gov.uk R=dnslookup"
+          expected_string = "o'brien@council.gov.uk"
+          check(log_line, expected_string)
         end
       end
     end
