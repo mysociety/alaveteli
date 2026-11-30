@@ -2,6 +2,7 @@
 
 ## Highlighted Features
 
+* Prevent insecure short or public secret key base values (Graeme Porteous)
 * Remove various n+1 database queries (Laurent Savaete)
 * Fix Pro request form losing drafts and missing validation (Graeme Porteous)
 * Set a canonical URL for attachments so search engines index the URL without
@@ -149,13 +150,22 @@
   The task changes `config/credentials.yml.enc`, so back it up again with
   `config/master.key` after you run it.
 
-* _Note:_ `SECRET_KEY_BASE` in `config/general.yml` is deprecated and will be
+* _Required:_ We've added a check to ensure the `SECRET_KEY_BASE` is secure.
+  Alaveteli won't start if it is shorter than 64 characters, or is a value from
+  the source code or the documentation. Please check the value in the
+  credentials (`bin/rails credentials:edit`), in `SECRET_KEY_BASE` in the
+  environment, and in `config/general.yml`.
+
+  To make a new secret, run `bin/rails secret`.
+
+  Setting `SECRET_KEY_BASE` in `config/general.yml` is deprecated and will be
   removed in a future release. The secret is now read from the encrypted
   credentials (`config/credentials.yml.enc`).
 
   When running `bin/rails config_files:set_credentials` (see above) it copies
   your existing `config/general.yml` value into the credentials, so sessions and
-  signed/encrypted cookies keep working.
+  signed/encrypted cookies keep working. If that value is short or public, it
+  makes a new secret instead.
 
 * _Required:_ Please update your `config/storage.yml` file to include a
   production configuration for `inbound_emails`. See
