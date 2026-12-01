@@ -19,11 +19,11 @@ Upgrading Alaveteli
 
 * Navigate to your site directory (likely to be `/var/www/YOUR-SITE/alaveteli/`)
 * Check out the version you want. We recommend you use the explicit tag name
-  (for example, `0.46.7.0`, and not `master`) so there's no risk of you
+  (for example, `0.47.0.0`, and not `master`) so there's no risk of you
   accidentally deploying a new version before you're aware it's been released.
   Run git as the alaveteli user to avoid access permission errors for site
   files, for example `sudo -u alaveteli git fetch --tags && sudo -u alaveteli
-  git checkout 0.46.7.0`
+  git checkout 0.47.0.0`
 
 ### Run the post-deploy script
 
@@ -41,11 +41,11 @@ Alaveteli uses a &ldquo;shifted&rdquo; version of [semver](http://semver.org)
 (just as [Rails version numbering](http://guides.rubyonrails.org/maintenance_policy.html)
 does). This means that version numbers are of the form: `SERIES.MAJOR.MINOR.PATCH`.
 
-At the time of writing, the current release is `0.46.7.0`:
+At the time of writing, the current release is `0.47.0.0`:
 
 - Series `0`
-- Major `46`
-- Minor `7`
+- Major `47`
+- Minor `0`
 - Patch `0`
 
 We'll use the [semver](http://semver.org) specification for Alaveteli's

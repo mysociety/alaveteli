@@ -108,6 +108,11 @@ documentation](https://www.postgresql.org/docs/current/backup.html) for
 database backup strategies. The most common method is to use `pg_dump` to
 create a SQL dump of the database, and backup a zipped copy of this.
 
+From Alaveteli 0.47.0.0, some database columns are encrypted with keys from the
+Rails credentials. Back up `config/master.key` and `config/credentials.yml.enc`
+too, and keep the copies in a safe place that is not on the server. Without
+`config/master.key`, nobody can read the encrypted columns.
+
 Raw emails would be best backed up using an incremental strategy.
 [Rsync](http://rsync.samba.org/) is one way of doing this.
 

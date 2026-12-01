@@ -324,17 +324,14 @@ Definitions
   </dt>
   <dd>
     <strong>Capistrano</strong> is a remote server automation and deployment tool written in Ruby.
-    Alaveteli's deployment mechanism, which is optional, uses it.
+    Alaveteli's optional deployment mechanism used it until Alaveteli 0.47.0.0
+    removed it.
     <div class="more-info">
       <p>More information:</p>
       <ul>
         <li>
           how to <a href="{{ page.baseurl }}/docs/installing/deploy/">deploy Alaveteli</a> (and why it's
           a good idea)
-        </li>
-        <li>
-         The <a href="http://capistranorb.com/">Capistrano website</a> has thorough documentation
-         about the tool
         </li>
       </ul>
     </div>
@@ -740,9 +737,9 @@ Definitions
     </p>
     <p>
       You should never need to edit code directly on your production server.
-      We strongly recommend you use Alaveteli's
-      <a href="{{ page.baseurl }}/docs/installing/deploy/">deployment mechanism</a>
-      (using Capistrano) to make changes to your production site.
+      We strongly recommend you use the same
+      <a href="{{ page.baseurl }}/docs/installing/deploy/">deployment steps</a>
+      each time you make changes to your production site.
     </p>
   </dd>
 
@@ -1030,9 +1027,9 @@ Definitions
     </p>
     <p>
       You should never need to edit code directly on your production or staging servers.
-      We strongly recommend you use Alaveteli's
-      <a href="{{ page.baseurl }}/docs/installing/deploy/">deployment mechanism</a>
-      (using Capistrano) to make changes to these sites.
+      We strongly recommend you use the same
+      <a href="{{ page.baseurl }}/docs/installing/deploy/">deployment steps</a>
+      each time you make changes to these sites.
     </p>
   </dd>
 

@@ -347,6 +347,32 @@ have extra privileges in the main website front end. Administrators can:
   class="glossary__link">development</a> server.
 </div>
 
+### Two factor authentication for administrators
+
+From Alaveteli 0.47.0.0, users can protect their accounts with an
+authenticator app. Set
+<code><a href="{{ page.baseurl }}/docs/customising/config/#enable_two_factor_auth">ENABLE_TWO_FACTOR_AUTH</a></code>
+to <code>true</code> in <code>general.yml</code> to turn this on. Each user
+sets up the app on their profile page, at `/profile/two_factor`.
+
+Administrators can see the whole admin interface, so we recommend that each
+administrator uses an authenticator app.
+
+To make all administrators use an authenticator app, add this to the
+`Rails.configuration.to_prepare` block in your theme's
+`lib/controller_patches.rb`:
+
+    AdminController.require_two_factor_auth = true
+
+When an administrator without an authenticator app goes to the admin
+interface, Alaveteli then sends them to set one up. This works only when
+`ENABLE_TWO_FACTOR_AUTH` is `true`. It does not apply to the emergency user or
+when `SKIP_ADMIN_AUTH` is `true`.
+
+To see how many users and administrators use two factor authentication, go to
+`/admin/two_factor` or click on **Users** and then **Two factor** in the admin
+navigation menu.
+
 ### Removing a message from the holding pen
 
 Alaveteli puts incoming messages (that is,
@@ -918,4 +944,3 @@ text that you want to replace e.g. 'my real name is Bruce Wayne', the
 text you wish to replace it with e.g. '[personal information has been
 hidden]', and a comment letting other admins know why you have hidden
 the information.
-

@@ -9,11 +9,18 @@ title: For developers
     Alaveteli is an open source project. Full-time mySociety developers together with devs from all around the world actively contribute to the codebase. These notes and links will help you if you want to help too.
 </p>
 
-* The software is written in **Ruby on Rails 8.x**. We support postgresql as
-  the backend database. A configured mail transfer agent (MTA) like exim,
-  postfix or sendmail is necessary to parse incoming emails. We have production
-  sites deployed on Debian and Ubuntu. For performance
-  reasons, we recommend the use of [Varnish](https://www.varnish-cache.org).
+* The software is written in **Ruby on Rails 8.1** and needs Ruby 3.4.
+
+* We support PostgreSQL 14 or later as the backend database, and recommend 15.
+
+* A configured mail transfer agent (MTA) like exim, postfix or sendmail is
+  necessary to parse incoming emails.
+
+* We support production sites on Debian 12 (Bookworm), Debian 13 (Trixie),
+  Ubuntu 22.04 LTS, Ubuntu 24.04 LTS and Ubuntu 26.04 LTS.
+
+* For performance reasons, we recommend the use of
+  [Varnish](https://www.varnish-cache.org).
 
 * To help you understand what the code is doing, read this [high-level
   overview]({{ page.baseurl }}/docs/developers/overview/), which includes a diagram of

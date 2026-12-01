@@ -1780,13 +1780,31 @@ SHARED_DIRECTORIES:
   <dd>
     <div class="attention-box">
       <p>
-        Introduced in Alaveteli 0.23.0.0
+        Introduced in Alaveteli 0.23.0.0. Authenticator apps added in
+        Alaveteli 0.47.0.0.
       </p>
     </div>
 
-    Enable a second step of authentication for dangerous account actions.
-    Currently only active for changing password. Two factor auth is opt-in per
-    user.
+    Turn on two factor authentication. Each user chooses if they use it.
+    <p>
+      From Alaveteli 0.47.0.0, a user can set up an authenticator app on their
+      profile page. Alaveteli then asks for a code from the app when the user
+      signs in and when the user changes their password. The user also gets
+      backup codes to use if they lose the app. Alaveteli limits how many codes
+      a user can try in one minute.
+    </p>
+    <p>
+      Before Alaveteli 0.47.0.0, two factor authentication only protected a
+      password change. The user copied the code from their profile page.
+      Users who set it up this way can still use it.
+    </p>
+    <p>
+      To make all
+      <a href="{{ page.baseurl }}/docs/glossary/#admin" class="glossary__link">administrators</a>
+      use an authenticator app, see
+      <a href="{{ page.baseurl }}/docs/running/admin_manual/#two-factor-authentication-for-administrators">two
+      factor authentication for administrators</a>.
+    </p>
     <div class="more-info">
       <p>Example:</p>
       <ul class="examples">
@@ -2445,12 +2463,6 @@ which you can copy into place.
   </dt>
   <dd>
     database settings (as per Rails)
-  </dd>
-  <dt>
-    <strong>deploy.yml</strong>
-  </dt>
-  <dd>
-    deployment specifications used by Capistrano
   </dd>
   <dt>
     <strong>httpd.conf, nginx.conf</strong>

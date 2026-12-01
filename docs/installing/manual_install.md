@@ -27,9 +27,35 @@ Note that there are [other ways to install Alaveteli]({{ page.baseurl }}/docs/in
 
 ### Target operating system
 
-These instructions assume a 64-bit version of Debian (bullseye, bookworm or
-trixie) or Ubuntu (focal or jammy). Debian is the best supported deployment platform. We also
-have instructions for [installing on MacOS]({{ page.baseurl }}/docs/installing/macos/).
+These instructions assume a 64-bit version of one of these operating systems:
+
+* Debian 12 (Bookworm)
+* Debian 13 (Trixie)
+* Ubuntu 22.04 LTS (Jammy Jellyfish)
+* Ubuntu 24.04 LTS (Noble Numbat)
+* Ubuntu 26.04 LTS (Resolute Raccoon)
+
+We recommend Debian 13 (Trixie) or Ubuntu 26.04 LTS (Resolute Raccoon). The
+others are still supported. Debian is the best supported deployment platform.
+
+Alaveteli 0.47.0.0 and later do not support Debian 11 (Bullseye) or Ubuntu
+20.04 LTS (Focal Fossa). These releases no longer get security updates.
+
+We also have instructions for
+[installing on MacOS]({{ page.baseurl }}/docs/installing/macos/).
+
+### Ruby and PostgreSQL versions
+
+Alaveteli needs Ruby 3.4. None of the supported operating systems has a Ruby
+3.4 package, so install it with rbenv, as [Install Ruby](#install-ruby) shows
+below. The [installation script]({{ page.baseurl }}/docs/installing/script/)
+does this for you.
+
+Alaveteli needs PostgreSQL 14 or later, and we recommend 15. Ubuntu 22.04 LTS
+has PostgreSQL 14. It works, but it has reached the end of its upstream
+support, and a future release will need 15. On that release, consider adding
+the [PostgreSQL apt repository](https://www.postgresql.org/download/linux/ubuntu/)
+to install 15 before you install the dependencies.
 
 ### Set the locale
 
@@ -128,7 +154,7 @@ user doesn't have their local gem bin path in their path. Add it, making sure yo
 directory you see in the warning message:
 
 <pre><code>cat >> /home/alaveteli/.bashrc <<EOF
-export PATH="\$HOME/.gem/ruby/3.2.0/bin:\$PATH"
+export PATH="\$HOME/.gem/ruby/3.4.0/bin:\$PATH"
 EOF
 exec $SHELL</code></pre>
 
@@ -136,7 +162,7 @@ exec $SHELL</code></pre>
 
 ## Install Ruby
 
-Alaveteli requires Ruby 3.2.6 (see `.ruby-version.example` in the source).
+Alaveteli requires Ruby 3.4.13 (see `.ruby-version.example` in the source).
 Most of the supported Debian and Ubuntu releases package an older version of
 Ruby, so unless your distribution's `ruby` package is at least this version,
 install the required version with [rbenv](https://github.com/rbenv/rbenv) and
@@ -165,17 +191,17 @@ Add rbenv to the user's `PATH` and initialise it on login:
     EOF
     exec $SHELL
 
-Install Ruby 3.2.6, set it as the default for this user, and install bundler:
+Install Ruby 3.4.13, set it as the default for this user, and install bundler:
 
-    rbenv install 3.2.6
-    rbenv global 3.2.6
+    rbenv install 3.4.13
+    rbenv global 3.4.13
     gem install bundler
 
 ## Configure Database
 
 There has been a little work done in trying to make the code work with other
 databases (e.g., SQLite), but the currently supported database is PostgreSQL
-("postgres").
+("postgres"). Alaveteli needs PostgreSQL 14 or later, and we recommend 15.
 
 Create a `foi` user from the command line, like this:
 
@@ -281,6 +307,25 @@ after a software update, like precompiling static assets for a production instal
 
 That the first time you run this script can take a *long* time, as it must
 compile native dependencies for `xapian-full`.
+
+Set up the Rails credentials:
+
+    cd /var/www/alaveteli
+    sudo -u alaveteli RAILS_ENV=production \
+      bin/rails config_files:set_credentials
+
+This creates `config/master.key` and `config/credentials.yml.enc` if they do
+not exist. It also adds the keys that Alaveteli uses to encrypt sensitive
+database columns. It does not change values that are already set, so you can
+run it again safely.
+
+<div class="attention-box warning">
+  Back up <code>config/master.key</code> and
+  <code>config/credentials.yml.enc</code>. Keep the copies in a safe place that
+  is not on the server. Git does not keep these files. If you lose
+  <code>config/master.key</code>, Alaveteli cannot read the credentials or the
+  encrypted database columns.
+</div>
 
 Create the index for the search engine (Xapian):
 
