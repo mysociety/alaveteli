@@ -21,33 +21,13 @@ class AdminController < ApplicationController
 
   # For administration interface, return display name of authenticated user
   def admin_current_user
-    if AlaveteliConfiguration.skip_admin_auth
-      admin_http_auth_user
-    else
-      session[:admin_name]
-    end
-  end
-
-  # If we're skipping Alaveteli admin authentication, assume that the environment
-  # will give us an authenticated user name
-  def admin_http_auth_user
-    # This needs special magic in mongrel: http://www.ruby-forum.com/topic/83067
-    # Hence the second clause which reads X-Forwarded-User header if available.
-    # See the rewrite rules in conf/httpd.conf which set X-Forwarded-User
-    if request.env["REMOTE_USER"]
-      request.env["REMOTE_USER"]
-    elsif request.env["HTTP_X_FORWARDED_USER"]
-      request.env["HTTP_X_FORWARDED_USER"]
-    else
-      "*unknown*"
-    end
+    session[:admin_name]
   end
 
   def enforce_two_factor_auth
     # Nothing to enforce if two factor auth isn't enabled for the install.
     return unless AlaveteliConfiguration.enable_two_factor_auth
-    # External auth and the emergency user have no Alaveteli User to check.
-    return if AlaveteliConfiguration.skip_admin_auth
+    # The emergency user has no Alaveteli User to check.
     return if current_user.nil?
 
     return if current_user.totp?
@@ -58,12 +38,9 @@ class AdminController < ApplicationController
   end
 
   def authenticate
-    clear_stale_admin_session unless AlaveteliConfiguration.skip_admin_auth
+    clear_stale_admin_session
 
-    if AlaveteliConfiguration.skip_admin_auth
-      session[:using_admin] = 1
-      nil
-    elsif session[:using_admin].nil? || session[:admin_name].nil?
+    if session[:using_admin].nil? || session[:admin_name].nil?
       if params[:emergency].nil? || AlaveteliConfiguration.disable_emergency_user
         if !authenticated?
           ask_to_login(

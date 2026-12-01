@@ -7,7 +7,6 @@ RSpec.describe "When administering the site" do
   let(:robin_user) { FactoryBot.create(:user, name: 'Robin') }
 
   before do
-    allow(AlaveteliConfiguration).to receive(:skip_admin_auth).and_return(false)
     confirm(:admin_user)
     @admin = login(:admin_user)
   end

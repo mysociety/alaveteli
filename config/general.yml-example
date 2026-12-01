@@ -397,15 +397,6 @@ ADMIN_PASSWORD: 'passwordx'
 # ---
 DISABLE_EMERGENCY_USER: false
 
-# Set this to true, and the admin interface will be available to anonymous
-# users. Obviously, you should not set this to be true in production
-# environments.
-#
-# SKIP_ADMIN_AUTH - Boolean (default: false)
-#
-# ---
-SKIP_ADMIN_AUTH: false
-
 # Email "from" email address
 #
 # CONTACT_EMAIL: String email address (default: contact@localhost)

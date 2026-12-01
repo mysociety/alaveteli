@@ -170,7 +170,7 @@ RSpec.describe Admin::CensorRulesController do
 
       it 'sets the last_edit_editor to the current admin' do
         create_censor_rule
-        expect(assigns[:censor_rule].last_edit_editor).to eq('*unknown*')
+        expect(assigns[:censor_rule].last_edit_editor).to eq('admin')
       end
 
       it 'does not associate the censor rule with a censorable' do
@@ -224,7 +224,7 @@ RSpec.describe Admin::CensorRulesController do
                         request_id: info_request.id,
                         censor_rule: censor_rule_params
                       }
-        expect(assigns[:censor_rule].last_edit_editor).to eq('*unknown*')
+        expect(assigns[:censor_rule].last_edit_editor).to eq('admin')
       end
 
       it 'finds an info request if the request_id param is supplied' do
@@ -323,7 +323,7 @@ RSpec.describe Admin::CensorRulesController do
 
       it 'sets the last_edit_editor to the current admin' do
         create_censor_rule
-        expect(assigns[:censor_rule].last_edit_editor).to eq('*unknown*')
+        expect(assigns[:censor_rule].last_edit_editor).to eq('admin')
       end
 
       it 'finds a user if the user_id param is supplied' do
@@ -391,7 +391,7 @@ RSpec.describe Admin::CensorRulesController do
       end
 
       it 'sets the last_edit_editor to the current admin' do
-        expect(assigns[:censor_rule].last_edit_editor).to eq('*unknown*')
+        expect(assigns[:censor_rule].last_edit_editor).to eq('admin')
       end
 
       it 'finds a public body if the body_id param is supplied' do
@@ -557,7 +557,7 @@ RSpec.describe Admin::CensorRulesController do
                        censor_rule: { text: 'different text' }
                      }
 
-        expect(assigns[:censor_rule].last_edit_editor).to eq('*unknown*')
+        expect(assigns[:censor_rule].last_edit_editor).to eq('admin')
       end
 
       context 'successfully saving the censor rule' do
@@ -633,7 +633,7 @@ RSpec.describe Admin::CensorRulesController do
                        censor_rule: { text: 'different text' }
                      }
 
-        expect(assigns[:censor_rule].last_edit_editor).to eq('*unknown*')
+        expect(assigns[:censor_rule].last_edit_editor).to eq('admin')
       end
 
       context 'successfully saving the censor rule' do
@@ -711,7 +711,7 @@ RSpec.describe Admin::CensorRulesController do
                        censor_rule: { text: 'different text' }
                      }
 
-        expect(assigns[:censor_rule].last_edit_editor).to eq('*unknown*')
+        expect(assigns[:censor_rule].last_edit_editor).to eq('admin')
       end
 
       context 'successfully saving the censor rule' do
@@ -789,7 +789,7 @@ RSpec.describe Admin::CensorRulesController do
                        censor_rule: { text: 'different text' }
                      }
 
-        expect(assigns[:censor_rule].last_edit_editor).to eq('*unknown*')
+        expect(assigns[:censor_rule].last_edit_editor).to eq('admin')
       end
 
       context 'successfully saving the censor rule' do

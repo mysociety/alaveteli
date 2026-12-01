@@ -755,14 +755,12 @@ RSpec.describe AdminPublicBodyController do
 
   describe "when administering public bodies and paying attention to authentication" do
     before do
-      allow(AlaveteliConfiguration).to receive(:skip_admin_auth).
-        and_return(false)
+      allow(controller).to receive(:authenticate).and_call_original
       basic_auth_login @request
     end
 
     def setup_emergency_credentials(username, password)
-      allow(AlaveteliConfiguration).to receive(:skip_admin_auth).
-        and_return(false)
+      allow(controller).to receive(:authenticate).and_call_original
       allow(AlaveteliConfiguration).to receive(:admin_username).
         and_return(username)
       allow(AlaveteliConfiguration).to receive(:admin_password).
@@ -778,16 +776,6 @@ RSpec.describe AdminPublicBodyController do
         to redirect_to(signin_path(token: get_last_post_redirect.token))
       expect(PublicBody.count).to eq(n)
       expect(session[:using_admin]).to eq(nil)
-    end
-
-    it "skips admin authorisation when SKIP_ADMIN_AUTH set" do
-      allow(AlaveteliConfiguration).to receive(:skip_admin_auth).
-        and_return(true)
-      @request.env["HTTP_AUTHORIZATION"] = ""
-      n = PublicBody.count
-      post :destroy, params: { id: public_bodies(:forlorn_public_body).id }
-      expect(PublicBody.count).to eq(n - 1)
-      expect(session[:using_admin]).to eq(1)
     end
 
     it "doesn't let people with bad emergency account credentials log in" do
@@ -869,14 +857,6 @@ RSpec.describe AdminPublicBodyController do
           to eq(users(:admin_user).url_name)
       end
 
-      it 'returns the REMOTE_USER value from the request environment when skipping admin auth' do
-        allow(AlaveteliConfiguration).to receive(:skip_admin_auth).
-          and_return(true)
-        @request.env["HTTP_AUTHORIZATION"] = ""
-        @request.env["REMOTE_USER"] = "i_am_admin"
-        post :show, params: { id: public_bodies(:humpadink_public_body).id }
-        expect(controller.send(:admin_current_user)).to eq("i_am_admin")
-      end
     end
   end
 end

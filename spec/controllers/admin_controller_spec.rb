@@ -11,8 +11,7 @@ RSpec.describe AdminController do
     let(:admin_user) { FactoryBot.create(:admin_user) }
 
     before do
-      allow(AlaveteliConfiguration).
-        to receive(:skip_admin_auth).and_return(false)
+      allow(controller).to receive(:authenticate).and_call_original
       sign_in admin_user
       get :index
     end
@@ -87,8 +86,7 @@ RSpec.describe AdminController do
         AdminController.require_two_factor_auth = true
         allow(AlaveteliConfiguration).
           to receive(:enable_two_factor_auth).and_return(true)
-        allow(AlaveteliConfiguration).
-          to receive(:skip_admin_auth).and_return(false)
+        allow(controller).to receive(:authenticate).and_call_original
       end
 
       it 'redirects a non-2FA admin to the two factor page' do
@@ -119,13 +117,6 @@ RSpec.describe AdminController do
         allow(AlaveteliConfiguration).
           to receive(:enable_two_factor_auth).and_return(false)
         sign_in admin_user
-        get :index
-        expect(response).to have_http_status(:ok)
-      end
-
-      it 'does not enforce when admin authentication is skipped (external auth)' do
-        allow(AlaveteliConfiguration).
-          to receive(:skip_admin_auth).and_return(true)
         get :index
         expect(response).to have_http_status(:ok)
       end

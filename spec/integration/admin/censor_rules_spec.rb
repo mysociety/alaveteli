@@ -37,10 +37,6 @@ RSpec.describe 'Updating censor rules' do
     incoming_message
   end
 
-  before do
-    allow(AlaveteliConfiguration).to receive(:skip_admin_auth).and_return(false)
-  end
-
   describe "Authority censor rules" do
     it 'clears the cache for existing requests when a new rule is added' do
       visit show_request_path(request.url_title)

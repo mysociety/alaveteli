@@ -112,7 +112,6 @@ module AlaveteliConfiguration
       SEARCH_BACKEND: 'xapian',
       SECRET_KEY_BASE: 'this default is insecure as code is open source, please override for live sites in config/general; this will do for local development',
       SITE_NAME: 'Alaveteli',
-      SKIP_ADMIN_AUTH: false,
       SMTP_MAILER_ADDRESS: 'localhost',
       SMTP_MAILER_AUTHENTICATION: 'plain',
       SMTP_MAILER_DOMAIN: '',

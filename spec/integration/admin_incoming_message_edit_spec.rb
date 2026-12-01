@@ -6,8 +6,6 @@ RSpec.describe 'Editing the IncomingMessage body' do
   let(:im) { request.incoming_messages.first }
 
   before do
-    allow(AlaveteliConfiguration).to receive(:skip_admin_auth).and_return(false)
-
     confirm(:admin_user)
     @admin = login(:admin_user)
   end
