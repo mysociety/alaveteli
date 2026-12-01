@@ -62,12 +62,6 @@ RSpec.describe AdminPublicBodyController do
       expect(response).to be_successful
     end
 
-    it "sets a using_admin flag" do
-      sign_in admin_user
-      get :show, params: { id: public_body.id }
-      expect(session[:using_admin]).to eq(1)
-    end
-
     it "shows a public body in another locale" do
       AlaveteliLocalization.with_locale('es') do
         public_body.name = 'El Public Body'
@@ -764,17 +758,6 @@ RSpec.describe AdminPublicBodyController do
       expect(response).
         to redirect_to(signin_path(token: get_last_post_redirect.token))
       expect(PublicBody.count).to eq(n)
-      expect(session[:using_admin]).to eq(nil)
-    end
-
-    it 'does not trust an admin session without a user' do
-      session[:using_admin] = 1
-      session[:admin_name] = 'emergency'
-      n = PublicBody.count
-      post :destroy, params: { id: public_bodies(:forlorn_public_body).id }
-      expect(response).
-        to redirect_to(signin_path(token: get_last_post_redirect.token))
-      expect(PublicBody.count).to eq(n)
     end
 
     it "allows superusers to do stuff" do
@@ -782,7 +765,6 @@ RSpec.describe AdminPublicBodyController do
       n = PublicBody.count
       post :destroy, params: { id: public_bodies(:forlorn_public_body).id }
       expect(PublicBody.count).to eq(n - 1)
-      expect(session[:using_admin]).to eq(1)
     end
 
     it "doesn't allow non-superusers to do stuff" do
@@ -792,11 +774,11 @@ RSpec.describe AdminPublicBodyController do
       expect(response).
         to redirect_to(signin_path(token: get_last_post_redirect.token))
       expect(PublicBody.count).to eq(n)
-      expect(session[:using_admin]).to eq(nil)
     end
 
     describe 'when asked for the admin current user' do
       it 'returns the current user url_name for a superuser' do
+        allow(controller).to receive(:admin_current_user).and_call_original
         sign_in users(:admin_user)
         post :show, params: { id: public_bodies(:humpadink_public_body).id }
         expect(controller.send(:admin_current_user)).

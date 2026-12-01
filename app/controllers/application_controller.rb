@@ -147,8 +147,6 @@ class ApplicationController < ActionController::Base
     session[:user_login_token] = nil
     session[:user_circumstance] = nil
     session[:remember_me] = false
-    session[:using_admin] = nil
-    session[:admin_name] = nil
     session[:change_password_post_redirect_id] = nil
     session[:post_redirect_token] = nil
     session[:draft_profile_photo_id] = nil
@@ -241,6 +239,12 @@ class ApplicationController < ActionController::Base
   # For CanCanCan and other libs which need a Devise-like current_user method
   alias current_user authenticated_user
   helper_method :current_user
+
+  # Kept for the request, so it does not see a later sign out or user change.
+  def admin_session
+    @admin_session ||= AdminSession.new(session)
+  end
+  helper_method :admin_session
 
   def html_response
     respond_to :html

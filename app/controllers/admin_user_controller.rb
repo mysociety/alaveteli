@@ -81,8 +81,6 @@ class AdminUserController < AdminController
       if @admin_user == @user && !@admin_user.is_admin?
         flash[:notice] = 'User successfully updated - ' \
                          'you are no longer an admin.'
-        session[:using_admin] = nil
-        session[:admin_name] = nil
         redirect_to root_path
       else
         flash[:notice] = 'User successfully updated.'

@@ -21,7 +21,7 @@ class AdminController < ApplicationController
 
   # For administration interface, return display name of authenticated user
   def admin_current_user
-    session[:admin_name]
+    current_user.url_name
   end
 
   def enforce_two_factor_auth
@@ -35,37 +35,16 @@ class AdminController < ApplicationController
   end
 
   def authenticate
-    clear_stale_admin_session
-
-    if session[:using_admin].nil? || session[:admin_name].nil?
-      if !authenticated?
-        ask_to_login(
-          web: _('To log into the administrative interface'),
-          email: _('Then you can log into the administrative interface'),
-          email_subject: _('Log into the admin interface'),
-          user_name: 'a superuser'
-        )
-      elsif current_user&.active? && current_user.is_admin?
-        session[:using_admin] = 1
-        session[:admin_name] = @user.url_name
-      else
-        session[:using_admin] = nil
-        session[:user_id] = nil
-        session[:admin_name] = nil
-        authenticate
-      end
+    if !authenticated?
+      ask_to_login(
+        web: _('To log into the administrative interface'),
+        email: _('Then you can log into the administrative interface'),
+        email_subject: _('Log into the admin interface'),
+        user_name: 'a superuser'
+      )
+    elsif !admin_session.admin?
+      session[:user_id] = nil
+      authenticate
     end
-  end
-
-  private
-
-  # Admin mode is cached in the session, so re-check the signed in user on every
-  # request in case they've since lost the admin role, changed their password or
-  # been closed or banned.
-  def clear_stale_admin_session
-    return if current_user&.active? && current_user.is_admin?
-
-    session[:using_admin] = nil
-    session[:admin_name] = nil
   end
 end

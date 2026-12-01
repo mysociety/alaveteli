@@ -14,9 +14,7 @@ RSpec.configure do |config|
     next unless described_class.is_a?(Class)
     next unless described_class < AdminController
 
-    allow(controller).to receive(:authenticate) do
-      session[:using_admin] = 1
-      session[:admin_name] = 'admin'
-    end
+    allow(controller).to receive(:authenticate)
+    allow(controller).to receive(:admin_current_user).and_return('admin')
   end
 end
