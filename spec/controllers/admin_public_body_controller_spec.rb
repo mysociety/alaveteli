@@ -756,20 +756,9 @@ RSpec.describe AdminPublicBodyController do
   describe "when administering public bodies and paying attention to authentication" do
     before do
       allow(controller).to receive(:authenticate).and_call_original
-      basic_auth_login @request
-    end
-
-    def setup_emergency_credentials(username, password)
-      allow(controller).to receive(:authenticate).and_call_original
-      allow(AlaveteliConfiguration).to receive(:admin_username).
-        and_return(username)
-      allow(AlaveteliConfiguration).to receive(:admin_password).
-        and_return(password)
-      @request.env["HTTP_AUTHORIZATION"] = ""
     end
 
     it "disallows non-authenticated users to do anything" do
-      @request.env["HTTP_AUTHORIZATION"] = ""
       n = PublicBody.count
       post :destroy, params: { id: 3 }
       expect(response).
@@ -778,51 +767,18 @@ RSpec.describe AdminPublicBodyController do
       expect(session[:using_admin]).to eq(nil)
     end
 
-    it "doesn't let people with bad emergency account credentials log in" do
-      setup_emergency_credentials('biz', 'fuz')
+    it 'does not trust an admin session without a user' do
+      session[:using_admin] = 1
+      session[:admin_name] = 'emergency'
       n = PublicBody.count
-      basic_auth_login(@request, "baduser", "badpassword")
       post :destroy, params: { id: public_bodies(:forlorn_public_body).id }
       expect(response).
         to redirect_to(signin_path(token: get_last_post_redirect.token))
-      expect(PublicBody.count).to eq(n)
-      expect(session[:using_admin]).to eq(nil)
-    end
-
-    it "allows people with good emergency account credentials log in using HTTP Basic Auth" do
-      setup_emergency_credentials('biz', 'fuz')
-      n = PublicBody.count
-      basic_auth_login(@request, "biz", "fuz")
-      post :show, params: {
-                    id: public_bodies(:humpadink_public_body).id,
-                    emergency: 1
-                  }
-      expect(session[:using_admin]).to eq(1)
-      n = PublicBody.count
-      post :destroy, params: { id: public_bodies(:forlorn_public_body).id }
-      expect(session[:using_admin]).to eq(1)
-      expect(PublicBody.count).to eq(n - 1)
-    end
-
-    it "doesn't let people with good emergency account credentials log in if the emergency user is disabled" do
-      setup_emergency_credentials('biz', 'fuz')
-      allow(AlaveteliConfiguration).
-        to receive(:disable_emergency_user).
-        and_return(true)
-      n = PublicBody.count
-      basic_auth_login(@request, "biz", "fuz")
-      post :show, params: { id: public_bodies(:humpadink_public_body).id,
-                            emergency: 1 }
-      expect(session[:using_admin]).to eq(nil)
-      n = PublicBody.count
-      post :destroy, params: { id: public_bodies(:forlorn_public_body).id }
-      expect(session[:using_admin]).to eq(nil)
       expect(PublicBody.count).to eq(n)
     end
 
     it "allows superusers to do stuff" do
       sign_in users(:admin_user)
-      @request.env["HTTP_AUTHORIZATION"] = ""
       n = PublicBody.count
       post :destroy, params: { id: public_bodies(:forlorn_public_body).id }
       expect(PublicBody.count).to eq(n - 1)
@@ -831,7 +787,6 @@ RSpec.describe AdminPublicBodyController do
 
     it "doesn't allow non-superusers to do stuff" do
       sign_in users(:robin_user)
-      @request.env["HTTP_AUTHORIZATION"] = ""
       n = PublicBody.count
       post :destroy, params: { id: public_bodies(:forlorn_public_body).id }
       expect(response).
@@ -841,22 +796,12 @@ RSpec.describe AdminPublicBodyController do
     end
 
     describe 'when asked for the admin current user' do
-      it 'returns the emergency account name for someone who logged in with the emergency account' do
-        setup_emergency_credentials('biz', 'fuz')
-        basic_auth_login(@request, "biz", "fuz")
-        post :show, params: { id: public_bodies(:humpadink_public_body).id,
-                              emergency: 1 }
-        expect(controller.send(:admin_current_user)).to eq('biz')
-      end
-
       it 'returns the current user url_name for a superuser' do
         sign_in users(:admin_user)
-        @request.env["HTTP_AUTHORIZATION"] = ""
         post :show, params: { id: public_bodies(:humpadink_public_body).id }
         expect(controller.send(:admin_current_user)).
           to eq(users(:admin_user).url_name)
       end
-
     end
   end
 end

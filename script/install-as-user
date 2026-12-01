@@ -121,7 +121,6 @@ function random_alphanumerics() {
 }
 
 RANDOM_EMAIL_SECRET=$(random_alphanumerics 32)
-RANDOM_EMERGENCY_PASSWORD=$(random_alphanumerics 10)
 RANDOM_COOKIE_SECRET=$(random_alphanumerics 100)
 
 if [ "$DEVELOPMENT_INSTALL" = true ]; then
@@ -141,8 +140,6 @@ then
         -e "s,^( *INCOMING_EMAIL_DOMAIN:).*,\\1 '$HOST'," \
         -e "s,^( *INCOMING_EMAIL_PREFIX:).*,\\1 'foi+'," \
         -e "s,^( *INCOMING_EMAIL_SECRET:).*,\\1 '$RANDOM_EMAIL_SECRET'," \
-        -e "s,^( *ADMIN_USERNAME:).*,\\1 'emergency'," \
-        -e "s,^( *ADMIN_PASSWORD:).*,\\1 '$RANDOM_EMERGENCY_PASSWORD'," \
         -e "s,^( *CONTACT_EMAIL:).*,\\1 'postmaster@$HOST'," \
         -e "s,^( *TRACK_SENDER_EMAIL:).*,\\1 'postmaster@$HOST'," \
         -e "s,^( *SECRET_KEY_BASE:).*,\\1 '$RANDOM_COOKIE_SECRET'," \

@@ -368,35 +368,6 @@ INCOMING_EMAIL_SPAM_THRESHOLD: false
 # ---
 BLACKHOLE_PREFIX: 'do-not-reply-to-this-address'
 
-# Emergency admin user login username. YOU SHOULD CHANGE THIS.
-#
-# ADMIN_USERNAME - String (default: nil)
-#
-# Examples:
-#
-#   ADMIN_USERNAME: 'admin-alaveteli'
-#
-# ---
-ADMIN_USERNAME: 'adminxxxx'
-
-# Emergency admin user login password. YOU SHOULD CHANGE THIS.
-#
-# ADMIN_USERNAME - String (default: nil)
-#
-# Examples:
-#
-#   ADMIN_PASSWORD: 'b38bCHBl;28'
-#
-# ---
-ADMIN_PASSWORD: 'passwordx'
-
-# Disable the emergency admin user?
-#
-# DISABLE_EMERGENCY_USER - Boolean (default: false)
-#
-# ---
-DISABLE_EMERGENCY_USER: false
-
 # Email "from" email address
 #
 # CONTACT_EMAIL: String email address (default: contact@localhost)

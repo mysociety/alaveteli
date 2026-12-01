@@ -120,15 +120,6 @@ RSpec.describe AdminController do
         get :index
         expect(response).to have_http_status(:ok)
       end
-
-      it 'does not enforce for the emergency user (no Alaveteli User)' do
-        # Emergency user authenticates via HTTP basic; admin_name is set to a
-        # bare string and there is no signed-in Alaveteli User.
-        session[:using_admin] = 1
-        session[:admin_name] = 'emergency'
-        get :index
-        expect(response).to have_http_status(:ok)
-      end
     end
   end
 end

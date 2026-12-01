@@ -1,8 +1,6 @@
 require 'spec_helper'
 
 RSpec.describe Admin::CensorRulesController do
-  before(:each) { basic_auth_login(@request) }
-
   describe 'GET index' do
     let!(:global_rules) do
       3.times.map { FactoryBot.create(:global_censor_rule) }

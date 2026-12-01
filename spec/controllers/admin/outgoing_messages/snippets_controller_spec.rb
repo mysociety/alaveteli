@@ -1,8 +1,6 @@
 require 'spec_helper'
 
 RSpec.describe Admin::OutgoingMessages::SnippetsController do
-  before(:each) { basic_auth_login(@request) }
-
   describe 'GET #index' do
     let!(:snippets) do
       3.times.map { FactoryBot.create(:outgoing_message_snippet) }

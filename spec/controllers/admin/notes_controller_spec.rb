@@ -1,8 +1,6 @@
 require 'spec_helper'
 
 RSpec.describe Admin::NotesController do
-  before(:each) { basic_auth_login(@request) }
-
   describe 'GET index' do
     before { get :index }
 
