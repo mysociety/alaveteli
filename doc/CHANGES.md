@@ -122,6 +122,15 @@
 
 ## Upgrade Notes
 
+* _Required:_ The emergency admin user is removed, with the
+  `ADMIN_USERNAME`, `ADMIN_PASSWORD` and `DISABLE_EMERGENCY_USER` settings.
+  The `SKIP_ADMIN_AUTH` setting is removed too. Admins must now sign in with
+  their own account. Please remove these settings from `config/general.yml`.
+
+  To make an admin, run this in `bin/rails console`:
+
+      User.find_by(email: 'admin@example.com').add_role(:admin)
+
 * This release switches the search engine from Xapian to PostgreSQL. Please read
   through [UPGRADING_TO_POSTGRES_SEARCH.md](UPGRADING_TO_POSTGRES_SEARCH.md)
   before starting the upgrade.
