@@ -15,11 +15,7 @@ end
 
 class AdminConstraint # :nodoc:
   def matches?(request)
-    user = User.find_by(
-      id: request.session[:user_id],
-      login_token: request.session[:user_login_token]
-    )
-    user && user.is_admin?
+    AdminSession.new(request.session).valid?
   end
 end
 
