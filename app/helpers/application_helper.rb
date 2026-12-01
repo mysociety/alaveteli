@@ -122,11 +122,11 @@ module ApplicationHelper
     File.exist?(file_path)
   end
 
-  # Note that if the admin interface is proxied via another server, we can't
-  # rely on a session being shared between the front end and admin interface,
-  # so need to check the status of the user.
   def is_admin?
-    !@user.nil? && @user.is_admin?
+    Rails.deprecator.warn(
+      'is_admin? is deprecated. Use admin_session.valid? instead.'
+    )
+    admin_session.valid?
   end
 
   def cache_if_caching_fragments(key, *args)
