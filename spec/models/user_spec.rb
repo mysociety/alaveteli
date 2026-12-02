@@ -1835,6 +1835,37 @@ RSpec.describe User do
     end
   end
 
+  describe '.should_be_emailed' do
+    subject { User.should_be_emailed }
+
+    let!(:user) { FactoryBot.create(:user) }
+
+    it { is_expected.to include(user) }
+
+    it 'does not return banned users' do
+      is_expected.not_to include(FactoryBot.create(:user, :banned))
+    end
+
+    it 'does not return closed users' do
+      other = FactoryBot.create(:user, closed_at: Time.zone.now)
+      is_expected.not_to include(other)
+    end
+
+    it 'does not return unconfirmed users' do
+      is_expected.not_to include(FactoryBot.create(:user, :unconfirmed))
+    end
+
+    it 'does not return users who turned off email alerts' do
+      other = FactoryBot.create(:user, receive_email_alerts: false)
+      is_expected.not_to include(other)
+    end
+
+    it 'does not return users whose email bounced' do
+      other = FactoryBot.create(:user, email_bounced_at: Time.zone.now)
+      is_expected.not_to include(other)
+    end
+  end
+
   describe '#confirm' do
     it 'confirms an unconfirmed user' do
        user = FactoryBot.build(:user, email_confirmed: false)
