@@ -1,3 +1,1 @@
-$ie8: true;
-$fix-mqs: 58em;
-@import 'all';
+@use 'all' with ($ie8: true, $fix-mqs: 58em);
