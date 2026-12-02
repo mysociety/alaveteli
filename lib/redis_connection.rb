@@ -6,10 +6,6 @@ require 'redis-client'
 # ActiveJob::Uniqueness gems.
 #
 module RedisConnection
-  def self.instance
-    Redis.new(configuration)
-  end
-
   def self.client
     if configuration.key?(:sentinels)
       RedisClient.sentinel(**configuration).new_client
