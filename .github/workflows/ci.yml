@@ -56,6 +56,7 @@ jobs:
       matrix:
         include:
         - { ruby: '3.4', postgres: 15.19 }
+        - { ruby: '4.0', postgres: 15.19 }
 
     env:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/alaveteli_test
