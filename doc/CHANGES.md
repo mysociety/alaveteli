@@ -2,6 +2,7 @@
 
 ## Highlighted Features
 
+* Update Sidekiq to 8, which now needs Redis 7 (Graeme Porteous)
 * Remove various n+1 database queries (Laurent Savaete)
 * Fix Pro request form losing drafts and missing validation (Graeme Porteous)
 * Set a canonical URL for attachments so search engines index the URL without
@@ -121,6 +122,10 @@
 * Block various action links via robots.txt (Laurent Savaete)
 
 ## Upgrade Notes
+
+* _Required:_ Sidekiq 8 needs Redis 7.0 or newer, and it drops the queue
+  limits `sidekiq-limit_fetch` used to apply. Replace the `:limits:` block in
+  `config/sidekiq.yml` with a capsule, see: `config/sidekiq.yml-example`.
 
 * This release switches the search engine from Xapian to PostgreSQL. Please read
   through [UPGRADING_TO_POSTGRES_SEARCH.md](UPGRADING_TO_POSTGRES_SEARCH.md)
@@ -256,6 +261,10 @@
 
 * **Note:** `FACEBOOK_USERNAME` and `TWITTER_USERNAME` configuration values are
   deprecated and will be removed after this release.
+
+* **Note:** Themes no longer need to add a Proc to `config.assets.precompile`
+  for their own images and fonts. Sprockets 4 ignores Procs, so Alaveteli now
+  works the list out itself. The Proc is harmless, but can be removed.
 
 # 0.47.0.0
 
@@ -428,6 +437,9 @@
 * _Note:_ The new two factor authentication screens and the "Choose your
   password" page shown when confirming an account are in English only. They
   will be translated in a later translation update release.
+
+* **Note:** Rack 3 requires lower case response header names. Update any
+  middleware your theme adds that sets them.
 
 ### Changed Templates
 
