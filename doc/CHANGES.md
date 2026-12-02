@@ -2,6 +2,8 @@
 
 ## Highlighted Features
 
+* Fix "Revert back to admin" after "Log in as" (Laurent Savaete, Graeme
+  Porteous)
 * Remove various n+1 database queries (Laurent Savaete)
 * Fix Pro request form losing drafts and missing validation (Graeme Porteous)
 * Set a canonical URL for attachments so search engines index the URL without
