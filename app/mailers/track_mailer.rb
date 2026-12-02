@@ -48,7 +48,8 @@ class TrackMailer < ApplicationMailer
     done_something = false
     now = Time.zone.now
     one_week_ago = now - 7.days
-    User.where(["last_daily_track_email < ?", now - 1.day ]).find_each do |user|
+    User.where(['last_daily_track_email < ?', now - 1.day]).
+      should_be_emailed.find_each do |user|
       next unless user.should_be_emailed?
 
       email_about_things = []

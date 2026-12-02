@@ -208,6 +208,10 @@ class User < ApplicationRecord
   scope :not_banned, -> { where(ban_text: '') }
   scope :closed, -> { where.not(closed_at: nil) }
   scope :not_closed, -> { where(closed_at: nil) }
+  scope :should_be_emailed, -> do
+    active.where(email_confirmed: true, receive_email_alerts: true,
+                 email_bounced_at: nil)
+  end
 
   validates_presence_of :email, message: _('Please enter your email address')
   validates_presence_of :name, message: _('Please enter your name')
