@@ -2,6 +2,8 @@
 
 ## Highlighted Features
 
+* Add support for Ruby 4.0 (Graeme Porteous)
+* Bump bundler to 4.0.20 (Graeme Porteous)
 * Add request and authority results to site search with the PostgreSQL search
   backend (Graeme Porteous)
 * Remove various n+1 database queries (Laurent Savaete)
