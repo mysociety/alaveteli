@@ -40,7 +40,7 @@ Every Alaveteli commit is tested by GitHub Actions on the [following Ruby platfo
 * `ruby-3.4`
 * `ruby-4.0`
 
-If you use a ruby version management tool (such as RVM or `.rbenv`) and want to use the default development version used by the Alaveteli team (currently 3.4.13), you can create a `.ruby-version` symlink with a target of `.ruby-version.example` to switch to that automatically in the project directory.
+If you use a ruby version management tool (such as RVM or `.rbenv`) and want to use the default development version used by the Alaveteli team (currently 4.0.10), you can create a `.ruby-version` symlink with a target of `.ruby-version.example` to switch to that automatically in the project directory.
 
 ## How to contribute
 
