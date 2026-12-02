@@ -2,6 +2,8 @@
 
 ## Highlighted Features
 
+* Add support for Ruby 4.0 (Graeme Porteous)
+* Bump bundler to 4.0.20 (Graeme Porteous)
 * Remove various n+1 database queries (Laurent Savaete)
 * Fix Pro request form losing drafts and missing validation (Graeme Porteous)
 * Set a canonical URL for attachments so search engines index the URL without
