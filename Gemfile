@@ -171,7 +171,7 @@ gem 'mime-types', '< 4.0.0', require: false
 # Assets
 gem 'bootstrap-sass', '~> 2.3.2.2', require: 'bootstrap-sass/engine'
 gem 'dartsass-sprockets', '~> 3.2.1'
-gem 'sprockets', '~> 3.7.5'
+gem 'sprockets', '~> 4.4.1'
 # Modern Assets
 gem 'importmap-rails', '~> 2.2.3'
 gem 'stimulus-rails', '~> 1.3.4'
