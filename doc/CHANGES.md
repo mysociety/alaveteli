@@ -257,6 +257,10 @@
 * **Note:** `FACEBOOK_USERNAME` and `TWITTER_USERNAME` configuration values are
   deprecated and will be removed after this release.
 
+* **Note:** Themes no longer need to add a Proc to `config.assets.precompile`
+  for their own images and fonts. Sprockets 4 ignores Procs, so Alaveteli now
+  works the list out itself. The Proc is harmless, but can be removed.
+
 # 0.47.0.0
 
 ## Highlighted Features
