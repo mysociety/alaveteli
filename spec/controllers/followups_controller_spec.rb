@@ -223,6 +223,21 @@ RSpec.describe FollowupsController do
         expect(assigns[:refusal_advice]).to be_a(RefusalAdvice)
       end
     end
+
+    context 'when the authority has no internal review' do
+      before do
+        sign_in request.user
+        request.public_body.add_tag_if_not_already_present('no_internal_review')
+      end
+
+      it 'ignores the internal_review param' do
+        get :new, params: {
+          request_url_title: request.url_title,
+          internal_review: 1
+        }
+        expect(assigns[:internal_review]).to eq false
+      end
+    end
   end
 
   describe "POST #preview" do
