@@ -363,6 +363,12 @@ class PublicBody < ApplicationRecord
     has_tag?('site_administration')
   end
 
+  # If tagged "no_internal_review", then the law that applies to the authority
+  # has no internal review stage, so the site will not offer one
+  def no_internal_review?
+    has_tag?('no_internal_review')
+  end
+
   # Can an FOI (etc.) request be made to this body?
   def is_requestable?
     has_request_email? && !defunct? && !not_apply?
