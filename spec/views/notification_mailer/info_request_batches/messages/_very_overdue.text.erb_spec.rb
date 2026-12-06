@@ -80,4 +80,28 @@ RSpec.describe(
                                     "request has been so slow.")
     end
   end
+
+  def tag_no_internal_review(notification)
+    notification.info_request_event.info_request.public_body.
+      add_tag_if_not_already_present('no_internal_review')
+  end
+
+  context 'when only some authorities have no internal review' do
+    it 'still suggests internal reviews' do
+      tag_no_internal_review(batch_notifications.first)
+      response = render partial: template,
+                        locals: { notifications: batch_notifications }
+      expect(response).to include('ask for internal reviews')
+    end
+  end
+
+  context 'when no authority has internal review' do
+    it 'does not suggest internal reviews' do
+      batch_notifications.each { |n| tag_no_internal_review(n) }
+      response = render partial: template,
+                        locals: { notifications: batch_notifications }
+      expect(response).to include('respond with the following links.')
+      expect(response).not_to include('internal review')
+    end
+  end
 end
