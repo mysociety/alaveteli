@@ -21,6 +21,24 @@ RSpec.describe 'when displaying actions that can be taken with regard to a reque
     allow(controller).to receive(:current_user).and_return(user)
   end
 
+  it 'displays a link to request an internal review' do
+    render partial: 'request/after_actions', locals: locals
+    expect(response.body).to have_link('Request an internal review')
+  end
+
+  context 'when the authority has no internal review' do
+    before do
+      info_request.public_body.add_tag_if_not_already_present(
+        'no_internal_review'
+      )
+    end
+
+    it 'does not display a link to request an internal review' do
+      render partial: 'request/after_actions', locals: locals
+      expect(response.body).not_to have_link('Request an internal review')
+    end
+  end
+
   context 'if show_owner_update_status_action is true' do
     before { locals.merge!(show_owner_update_status_action: true) }
 
