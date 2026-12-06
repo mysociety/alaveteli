@@ -24,7 +24,10 @@ class RefusalAdvice
   end
 
   def actions
-    build_from_data(:actions)
+    build_from_data(:actions).reject do |action|
+      action.target[:internal] == 'internal_review' &&
+        info_request&.public_body&.no_internal_review?
+    end
   end
 
   ##

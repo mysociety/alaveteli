@@ -136,6 +136,24 @@ RSpec.describe RefusalAdvice do
       it { is_expected.to eq(eir_actions) }
     end
 
+    context 'when the authority has no internal review' do
+      let(:data) do
+        { foi: { actions: [
+          { id: 'review', target: { internal: 'internal_review' } },
+          { id: 'reply', target: { internal: 'followup' } }
+        ] } }
+      end
+
+      let(:info_request) do
+        double(legislation: double(to_sym: :foi),
+               public_body: double(no_internal_review?: true))
+      end
+
+      it 'leaves out internal review actions' do
+        expect(subject.map(&:id)).to eq(['reply'])
+      end
+    end
+
     context 'when no actions are defined for the legislation' do
       let(:data) { { eir: {} } }
       let(:info_request) { double(legislation: double(to_sym: :eir)) }
