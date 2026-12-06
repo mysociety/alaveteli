@@ -117,6 +117,27 @@ RSpec.describe "followups/_followup" do
     end
   end
 
+  describe 'asking what the user is doing' do
+    it 'offers an internal review' do
+      render partial: 'followups/followup', locals: { incoming_message: nil }
+      expect(rendered).to have_content 'What are you doing?'
+      expect(rendered).to have_field 'internal_review'
+    end
+
+    context 'when the authority has no internal review' do
+      before do
+        info_request.public_body.add_tag_if_not_already_present(
+          'no_internal_review'
+        )
+      end
+
+      it 'does not offer an internal review' do
+        render partial: 'followups/followup', locals: { incoming_message: nil }
+        expect(rendered).not_to have_field 'internal_review'
+      end
+    end
+  end
+
   describe 'the request is closed to new responses' do
     before do
       info_request.update_attribute(:allow_new_responses_from, 'nobody')

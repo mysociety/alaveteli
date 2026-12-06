@@ -133,6 +133,11 @@
         <%= o.text_area :body, rows: 15, cols: 55 %>
       </p>
 
+      <% what_doing_options = %w[normal_sort] %>
+      <% unless @info_request.public_body.no_internal_review? %>
+        <% what_doing_options << 'internal_review' %>
+      <% end %>
+
       <% if @internal_review %>
         <%= hidden_field_tag 'outgoing_message[what_doing]',
                              'internal_review' %>
@@ -155,16 +160,18 @@
             </label>
             </div>
           -->
-          <div>
-            <%= radio_button 'outgoing_message',
-                             'what_doing',
-                             'internal_review',
-                             id: 'internal_review' %>
-            <label for="internal_review">
-              <%= _('I am requesting an <strong>internal review</strong>') %>
-              <%= link_to _("what's that?"), '/help/unhappy' %>
-            </label>
-          </div>
+          <% if what_doing_options.include?('internal_review') %>
+            <div>
+              <%= radio_button 'outgoing_message',
+                               'what_doing',
+                               'internal_review',
+                               id: 'internal_review' %>
+              <label for="internal_review">
+                <%= _('I am requesting an <strong>internal review</strong>') %>
+                <%= link_to _("what's that?"), '/help/unhappy' %>
+              </label>
+            </div>
+          <% end %>
 
           <div>
             <%= radio_button 'outgoing_message',
