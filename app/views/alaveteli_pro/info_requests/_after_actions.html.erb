@@ -14,9 +14,11 @@
               <% end %>
             </li>
 
-            <li>
-              <%= link_to _("Request an internal review"), new_request_followup_path(info_request.url_title, :internal_review => '1', :anchor => 'followup') %>
-            </li>
+            <% unless info_request.public_body.no_internal_review? %>
+              <li>
+                <%= link_to _("Request an internal review"), new_request_followup_path(info_request.url_title, :internal_review => '1', :anchor => 'followup') %>
+              </li>
+            <% end %>
 
             <li>
               <%= link_to _("Download a zip file of all correspondence"), download_entire_request_path(:url_title => info_request.url_title) %>

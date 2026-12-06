@@ -21,6 +21,19 @@ RSpec.describe 'when displaying actions that can be taken with regard to a pro r
     end
   end
 
+  context 'when the authority has no internal review' do
+    before do
+      info_request.public_body.add_tag_if_not_already_present(
+        'no_internal_review'
+      )
+    end
+
+    it 'does not display a link to request a review' do
+      render_view
+      expect(rendered).not_to have_css('a', text: 'Request an internal review')
+    end
+  end
+
   it 'displays the link to download the entire request' do
     render_view
     within('.action-menu__menu__submenu') do
