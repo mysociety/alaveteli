@@ -114,7 +114,8 @@ module InfoRequestHelper
     str += details_help_link(info_request.public_body)
     str += ")."
 
-    unless info_request.is_external?
+    unless info_request.is_external? ||
+           info_request.public_body.no_internal_review?
       str += ' '
       str += _('You can <strong>complain</strong> by')
       str += ' '
