@@ -2,6 +2,8 @@
 
 ## Highlighted Features
 
+* Add `no_internal_review` authority tag to stop offering internal reviews for
+  authorities whose law has no internal review stage (Stefano Perfili)
 * Remove various n+1 database queries (Laurent Savaete)
 * Fix Pro request form losing drafts and missing validation (Graeme Porteous)
 * Set a canonical URL for attachments so search engines index the URL without
