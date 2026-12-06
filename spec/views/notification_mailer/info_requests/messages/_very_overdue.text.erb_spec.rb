@@ -38,4 +38,26 @@ RSpec.describe("notification_mailer/info_requests/messages/_very_overdue") do
     expected_url = signin_url(r: target)
     expect(response).to have_text(expected_url)
   end
+
+  describe 'suggesting an internal review' do
+    let(:very_overdue_template) do
+      'notification_mailer/info_requests/messages/very_overdue'
+    end
+
+    it 'suggests an internal review' do
+      response = render partial: very_overdue_template,
+                        locals: { info_request: info_request }
+      expect(response).to include('ask for an internal review')
+    end
+
+    context 'when the authority has no internal review' do
+      it 'does not suggest an internal review' do
+        public_body.add_tag_if_not_already_present('no_internal_review')
+        response = render partial: very_overdue_template,
+                          locals: { info_request: info_request }
+        expect(response).to include('Click on the link below to tell them')
+        expect(response).not_to include('internal review')
+      end
+    end
+  end
 end
