@@ -5,11 +5,17 @@
       law_used_short: @info_request.legislation.to_s.html_safe,
       title: @info_request.title.html_safe) %>.
 
+<% if @info_request.public_body.no_internal_review? %>
+<%= _('Click on the link below to send a message to {{public_body_name}} ' \
+      'telling them to reply to your request.',
+      public_body_name: @info_request.public_body.name.html_safe) %>
+<% else %>
 <%= _('Click on the link below to send a message to {{public_body_name}} ' \
       'telling them to reply to your request. You might like to ask for ' \
       'an internal review, asking them to find out why their response to ' \
       'the request has been so slow.',
       :public_body_name => @info_request.public_body.name.html_safe) %>
+<% end %>
 
 <%= @url %>
 
