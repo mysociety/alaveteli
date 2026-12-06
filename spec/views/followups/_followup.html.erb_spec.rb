@@ -135,6 +135,13 @@ RSpec.describe "followups/_followup" do
         render partial: 'followups/followup', locals: { incoming_message: nil }
         expect(rendered).not_to have_field 'internal_review'
       end
+
+      it 'does not ask, as a normal followup is the only option left' do
+        render partial: 'followups/followup', locals: { incoming_message: nil }
+        expect(rendered).not_to have_content 'What are you doing?'
+        expect(rendered).to have_field 'outgoing_message[what_doing]',
+                                       type: 'hidden', with: 'normal_sort'
+      end
     end
   end
 
