@@ -1,4 +1,3 @@
-//= link_tree ../images
 //= link_directory ../javascripts .js
 //= link_directory ../stylesheets .css
 //
@@ -25,6 +24,7 @@
 //= link request-attachments.js
 //= link alaveteli_pro/request-index.js
 //= link responsive/print.css
+//= link responsive/application.css
 //= link responsive/application-lte-ie7.css
 //= link responsive/application-ie8.css
 //
