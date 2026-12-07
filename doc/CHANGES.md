@@ -2,6 +2,8 @@
 
 ## Highlighted Features
 
+* Add support for Ruby 4.0 (Graeme Porteous)
+* Bump bundler to 4.0.20 (Graeme Porteous)
 * Update Sidekiq to 8, which now needs Redis 7 (Graeme Porteous)
 * Stop track alerts reloading users who can't be emailed (Graeme Porteous)
 * Remove various n+1 database queries (Laurent Savaete)
