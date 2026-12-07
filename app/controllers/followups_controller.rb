@@ -54,6 +54,8 @@ class FollowupsController < ApplicationController
 
   def set_internal_review
     @internal_review = false
+    return if @info_request.public_body.no_internal_review?
+
     @internal_review = true if params[:internal_review]
   end
 

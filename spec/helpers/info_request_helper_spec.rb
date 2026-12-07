@@ -207,6 +207,18 @@ RSpec.describe InfoRequestHelper do
         end
       end
 
+      context 'the body has no internal review' do
+        it 'does not suggest complaining by internal review' do
+          body.add_tag_if_not_already_present('no_internal_review')
+
+          allow(info_request).
+            to receive(:calculate_status).
+              and_return("waiting_response_very_overdue")
+
+          expect(status_text(info_request)).not_to include('internal review')
+        end
+      end
+
       it 'does not add a followup link for external requests' do
         travel_to(Time.zone.parse('2014-12-31'))
 

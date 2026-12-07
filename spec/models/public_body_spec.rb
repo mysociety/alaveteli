@@ -1948,6 +1948,18 @@ RSpec.describe PublicBody do
     end
   end
 
+  describe '#no_internal_review?' do
+    it 'is true when the body has the no_internal_review tag' do
+      p = FactoryBot.build(:public_body, tag_string: 'no_internal_review')
+      expect(p.no_internal_review?).to be true
+    end
+
+    it 'is false when the body does not have the no_internal_review tag' do
+      p = FactoryBot.build(:public_body)
+      expect(p.no_internal_review?).to be false
+    end
+  end
+
   describe '#site_administration?' do
     it 'is true when the body has the site_administration tag' do
       p = FactoryBot.build(:public_body, tag_string: 'site_administration')

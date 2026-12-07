@@ -40,4 +40,20 @@ RSpec.describe "request_mailer/very_overdue_alert" do
     render
     expect(response).to match("the l'Information team")
   end
+
+  it 'suggests an internal review' do
+    assign(:info_request, request)
+    render
+    expect(response).to match('ask for an internal review')
+  end
+
+  context 'when the authority has no internal review' do
+    it 'does not suggest an internal review' do
+      body.add_tag_if_not_already_present('no_internal_review')
+      assign(:info_request, request)
+      render
+      expect(response).to match('telling them to reply to your request.')
+      expect(response).not_to match('internal review')
+    end
+  end
 end

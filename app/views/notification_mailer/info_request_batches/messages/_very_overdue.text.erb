@@ -3,6 +3,16 @@
        notifications.size,
        count: notifications.size) %>
 
+<% public_bodies = notifications.map do |notification|
+     notification.info_request_event.info_request.public_body
+   end %>
+<% if public_bodies.all?(&:no_internal_review?) %>
+<%= n_('You can see the request and tell the body to respond with the ' \
+       'following link.',
+       'You can see the requests and tell the bodies to respond with the ' \
+       'following links.',
+       notifications.size) %>
+<% else %>
 <%= n_('You can see the request and tell the body to respond with the ' \
        'following link. You might like to ask for an internal review, ' \
        'asking them to find out why their response to the request has been ' \
@@ -12,6 +22,7 @@
        'asking the bodies to find out why responses to the requests have ' \
        'been so slow.',
        notifications.size) %>
+<% end %>
 
 <% notifications.each do |notification| %>
   <% info_request = notification.info_request_event.info_request %>

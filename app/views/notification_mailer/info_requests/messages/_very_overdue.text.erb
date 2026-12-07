@@ -1,3 +1,11 @@
+<% if info_request.public_body.no_internal_review? %>
+<%= _('{{public_body_name}} have still not replied to your ' \
+      '{{law_used_short}} request {{title}}, as normally required by law. ' \
+      'Click on the link below to tell them to reply.',
+      public_body_name: info_request.public_body.name.html_safe,
+      law_used_short: info_request.legislation.to_s.html_safe,
+      title: info_request.title.html_safe) %>
+<% else %>
 <%= _('{{public_body_name}} have still not replied to your ' \
       '{{law_used_short}} request {{title}}, as normally required by law. ' \
       'Click on the link below to tell them to reply. ' \
@@ -6,6 +14,7 @@
       public_body_name: info_request.public_body.name.html_safe,
       law_used_short: info_request.legislation.to_s.html_safe,
       title: info_request.title.html_safe) %>
+<% end %>
 
 <% target = respond_to_last_path(info_request) %>
 <%= signin_url(r: target) %>
