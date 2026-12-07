@@ -349,10 +349,10 @@ GEM
     matrix (0.4.3)
     maxmind-db (1.5.0)
     method_source (1.1.0)
-    mime-types (3.7.0)
+    mime-types (3.7.1)
       logger
       mime-types-data (~> 3.2025, >= 3.2025.0507)
-    mime-types-data (3.2025.0507)
+    mime-types-data (3.2026.1202)
     mini_magick (5.4.0)
       logger
     mini_mime (1.1.5)
