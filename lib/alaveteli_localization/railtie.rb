@@ -19,8 +19,6 @@ class AlaveteliLocalization
       end
       AlaveteliLocalization.set_default_text_domain('app', repos)
 
-      I18n::Backend::Simple.send(:include, I18n::Backend::Fallbacks)
-
       set_locales
     end
 
