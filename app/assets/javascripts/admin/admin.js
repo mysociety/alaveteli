@@ -61,40 +61,6 @@ $(document).ready(function(){
         }
       }
     });
-    $('#info_request_described_state').on('change', function() {
-      var submit_button;
-      submit_button = $(this).closest('form').find(':submit');
-      if ((this.value === 'vexatious' || this.value === 'not_foi') && ($('#info_request_prominence').val() === 'normal' || $('#info_request_prominence').val() === 'backpage')) {
-        $('#info_request_prominence').attr('title', 'The request will not be hidden unless you change the prominence.');
-        $('#info_request_prominence').tooltip('show');
-        submit_button.attr('title', 'Warning! You are about to save this request without hiding it!');
-        submit_button.tooltip();
-        return submit_button.data('confirm', 'You have set this request to "' + this.value + '" but not' + ' hidden it using prominence. Are you sure you want to continue?');
-      } else {
-        $('#info_request_prominence').removeAttr('title');
-        $('#info_request_prominence').tooltip('destroy');
-        submit_button.removeData('confirm');
-        submit_button.removeAttr('title');
-        return submit_button.tooltip('destroy');
-      }
-    });
-    $('#info_request_prominence').on('change', function() {
-      var submit_button;
-      submit_button = $(this).closest('form').find(':submit');
-      if ((this.value === 'normal' || this.value === 'backpage') && ($('#info_request_described_state').val() === 'not_foi' || $('#info_request_described_state').val() === 'vexatious')) {
-        $(this).attr('title', 'The request will not be hidden unless you change the prominence.');
-        $(this).tooltip('show');
-        submit_button.attr('title', 'Warning! You are about to save this request without hiding it!');
-        submit_button.tooltip();
-        return submit_button.data('confirm', 'You have set this request to "' + this.value + '" but not' + ' hidden it using prominence. Are you sure you want to continue?');
-      } else {
-        $(this).removeAttr('title');
-        $(this).tooltip('destroy');
-        submit_button.removeAttr('title');
-        submit_button.tooltip('destroy');
-        return submit_button.removeData('confirm');
-      }
-    });
     return $('[data-dismiss]').on('click', function() {
       var parent;
       console.log('click');

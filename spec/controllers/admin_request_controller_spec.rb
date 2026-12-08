@@ -196,6 +196,8 @@ RSpec.describe AdminRequestController, "when administering requests" do
   end
 
   describe 'GET #edit' do
+    render_views
+
     let(:info_request) { FactoryBot.create(:info_request) }
 
     before { sign_in(admin_user) }
@@ -239,7 +241,6 @@ RSpec.describe AdminRequestController, "when administering requests" do
                       id: info_request,
                       info_request: {
                         title: "Renamed",
-                        prominence: "normal",
                         described_state: "waiting_response",
                         awaiting_description: false,
                         allow_new_responses_from: 'anybody',
@@ -259,7 +260,6 @@ RSpec.describe AdminRequestController, "when administering requests" do
                       id: info_request.id,
                       info_request: {
                         title: "Renamed",
-                        prominence: "normal",
                         described_state: "waiting_response",
                         awaiting_description: false,
                         allow_new_responses_from: 'anybody',
@@ -324,7 +324,6 @@ RSpec.describe AdminRequestController, "when administering requests" do
         it 'redirects to request admin' do
           post :update, params: { id: info_request, info_request: {
             title: 'Renamed',
-            prominence: 'normal',
             described_state: 'waiting_response',
             awaiting_description: false,
             allow_new_responses_from: 'anybody',

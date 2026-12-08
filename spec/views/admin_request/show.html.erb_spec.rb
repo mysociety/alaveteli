@@ -22,6 +22,22 @@ RSpec.describe "admin_request/show" do
       render
       expect(rendered).to have_checked_field('Remain visible')
     end
+
+    it 'opens the hide tab' do
+      render
+      expect(rendered).to have_css('.tab-pane.active#request_hide')
+    end
+  end
+
+  context 'for a hidden request' do
+    let(:info_request) do
+      FactoryBot.create(:info_request, prominence: 'hidden')
+    end
+
+    it 'opens the prominence tab' do
+      render
+      expect(rendered).to have_css('.tab-pane.active#request_prominence')
+    end
   end
 
   context 'for an embargoed request' do

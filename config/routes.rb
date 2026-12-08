@@ -701,6 +701,9 @@ Rails.application.routes.draw do
       post 'generate_upload_url', :on => :member
       post 'hide', :on => :member
       post 'revert_report', :on => :member
+      resource :prominence,
+               controller: 'admin/info_requests/prominence',
+               only: [:update]
       resources :censor_rules,
         :controller => 'admin/censor_rules',
         :only => [:new, :create] do

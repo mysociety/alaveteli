@@ -166,70 +166,6 @@
       <p class="help-block">(see also option to generate URLs for individual incoming messages below)</p>
     </div>
   </div>
-  <%= form_tag hide_admin_request_path(@info_request), :class => "form form-inline", :id => "hide_request_form", 'data-info-request-id' => @info_request.id.to_s do %>
-    <div class="control-group">
-      <label class="control-label">Hide the request:</label>
-
-      <div class="controls" id="request_hidden_user_explanation_reasons">
-        <% if @info_request.prominence(:decorate => true).is_private? %>
-          <p class="help-block">This request has already been hidden</p>
-        <% else %>
-          <label class="radio inline">
-            <%= radio_button_tag 'reason', '', true, id: 'reason_none' %>
-            Remain visible
-          </label>
-
-          <%= render partial: 'hidden_user_explanation_reasons' %>
-        <% end %>
-      </div>
-    </div>
-
-    <% if !@info_request.prominence(:decorate => true).is_private? %>
-      <% if ! @info_request.is_external? %>
-
-        <div class="control-group" id="request_hidden_user_notify">
-          <div class="controls">
-            <label class="checkbox">
-              <%= check_box_tag 'notify_user', '1', true, id: 'request_hidden_user_notify_field' %>
-              Notify the user by email
-            </label>
-          </div>
-        </div>
-
-        <div class="control-group" id="request_hidden_user_subject">
-          <label for="request_hidden_user_subject_field" class="control-label">Subject of email:</label>
-          <div class="controls">
-            <%= text_field_tag "subject", _("Your request on {{site_name}} hidden", :site_name => site_name), {:id => "request_hidden_user_subject_field", :cols => 100} %>
-          </div>
-        </div>
-
-        <div class="control-group" id="request_hidden_user_explanation">
-          <label for="request_hidden_user_explanation_field" class="control-label">Reason for hiding the request (will be emailed to user):</label>
-          <div class="controls">
-            <%= text_area_tag "explanation", "", {:id => "request_hidden_user_explanation_field"} %>
-          </div>
-        </div>
-
-        <div class="control-group" id="request_hidden_user_prominence_reason">
-          <label for="request_hidden_user_prominence_reason_field" class="control-label">Prominence Reason:</label>
-
-          <div class="controls">
-            <%= text_area_tag "prominence_reason", "", {:id => "request_hidden_user_prominence_reason_field"} %>
-
-            <span class="help-block">
-              This reason is shown in public. If left blank a generic reason of
-              "<%= ProminenceHelper::Base.default_prominence_reason %>" will be
-              shown.
-            </span>
-          </div>
-        </div>
-
-      <% end %>
-      <div class="form-actions" id="request_hide_button">
-        <%= submit_tag 'Hide request', class: 'btn btn-warning' %>
-      </div>
-    <% end %>
-  <% end %>
 
   <% if @info_request.reported? %>
     <div class="control-group">
@@ -245,6 +181,142 @@
       </div>
     </div>
   <% end %>
+</fieldset>
+
+<% hidden = @info_request.prominence(decorate: true).is_private? %>
+
+<fieldset>
+  <legend>Prominence</legend>
+
+  <ul class="nav nav-tabs">
+    <li class="<%= 'active' unless hidden %>">
+      <a href="#request_hide" data-toggle="tab">Hide</a>
+    </li>
+    <li class="<%= 'active' if hidden %>">
+      <a href="#request_prominence" data-toggle="tab">Change prominence</a>
+    </li>
+  </ul>
+
+  <div class="tab-content">
+    <div class="tab-pane <%= 'active' unless hidden %>" id="request_hide">
+      <%= form_tag hide_admin_request_path(@info_request), :class => "form form-inline", :id => "hide_request_form", 'data-info-request-id' => @info_request.id.to_s do %>
+        <fieldset class="form-horizontal">
+          <div class="control-group">
+            <label class="control-label">Hide the request:</label>
+
+            <div class="controls" id="request_hidden_user_explanation_reasons">
+              <% if @info_request.prominence(:decorate => true).is_private? %>
+                <p class="help-block">This request has already been hidden</p>
+              <% else %>
+                <label class="radio inline">
+                  <%= radio_button_tag 'reason', '', true, id: 'reason_none' %>
+                  Remain visible
+                </label>
+
+                <%= render partial: 'hidden_user_explanation_reasons' %>
+              <% end %>
+            </div>
+          </div>
+
+          <% if !@info_request.prominence(:decorate => true).is_private? %>
+            <% if ! @info_request.is_external? %>
+
+              <div class="control-group" id="request_hidden_user_notify">
+                <div class="controls">
+                  <label class="checkbox">
+                    <%= check_box_tag 'notify_user', '1', true, id: 'request_hidden_user_notify_field' %>
+                    Notify the user by email
+                  </label>
+                </div>
+              </div>
+
+              <div class="control-group" id="request_hidden_user_subject">
+                <label for="request_hidden_user_subject_field" class="control-label">Subject of email:</label>
+                <div class="controls">
+                  <%= text_field_tag "subject", _("Your request on {{site_name}} hidden", :site_name => site_name), {:id => "request_hidden_user_subject_field", :cols => 100} %>
+                </div>
+              </div>
+
+              <div class="control-group" id="request_hidden_user_explanation">
+                <label for="request_hidden_user_explanation_field" class="control-label">Reason for hiding the request (will be emailed to user):</label>
+                <div class="controls">
+                  <%= text_area_tag "explanation", "", {:id => "request_hidden_user_explanation_field"} %>
+                </div>
+              </div>
+
+              <div class="control-group" id="request_hidden_user_prominence_reason">
+                <label for="request_hidden_user_prominence_reason_field" class="control-label">Reason for prominence:</label>
+
+                <div class="controls">
+                  <%= text_area_tag "prominence_reason", "", {:id => "request_hidden_user_prominence_reason_field"} %>
+
+                  <span class="help-block">
+                    This reason is shown in public. If left blank a generic reason of
+                    "<%= ProminenceHelper::Base.default_prominence_reason %>" will be
+                    shown.
+                  </span>
+                </div>
+              </div>
+
+            <% end %>
+          <% end %>
+        </fieldset>
+
+        <% unless hidden %>
+          <div class="form-actions" id="request_hide_button">
+            <%= submit_tag 'Hide request', class: 'btn btn-warning' %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="tab-pane <%= 'active' if hidden %>" id="request_prominence">
+      <%= form_for @info_request, url: admin_request_prominence_path(@info_request), html: { class: 'form form-inline' } do |f| %>
+        <fieldset class="form-horizontal">
+          <div class="control-group">
+            <%= f.label :prominence, class: 'control-label' %>
+
+            <div class="controls">
+              <%= f.select :prominence, InfoRequest::Prominence::VALUES %>
+
+              <span class="help-block">
+                (backpage means hidden from internal and external search engines;
+                hidden means completely hidden;
+                super users can see anything)
+              </span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <%= f.label :prominence_reason, 'Reason for prominence', class: 'control-label' %>
+
+            <div class="controls">
+              <%= f.text_area :prominence_reason, rows: 5, class: 'span6' %>
+
+              <span class="help-block">
+                This reason is shown in public. If left blank a generic reason of
+                "<%= ProminenceHelper::Base.default_prominence_reason %>" will be
+                shown.
+              </span>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="form-actions">
+          <div class="btn-group">
+            <%= f.submit 'Update Prominence',
+                         name: :update,
+                         class: 'btn btn-success' %>
+
+            <%= f.submit 'Reset Prominence',
+                         name: :reset,
+                         class: 'btn btn-success',
+                         disabled: @info_request.prominence == 'normal' %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
 </fieldset>
 
 <hr>

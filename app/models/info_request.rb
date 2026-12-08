@@ -55,6 +55,7 @@ class InfoRequest < ApplicationRecord
   include AlaveteliFeatures::Helpers
 
   include InfoRequest::BatchPagination
+  include InfoRequest::Eventable
   include InfoRequest::Guessable
   include InfoRequest::HoldingPen
   include InfoRequest::MagicEmail
