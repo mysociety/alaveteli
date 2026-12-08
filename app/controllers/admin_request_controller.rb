@@ -11,6 +11,7 @@ class AdminRequestController < AdminController
   before_action :set_info_request, :check_info_request, only: %i[
     show edit update destroy move generate_upload_url hide revert_report
   ]
+  before_action :check_described_state, only: :update
 
   sortable default: :updated_at_desc, relevance: :indexed_search?,
            only: [:index, :index_with_content]
@@ -301,6 +302,17 @@ class AdminRequestController < AdminController
 
   def set_info_request
     @info_request = InfoRequest.find(params[:id].to_i)
+  end
+
+  def check_described_state
+    state = params.dig(:info_request, :described_state)
+    return if state == @info_request.described_state
+    return unless InfoRequest::State.admin_states.include?(state)
+
+    @info_request.errors.add(
+      :described_state, 'can only be set to this by hiding the request'
+    )
+    render action: 'edit'
   end
 
   def check_info_request

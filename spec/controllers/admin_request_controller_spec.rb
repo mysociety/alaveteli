@@ -268,6 +268,43 @@ RSpec.describe AdminRequestController, "when administering requests" do
                     }
     end
 
+    context 'when changing to an admin only state' do
+      before do
+        post :update, params: {
+          id: info_request,
+          info_request: { title: 'Renamed', described_state: 'vexatious' }
+        }
+      end
+
+      it 'does not save the edits' do
+        info_request.reload
+        expect(info_request.described_state).to eq('waiting_response')
+        expect(info_request.title).not_to eq('Renamed')
+      end
+
+      it 'renders the edit form' do
+        expect(response).to render_template('edit')
+      end
+    end
+
+    context 'when keeping an admin only state' do
+      before { info_request.set_described_state('vexatious') }
+
+      it 'saves edits to the request' do
+        post :update, params: {
+          id: info_request,
+          info_request: {
+            title: 'Renamed',
+            described_state: 'vexatious',
+            awaiting_description: false,
+            allow_new_responses_from: 'anybody',
+            handle_rejected_responses: 'bounce'
+          }
+        }
+        expect(info_request.reload.title).to eq('Renamed')
+      end
+    end
+
     context 'if the request is embargoed', feature: :alaveteli_pro do
       before do
         info_request.create_embargo
