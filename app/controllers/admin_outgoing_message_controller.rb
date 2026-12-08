@@ -22,7 +22,7 @@ class AdminOutgoingMessageController < AdminController
 
   def destroy
     if @is_initial_message
-      raise "Cannot delete the intial message"
+      raise "Cannot delete the initial message"
     end
     ActiveRecord::Base.transaction do
       @outgoing_message.destroy!
