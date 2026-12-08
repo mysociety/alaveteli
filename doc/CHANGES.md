@@ -2,6 +2,8 @@
 
 ## Highlighted Features
 
+* Wrap various request or message modifying methods in database transactions
+  (Laurent Savaete)
 * Add support for Ruby 4.0 (Graeme Porteous)
 * Bump bundler to 4.0.20 (Graeme Porteous)
 * Update Sidekiq to 8, which now needs Redis 7 (Graeme Porteous)
