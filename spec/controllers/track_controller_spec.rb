@@ -439,6 +439,17 @@ RSpec.describe TrackController do
       expect(response).to redirect_to('/')
     end
 
+    it 'sets a flash notice' do
+      put :update, params: {
+        track_id: track_thing.id,
+        track_medium: 'delete',
+        r: '/'
+      }
+      expect(flash[:notice][:partial]).to eq('general/flash_html')
+      expect(flash[:notice][:locals][:html]).
+        to match(/no longer following <a href="[^"]+">this search/)
+    end
+
     it 'does not redirect to a URL on another site' do
       put :update, params: {
                      track_id: track_thing.id,

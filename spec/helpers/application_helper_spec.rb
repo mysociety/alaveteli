@@ -16,9 +16,47 @@ RSpec.describe ApplicationHelper do
       expect(render_flash('some text')).to eq('some text')
     end
 
-    it 'correctly resymbolizes the hash keys and calls render' do
-      flash = { 'inline' => 'some text' }
-      expect(render_flash(flash)).to eq('some text')
+    it 'renders a partial with string keys' do
+      flash = {
+        'partial' => 'general/flash_html',
+        'locals' => { 'html' => '<a href="/x">some text</a>' }
+      }
+      expect(render_flash(flash)).to eq(%(<a href="/x">some text</a>\n))
+    end
+
+    it 'does not render a partial with a path that leaves the views' do
+      flash = { partial: '../../config/database' }
+      expect(render_flash(flash)).to be_nil
+    end
+
+    it 'does not render a partial with an absolute path' do
+      flash = { partial: Rails.root.join('app/views/general/flash_html').to_s }
+      expect(render_flash(flash)).to be_nil
+    end
+
+    it 'does not render a partial that is not in the view paths' do
+      flash = { partial: 'general/missing' }
+      expect(render_flash(flash)).to be_nil
+    end
+
+    it 'renders a partial from a theme view path' do
+      Dir.mktmpdir do |dir|
+        FileUtils.mkdir_p("#{dir}/theme")
+        File.write("#{dir}/theme/_notice.html.erb", 'theme notice')
+        lookup_context.prepend_view_paths([dir])
+
+        expect(render_flash(partial: 'theme/notice')).to eq('theme notice')
+      end
+    end
+
+    %w[inline template file html plain body].each do |option|
+      it "does not render the #{option} option" do
+        expect(render_flash(option => '<%= 1 + 1 %>')).to be_nil
+      end
+    end
+
+    it 'does not render other types' do
+      expect(render_flash(['some text'])).to be_nil
     end
   end
 

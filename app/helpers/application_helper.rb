@@ -140,9 +140,26 @@ module ApplicationHelper
     render inline: capture(&block), layout: "layouts/#{layout}"
   end
 
+  # Flashes come from the session cookie, so render only plain text or a
+  # partial from the view paths. Other render options, such as inline, compile
+  # ERB.
   def render_flash(message)
-    message = { plain: message } if message.is_a?(String)
-    render message.deep_symbolize_keys
+    return render(plain: message) if message.is_a?(String)
+    return unless message.is_a?(Hash)
+
+    message = message.deep_symbolize_keys
+    partial = message[:partial]
+    locals = message.fetch(:locals, {})
+    return unless partial_exists?(partial) && locals.is_a?(Hash)
+
+    render partial: partial, locals: locals
+  end
+
+  def partial_exists?(partial)
+    return false unless partial.is_a?(String)
+
+    prefixes = partial.include?('/') ? [] : lookup_context.prefixes
+    lookup_context.exists?(partial, prefixes, true)
   end
 
   # We only want to cache request lists that have a reasonable chance of not

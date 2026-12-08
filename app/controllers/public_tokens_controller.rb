@@ -23,8 +23,11 @@ class PublicTokensController < ApplicationController
     anchor = helpers.link_to(public_url, public_url, target: '_blank')
 
     flash.notice = {
-      inline: _('This request is now publicly accessible via {{public_url}}',
+      partial: 'general/flash_html',
+      locals: {
+        html: _('This request is now publicly accessible via {{public_url}}',
                 public_url: anchor)
+      }
     }
 
     redirect_to show_request_path(@info_request.url_title)

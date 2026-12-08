@@ -2,6 +2,7 @@
 
 ## Highlighted Features
 
+* Make flash messages render only plain text or partials (Graeme Porteous)
 * Prevent insecure short or public secret key base values (Graeme Porteous)
 * Wrap various request or message modifying methods in database transactions
   (Laurent Savaete)
