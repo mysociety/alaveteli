@@ -421,6 +421,8 @@ RSpec.describe AdminRequestController, "when administering requests" do
       expect(info_request.described_state).to eq("vexatious")
       deliveries = ActionMailer::Base.deliveries
       expect(deliveries.size).to eq(0)
+      expect(flash[:notice]).
+        to eq('The request has been hidden without messaging the user')
     end
 
     it 'expires the file cache for the request' do

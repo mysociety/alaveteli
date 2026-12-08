@@ -242,8 +242,8 @@ class AdminRequestController < AdminController
                              recipient_user_name: @info_request.user.
                                                        name.html_safe)
         else
-          flash[notice] = _("The request has been hidden without messaging " \
-                            "the user")
+          flash[:notice] = _("The request has been hidden without messaging " \
+                             "the user")
         end
       else
         flash[:notice] = _("This external request has been hidden")
