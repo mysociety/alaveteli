@@ -181,6 +181,14 @@ body.admin {
     width: 100%;
     height: 5em;
   }
+  #request_hidden_user_explanation_reasons .radio.inline {
+    margin-left: 0;
+    margin-right: 10px;
+  }
+  #request_hidden_user_explanation_reasons .help-block {
+    padding-top: 5px;
+  }
+  #request_hidden_user_notify,
   #request_hidden_user_subject,
   #request_hide_button,
   #request_hidden_user_explanation,

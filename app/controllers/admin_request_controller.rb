@@ -230,7 +230,7 @@ class AdminRequestController < AdminController
       @info_request.save!
 
       if ! @info_request.is_external?
-        if params[:commit] == 'Hide request and notify user'
+        if params[:notify_user] == '1'
           ContactMailer.from_admin_message(
             @info_request.user.name,
             @info_request.user.email,

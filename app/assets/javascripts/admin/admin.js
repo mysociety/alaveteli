@@ -18,7 +18,12 @@ $(document).ready(function(){
     });
     $('#request_hidden_user_explanation_reasons').on('click', 'input', function() {
       var info_request_id, message;
-      $('#request_hidden_user_subject, #request_hidden_user_explanation, #request_hidden_user_prominence_reason, #request_hide_button').show();
+      if (this.value === '') {
+        $('#request_hidden_user_notify, #request_hidden_user_subject, #request_hidden_user_explanation, #request_hidden_user_prominence_reason, #request_hide_button').hide();
+        return;
+      }
+      $('#request_hidden_user_notify, #request_hidden_user_prominence_reason, #request_hide_button').show();
+      $('#request_hidden_user_subject, #request_hidden_user_explanation').toggle($('#request_hidden_user_notify_field').is(':checked'));
       info_request_id = $('#hide_request_form').attr('data-info-request-id');
       message = $(this).attr('data-message');
       $('#request_hidden_user_explanation_field').val("[loading default text...]");
@@ -33,6 +38,9 @@ $(document).ready(function(){
           $('#request_hidden_user_prominence_reason_field').val(data.prominence_reason);
         }
       });
+    });
+    $('#request_hidden_user_notify_field').on('change', function() {
+      $('#request_hidden_user_subject, #request_hidden_user_explanation').toggle(this.checked);
     });
     $('#incoming_messages').on('change', 'input[class=delete-checkbox]', function() {
       var selected;

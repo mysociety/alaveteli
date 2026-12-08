@@ -165,11 +165,23 @@ RSpec.describe "When administering the site" do
       expect(request.prominence).to eq('requester_only')
     end
 
+    it 'does not notify the requester when unchecked' do
+      using_session(@admin) do
+        visit admin_request_path id: request.id
+        choose('reason_not_foi_not_foi')
+        uncheck('Notify the user by email')
+        find_button('Hide request').click
+        expect(page).to have_content(
+          'The request has been hidden without messaging the user'
+        )
+      end
+    end
+
     it 'renders a message to confirm the requester has been notified' do
       using_session(@admin) do
         visit admin_request_path id: request.id
         choose('reason_not_foi_not_foi')
-        find_button('Hide request and notify user').click
+        find_button('Hide request').click
         expect(page).
           to have_content('Your message to Awkward > Name has been sent')
       end

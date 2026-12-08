@@ -17,6 +17,11 @@ RSpec.describe "admin_request/show" do
       render
       expect(rendered).to_not have_css('h1 span.label', text: 'embargoed')
     end
+
+    it 'checks the remain visible option on the hide form' do
+      render
+      expect(rendered).to have_checked_field('Remain visible')
+    end
   end
 
   context 'for an embargoed request' do

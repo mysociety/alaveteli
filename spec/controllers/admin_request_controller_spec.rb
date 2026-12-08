@@ -398,7 +398,7 @@ RSpec.describe AdminRequestController, "when administering requests" do
                     id: info_request.id,
                     explanation: "Foo",
                     reason: "vexatious",
-                    commit: "Hide request and notify user"
+                    notify_user: '1'
                   }
       info_request.reload
       expect(info_request.prominence).to eq("requester_only")
@@ -413,8 +413,7 @@ RSpec.describe AdminRequestController, "when administering requests" do
       post :hide, params: {
                     id: info_request.id,
                     explanation: "Foo",
-                    reason: "vexatious",
-                    commit: "Hide request"
+                    reason: "vexatious"
                   }
       info_request.reload
       expect(info_request.prominence).to eq("requester_only")

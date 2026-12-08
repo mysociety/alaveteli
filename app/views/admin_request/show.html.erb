@@ -168,16 +168,17 @@
   </div>
   <%= form_tag hide_admin_request_path(@info_request), :class => "form form-inline", :id => "hide_request_form", 'data-info-request-id' => @info_request.id.to_s do %>
     <div class="control-group">
-      <% if  @info_request.is_external? %>
-        <label class="control-label">Hide the request:</label>
-      <% else %>
-        <label class="control-label">Hide the request and notify the user:</label>
-      <% end %>
+      <label class="control-label">Hide the request:</label>
 
       <div class="controls" id="request_hidden_user_explanation_reasons">
         <% if @info_request.prominence(:decorate => true).is_private? %>
           <p class="help-block">This request has already been hidden</p>
         <% else %>
+          <label class="radio inline">
+            <%= radio_button_tag 'reason', '', true, id: 'reason_none' %>
+            Remain visible
+          </label>
+
           <%= render partial: 'hidden_user_explanation_reasons' %>
         <% end %>
       </div>
@@ -185,6 +186,15 @@
 
     <% if !@info_request.prominence(:decorate => true).is_private? %>
       <% if ! @info_request.is_external? %>
+
+        <div class="control-group" id="request_hidden_user_notify">
+          <div class="controls">
+            <label class="checkbox">
+              <%= check_box_tag 'notify_user', '1', true, id: 'request_hidden_user_notify_field' %>
+              Notify the user by email
+            </label>
+          </div>
+        </div>
 
         <div class="control-group" id="request_hidden_user_subject">
           <label for="request_hidden_user_subject_field" class="control-label">Subject of email:</label>
@@ -216,8 +226,7 @@
 
       <% end %>
       <div class="form-actions" id="request_hide_button">
-        <%= submit_tag 'Hide request', class: 'btn' %>
-        <%= submit_tag 'Hide request and notify user', class: 'btn btn-warning' %>
+        <%= submit_tag 'Hide request', class: 'btn btn-warning' %>
       </div>
     <% end %>
   <% end %>
