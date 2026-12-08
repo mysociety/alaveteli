@@ -108,6 +108,21 @@ RSpec.describe Admin::IncomingMessages::ProminenceController do
       end
     end
 
+    context 'on resetting the prominence' do
+      before do
+        incoming_message.update!(
+          prominence: 'hidden', prominence_reason: 'Private'
+        )
+      end
+
+      it 'resets the prominence and prominence_reason' do
+        patch :update, params: params.merge(reset: true)
+        incoming_message.reload
+        expect(incoming_message.prominence).to eq('normal')
+        expect(incoming_message.prominence_reason).to be_nil
+      end
+    end
+
     context 'if the request is embargoed', feature: :alaveteli_pro do
       before { info_request.create_embargo }
 

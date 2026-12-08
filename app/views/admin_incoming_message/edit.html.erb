@@ -33,7 +33,16 @@
   </fieldset>
 
   <div class="form-actions">
-    <%= f.submit 'Update Prominence', class: 'btn btn-success' %>
+    <div class="btn-group">
+      <%= f.submit 'Update Prominence',
+                   name: :update,
+                   class: 'btn btn-success' %>
+
+      <%= f.submit 'Reset Prominence',
+                   name: :reset,
+                   class: 'btn btn-success',
+                   disabled: @incoming_message.prominence == 'normal' %>
+    </div>
   </div>
 <% end %>
 
