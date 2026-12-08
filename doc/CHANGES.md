@@ -2,6 +2,8 @@
 
 ## Highlighted Features
 
+* Edit the prominence of requests and messages in their own admin forms
+  (Laurent Savaete, Graeme Porteous)
 * Simplify admin request hiding into one part of the UI (Graeme Porteous)
 * Publish an XML sitemap, so search engines can index the requests and
   authorities they cannot reach by following links (Ben Fairless)
