@@ -253,9 +253,7 @@ RSpec.describe AdminUserController do
     let(:admin_user) { FactoryBot.create(:admin_user) }
 
     before do
-      allow(AlaveteliConfiguration).
-        to receive(:skip_admin_auth).
-        and_return(false)
+      allow(controller).to receive(:authenticate).and_call_original
     end
 
     it "saves a change to 'can_make_batch_requests'" do

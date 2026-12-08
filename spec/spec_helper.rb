@@ -216,12 +216,6 @@ ensure
   AlaveteliLocalization.set_default_locale(original_default_locale)
 end
 
-def basic_auth_login(request, username = nil, password = nil)
-  username = AlaveteliConfiguration.admin_username if username.nil?
-  password = AlaveteliConfiguration.admin_password if password.nil?
-  request.env["HTTP_AUTHORIZATION"] = "Basic " + Base64.encode64("#{username}:#{password}")
-end
-
 FactoryBot.definition_file_paths = [ Rails.root.join('spec', 'factories') ]
 FactoryBot.reload
 

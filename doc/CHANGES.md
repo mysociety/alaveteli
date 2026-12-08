@@ -2,6 +2,8 @@
 
 ## Highlighted Features
 
+* Fix "Revert back to admin" after "Log in as" (Laurent Savaete, Graeme
+  Porteous)
 * Make flash messages render only plain text or partials (Graeme Porteous)
 * Prevent insecure short or public secret key base values (Graeme Porteous)
 * Wrap various request or message modifying methods in database transactions
@@ -130,6 +132,14 @@
 
 ## Upgrade Notes
 
+* _Required:_ The emergency admin user is removed, with the
+  `ADMIN_USERNAME`, `ADMIN_PASSWORD` and `DISABLE_EMERGENCY_USER` settings.
+  The `SKIP_ADMIN_AUTH` setting is removed too. Admins must now sign in with
+  their own account. Please remove these settings from `config/general.yml`.
+
+  To make an admin, run this in `bin/rails console`:
+
+      User.find_by(email: 'admin@example.com').add_role(:admin)
 * _Required:_ Sidekiq 8 needs Redis 7.0 or newer, and it drops the queue
   limits `sidekiq-limit_fetch` used to apply. Replace the `:limits:` block in
   `config/sidekiq.yml` with a capsule, see: `config/sidekiq.yml-example`.

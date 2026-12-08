@@ -7,8 +7,6 @@ RSpec.describe 'admin two factor authentication enforcement' do
   before do
     allow(AlaveteliConfiguration).
       to receive(:enable_two_factor_auth).and_return(true)
-    allow(AlaveteliConfiguration).
-      to receive(:skip_admin_auth).and_return(false)
     AdminController.require_two_factor_auth = true
   end
 

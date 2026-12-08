@@ -1,8 +1,6 @@
 require 'spec_helper'
 
 RSpec.describe Admin::CitationsController do
-  before(:each) { basic_auth_login(@request) }
-
   describe 'GET index' do
     before { FactoryBot.create_list(:citation, 3) }
     before { get :index }

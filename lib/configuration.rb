@@ -25,8 +25,6 @@ module AlaveteliConfiguration
 
     # rubocop:disable Layout/LineLength
     DEFAULTS = {
-      ADMIN_PASSWORD: '',
-      ADMIN_USERNAME: '',
       AUTHORITY_MUST_RESPOND: true,
       AVAILABLE_LOCALES: 'en',
       BLACKHOLE_PREFIX: 'do-not-reply-to-this-address',
@@ -46,7 +44,6 @@ module AlaveteliConfiguration
       CONTACT_NAME: 'Alaveteli',
       DEBUG_RECORD_MEMORY: false,
       DEFAULT_LOCALE: 'en',
-      DISABLE_EMERGENCY_USER: false,
       DOMAIN: 'localhost:3000',
       DONATION_URL: '',
       ENABLE_ALAVETELI_PRO: false,
@@ -112,7 +109,6 @@ module AlaveteliConfiguration
       SEARCH_BACKEND: 'xapian',
       SECRET_KEY_BASE: '',
       SITE_NAME: 'Alaveteli',
-      SKIP_ADMIN_AUTH: false,
       SMTP_MAILER_ADDRESS: 'localhost',
       SMTP_MAILER_AUTHENTICATION: 'plain',
       SMTP_MAILER_DOMAIN: '',

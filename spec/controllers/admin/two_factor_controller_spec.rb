@@ -1,8 +1,6 @@
 require 'spec_helper'
 
 RSpec.describe Admin::TwoFactorController do
-  before(:each) { basic_auth_login(@request) }
-
   describe 'GET #show' do
     let!(:hotp_user)  { FactoryBot.create(:user, :enable_hotp) }
     let!(:totp_user)  { FactoryBot.create(:user, :enable_totp) }

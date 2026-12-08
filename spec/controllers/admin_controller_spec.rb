@@ -11,16 +11,13 @@ RSpec.describe AdminController do
     let(:admin_user) { FactoryBot.create(:admin_user) }
 
     before do
-      allow(AlaveteliConfiguration).
-        to receive(:skip_admin_auth).and_return(false)
+      allow(controller).to receive(:authenticate).and_call_original
       sign_in admin_user
       get :index
     end
 
-    it 'allows an admin in to admin mode' do
+    it 'allows an admin in' do
       expect(response).to have_http_status(:ok)
-      expect(session[:using_admin]).to eq(1)
-      expect(session[:admin_name]).to eq(admin_user.url_name)
     end
 
     it 'continues to allow an admin that is still valid' do
@@ -28,38 +25,32 @@ RSpec.describe AdminController do
       expect(response).to have_http_status(:ok)
     end
 
-    shared_examples 'revokes admin mode' do
+    shared_examples 'revokes admin access' do
       it 'redirects to sign in' do
         get :index
         expect(response).
           to redirect_to(signin_path(token: get_last_post_redirect.token))
       end
-
-      it 'clears the admin session flags' do
-        get :index
-        expect(session[:using_admin]).to be_nil
-        expect(session[:admin_name]).to be_nil
-      end
     end
 
     context 'when the admin role has been removed' do
       before { admin_user.remove_role(:admin) }
-      include_examples 'revokes admin mode'
+      include_examples 'revokes admin access'
     end
 
     context 'when the password has been changed' do
       before { admin_user.update!(password: 'a new secure password') }
-      include_examples 'revokes admin mode'
+      include_examples 'revokes admin access'
     end
 
     context 'when the account has been closed' do
       before { admin_user.close! }
-      include_examples 'revokes admin mode'
+      include_examples 'revokes admin access'
     end
 
     context 'when the account has been banned' do
       before { admin_user.update!(ban_text: 'Banned') }
-      include_examples 'revokes admin mode'
+      include_examples 'revokes admin access'
     end
   end
 
@@ -87,8 +78,7 @@ RSpec.describe AdminController do
         AdminController.require_two_factor_auth = true
         allow(AlaveteliConfiguration).
           to receive(:enable_two_factor_auth).and_return(true)
-        allow(AlaveteliConfiguration).
-          to receive(:skip_admin_auth).and_return(false)
+        allow(controller).to receive(:authenticate).and_call_original
       end
 
       it 'redirects a non-2FA admin to the two factor page' do
@@ -119,22 +109,6 @@ RSpec.describe AdminController do
         allow(AlaveteliConfiguration).
           to receive(:enable_two_factor_auth).and_return(false)
         sign_in admin_user
-        get :index
-        expect(response).to have_http_status(:ok)
-      end
-
-      it 'does not enforce when admin authentication is skipped (external auth)' do
-        allow(AlaveteliConfiguration).
-          to receive(:skip_admin_auth).and_return(true)
-        get :index
-        expect(response).to have_http_status(:ok)
-      end
-
-      it 'does not enforce for the emergency user (no Alaveteli User)' do
-        # Emergency user authenticates via HTTP basic; admin_name is set to a
-        # bare string and there is no signed-in Alaveteli User.
-        session[:using_admin] = 1
-        session[:admin_name] = 'emergency'
         get :index
         expect(response).to have_http_status(:ok)
       end

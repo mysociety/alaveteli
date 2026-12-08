@@ -69,12 +69,6 @@ INCOMING_EMAIL_SECRET: 'xxxx xxxx xxxx xxxx xxxx xxxx xxxx xxxx'
 # used as envelope from at the incoming email domain for cases where we don't care about failure
 BLACKHOLE_PREFIX: 'do-not-reply-to-this-address'
 
-## Administration
-
-# Leave these two blank to skip admin authorisation
-ADMIN_USERNAME: 'asd'
-ADMIN_PASSWORD: 'qwe'
-
 # Email "from" details
 CONTACT_EMAIL: 'postmaster@localhost'
 CONTACT_NAME: 'Alaveteli Webmaster'
@@ -110,7 +104,5 @@ EXCEPTION_NOTIFICATIONS_FROM: do-not-reply-to-this-address@example.com
 EXCEPTION_NOTIFICATIONS_TO: exception-recipient@example.com
 
 MAX_REQUESTS_PER_USER_PER_DAY: 2
-
-SKIP_ADMIN_AUTH: true
 
 UTILITY_SEARCH_PATH: []

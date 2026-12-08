@@ -1,8 +1,6 @@
 require 'spec_helper'
 
 RSpec.describe Admin::Users::SignInsController do
-  before(:each) { basic_auth_login(@request) }
-
   describe 'GET #index' do
     let!(:sign_ins) do
       allow(AlaveteliConfiguration).

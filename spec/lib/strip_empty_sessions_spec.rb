@@ -64,8 +64,8 @@ RSpec.describe StripEmptySessions do
       expect(response.headers['set-cookie']).to eq('')
     end
 
-    it 'does not strip the session cookie setting for admins' do
-      session_data['using_admin'] = 1
+    it 'does not strip the session cookie setting for signed in users' do
+      session_data['user_id'] = 1
       response = make_response(session_data, application_response_headers)
 
       expect(response.headers['set-cookie']).

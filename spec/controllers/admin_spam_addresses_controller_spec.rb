@@ -2,8 +2,6 @@ require 'spec_helper'
 
 RSpec.describe AdminSpamAddressesController do
   render_views
-  before { basic_auth_login @request }
-
   describe 'GET index' do
     it 'lists the spam addresses' do
       3.times { FactoryBot.create(:spam_address) }

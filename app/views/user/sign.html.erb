@@ -17,16 +17,6 @@
       <% end %>
     </p>
 
-    <% if @post_redirect.post_params["controller"] == "admin_general" %>
-      <% unless AlaveteliConfiguration::disable_emergency_user %>
-        <p id="superuser_message" class="superuser_message">
-          <%= _("Don't have a superuser account yet?") %>
-          <%= link_to _("Sign in as the emergency user"),
-                      SafeRedirect.new(@post_redirect.uri).path(query: 'emergency=1') %>
-        </p>
-      <% end %>
-    <% end %>
-
     <%= render :partial => 'signin', :locals => { :sign_in_as_existing_user => true } %>
   </div>
 <% else %>
