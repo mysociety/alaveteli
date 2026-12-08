@@ -274,15 +274,21 @@ namespace :config_files do
 
     blocks = []
 
-    unless existing.key?("secret_key_base")
-      secret_key_base = ENV.fetch("SECRET_KEY_BASE") do
-        configured = AlaveteliConfiguration.secret_key_base
-        if configured == AlaveteliConfiguration::DEFAULTS[:SECRET_KEY_BASE]
-          SecureRandom.hex(64)
-        else
-          configured
-        end
+    if existing.key?("secret_key_base")
+      unless SecretKeyBaseCheck.new(existing["secret_key_base"]).secure?
+        puts "\e[1;31m" \
+          "secret_key_base in the credentials is short or public. Run " \
+          "`bin/rails secret`, then set the new value with " \
+          "`bin/rails credentials:edit`." \
+          "\e[0m"
       end
+    else
+      secret_key_base = ENV.fetch("SECRET_KEY_BASE") do
+        SecretKeyBaseCheck.secure_or_generate(
+          AlaveteliConfiguration.secret_key_base
+        )
+      end
+      SecretKeyBaseCheck.verify!(secret_key_base)
       blocks << "secret_key_base: #{secret_key_base}"
     end
 
