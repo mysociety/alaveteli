@@ -16,10 +16,20 @@ RSpec.describe Sitemap do
   end
 
   describe '.enabled?' do
-    it 'follows the ENABLE_SITEMAP configuration' do
-      allow(AlaveteliConfiguration).
-        to receive(:enable_sitemap).and_return(false)
-      expect(described_class.enabled?).to eq false
+    subject { described_class.enabled? }
+
+    context 'when enabled (the default)' do
+      it { is_expected.to eq(true) }
+    end
+
+    context 'when disabled' do
+      around do |example|
+        described_class.enabled = false
+        example.run
+        described_class.enabled = true
+      end
+
+      it { is_expected.to eq(false) }
     end
   end
 

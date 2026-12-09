@@ -4,7 +4,7 @@ namespace :sitemap do
     if Sitemap.enabled?
       Sitemap.generate!
     else
-      puts 'ENABLE_SITEMAP is false. Not generating a sitemap.'
+      puts 'Sitemap.enabled is false. Not generating a sitemap.'
     end
   end
 end

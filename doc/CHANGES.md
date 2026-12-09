@@ -137,7 +137,7 @@
 * _Required:_ Install the new `sitemap:generate` cron job from
   `config/crontab-example`. The sitemap is built offline and served from the
   `cache/` directory, so without the cron job `/sitemap.xml` will not exist.
-  Set `ENABLE_SITEMAP: false` in `general.yml` if you would rather your site
+  Set `Sitemap.enabled = false` in your theme if you would rather your site
   was not indexed.
 * _Required:_ The emergency admin user is removed, with the
   `ADMIN_USERNAME`, `ADMIN_PASSWORD` and `DISABLE_EMERGENCY_USER` settings.

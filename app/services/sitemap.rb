@@ -6,9 +6,12 @@
 # links reaches a small fraction of the requests a site holds. The sitemap is
 # what makes the rest of the archive discoverable.
 #
+# The files are built by the sitemap:generate task so this needs the cron job
+# from config/crontab-example to be installed.
+#
 # Files are written to a directory which survives deploys and are served by
-# SitemapsController rather than from public/, so that ENABLE_SITEMAP can switch
-# them off.
+# SitemapsController rather than from public/, so that Sitemap.enabled can
+# switch them off.
 #
 class Sitemap
   include Rails.application.routes.url_helpers
@@ -32,10 +35,12 @@ class Sitemap
     help_api_path
   ].freeze
 
+  # Sitemaps are enabled by default as generally we want sites to be indexed.
+  # You can turn this off in your theme by setting `Sitemap.enabled = false`.
+  cattr_accessor :enabled, default: true
+
   class << self
-    def enabled?
-      AlaveteliConfiguration.enable_sitemap
-    end
+    alias_method :enabled?, :enabled
 
     def directory
       Rails.root.join('cache', 'sitemaps')
@@ -64,6 +69,8 @@ class Sitemap
       "#{host}#{Rails.application.routes.url_helpers.sitemap_path}"
     end
   end
+
+  alias_method :enabled?, :enabled
 
   # Writes a complete set of sitemaps, then swaps them into place.
   #

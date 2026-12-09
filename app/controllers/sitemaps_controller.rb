@@ -2,9 +2,9 @@
 # Controller responsible for serving the XML sitemap files.
 #
 # The files are built offline by `rake sitemap:generate` and written outside
-# public/, so that ENABLE_SITEMAP can switch them off. A file in public/ is
-# served by the webserver before the request reaches Rails, where no
-# configuration could reach it.
+# public/, so that they can be switched off. A file in public/ is served by the
+# webserver before the request reaches Rails, where no configuration could
+# reach it.
 #
 class SitemapsController < ApplicationController
   skip_before_action :html_response
