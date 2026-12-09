@@ -2,6 +2,8 @@
 
 ## Highlighted Features
 
+* Add request and authority results to site search with the PostgreSQL search
+  backend (Graeme Porteous)
 * Fix "Revert back to admin" after "Log in as" (Laurent Savaete, Graeme
   Porteous)
 * Make flash messages render only plain text or partials (Graeme Porteous)
