@@ -77,14 +77,32 @@ RSpec.describe AlaveteliPro::BatchDownloadsController, type: :controller do
         end
 
         context 'when ZIP format' do
+          let(:batch) do
+            FactoryBot.create(
+              :info_request_batch, user: pro_user, title: 'Batch Request'
+            )
+          end
+
+          let(:filename) do
+            "batch-#{batch.id}-batch_request-export-2019-11-18-103000.zip"
+          end
+
           before do
+            travel_to Time.utc(2019, 11, 18, 10, 30)
+
             # stub service calls - testing stream content is hard :(
-            allow(InfoRequestBatchZip).to receive(:new).
-              with(batch, ability: controller.current_ability).
+            allow(InfoRequest::Export::ZipMany).to receive(:new).
+              with(
+                batch.info_requests,
+                ability: controller.current_ability,
+                filename: filename
+              ).
               and_return(double(:zip, name: 'NAME', stream: []))
 
             show(format: 'zip')
           end
+
+          after { travel_back }
 
           it 'is a successful request' do
             expect(response).to be_successful
@@ -157,8 +175,11 @@ RSpec.describe AlaveteliPro::BatchDownloadsController, type: :controller do
         context 'when ZIP format' do
           before do
             # stub service calls - testing stream content is hard :(
-            allow(InfoRequestBatchZip).to receive(:new).
-              with(batch, ability: controller.current_ability).
+            allow(InfoRequest::Export::ZipMany).to receive(:new).
+              with(
+                batch.info_requests,
+                hash_including(ability: controller.current_ability)
+              ).
               and_return(double(:zip, name: 'NAME', stream: []))
 
             show(format: 'zip')

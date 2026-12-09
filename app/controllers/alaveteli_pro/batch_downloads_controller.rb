@@ -38,7 +38,12 @@ class AlaveteliPro::BatchDownloadsController < AlaveteliPro::BaseController
   end
 
   def download_zip
-    zip = InfoRequestBatchZip.new(info_request_batch, ability: current_ability)
+    zip = InfoRequest::Export::ZipMany.new(
+      info_request_batch.info_requests,
+      ability: current_ability,
+      filename: zip_filename
+    )
+
     send_file_headers!(
       type: 'application/zip',
       disposition: 'attachment',
@@ -52,5 +57,15 @@ class AlaveteliPro::BatchDownloadsController < AlaveteliPro::BaseController
     end
   ensure
     response.stream.close
+  end
+
+  def zip_filename
+    helpers.generate_download_filename(
+      resource: 'batch',
+      id: info_request_batch.id,
+      title: info_request_batch.title,
+      type: 'export',
+      ext: 'zip'
+    )
   end
 end
