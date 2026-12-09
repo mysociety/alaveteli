@@ -17,7 +17,12 @@ class StripEmptySessions
     key = cookie_key(headers)
 
     if session_data && key && strippable?(session_data)
-      headers[key] = strip_session_cookie(headers[key])
+      cookies = strip_session_cookie(headers[key])
+      if cookies.empty?
+        headers.delete(key)
+      else
+        headers[key] = cookies
+      end
     end
 
     [status, headers, body]
