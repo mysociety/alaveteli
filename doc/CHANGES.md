@@ -2,6 +2,8 @@
 
 ## Highlighted Features
 
+* Fix timeout on raw emails that landed in holding pen (Laurent Savaete, Graeme
+  Porteous)
 * Publish an XML sitemap, so search engines can index the requests and
   authorities they cannot reach by following links (Ben Fairless)
 * Fix "Revert back to admin" after "Log in as" (Laurent Savaete, Graeme
