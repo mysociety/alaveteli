@@ -91,7 +91,8 @@ class Sitemap
     PublicBody.visible.includes(:translations).find_each do |public_body|
       next if public_body.url_name.blank?
 
-      yield show_public_body_path(url_name: public_body.url_name)
+      yield show_public_body_path(url_name: public_body.url_name),
+            { lastmod: public_body.updated_at }
     end
 
     # Only the columns needed to build a URL are selected. Loading whole rows

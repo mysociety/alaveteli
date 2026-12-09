@@ -1,6 +1,8 @@
 require 'spec_helper'
 
 RSpec.describe Sitemap do
+  include Rails.application.routes.url_helpers
+
   let(:urls) do
     [].tap do |collected|
       subject.each_url { |path, options| collected << [path, options] }
@@ -11,8 +13,8 @@ RSpec.describe Sitemap do
     urls.map(&:first)
   end
 
-  def options_for(info_request)
-    urls.find { |path, _| path.end_with?(info_request.url_title) }.last
+  def options_for(path)
+    urls.find { |url_path, _| url_path == path }.last
   end
 
   describe '.enabled?' do
@@ -83,7 +85,7 @@ RSpec.describe Sitemap do
 
     it 'dates a request by its last event' do
       info_request = FactoryBot.create(:info_request)
-      expect(options_for(info_request)[:lastmod]).
+      expect(options_for(show_request_path(info_request.url_title))[:lastmod]).
         to eq info_request.last_event_time
     end
 
@@ -91,13 +93,20 @@ RSpec.describe Sitemap do
       info_request = FactoryBot.create(:info_request)
       info_request.update_column(:last_event_time, nil)
 
-      expect(options_for(info_request)[:lastmod]).
+      expect(options_for(show_request_path(info_request.url_title))[:lastmod]).
         to be_within(1.second).of(info_request.updated_at)
     end
 
     it 'includes a visible authority' do
       public_body = FactoryBot.create(:public_body)
       expect(paths).to include "/body/#{public_body.url_name}"
+    end
+
+    it 'dates an authority by its update time' do
+      public_body = FactoryBot.create(:public_body)
+      path = show_public_body_path(url_name: public_body.url_name)
+      expect(options_for(path)[:lastmod]).
+        to be_within(1.second).of(public_body.updated_at)
     end
 
     # Their pages still hold historic requests worth indexing.
