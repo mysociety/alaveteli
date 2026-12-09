@@ -55,13 +55,20 @@ RSpec.describe StripEmptySessions do
 
     it 'strips the session cookie setting header ' do
       response = make_response(session_data, application_response_headers)
-      expect(response.headers['set-cookie']).to eq('')
+      expect(response.headers).not_to have_key('set-cookie')
     end
 
     it 'strips the session cookie setting header even with a locale' do
       session_data['locale'] = 'en'
       response = make_response(session_data, application_response_headers)
-      expect(response.headers['set-cookie']).to eq('')
+      expect(response.headers).not_to have_key('set-cookie')
+    end
+
+    it 'strips the header if the session cookie is the only one in an array' do
+      headers = { 'content-type' => 'text/html',
+                  'set-cookie' => ['mykey=f274c61a35320c52d45; path=/'] }
+      response = make_response(session_data, headers)
+      expect(response.headers).not_to have_key('set-cookie')
     end
 
     it 'does not strip the session cookie setting for signed in users' do
