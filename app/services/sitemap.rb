@@ -98,6 +98,14 @@ class Sitemap
             { lastmod: public_body.updated_at }
     end
 
+    category_tags(PublicBody).each do |tag|
+      yield list_public_bodies_by_tag_path(tag: tag)
+    end
+
+    category_tags(InfoRequest).each do |tag|
+      yield request_list_path(tag: tag)
+    end
+
     # Only the columns needed to build a URL are selected. Loading whole rows
     # here means streaming every request's title and description through memory.
     #
@@ -113,6 +121,11 @@ class Sitemap
   end
 
   private
+
+  # Headings in the category tree have no tag, so no page of their own.
+  def category_tags(model)
+    model.category_list.where.not(category_tag: [nil, '']).pluck(:category_tag)
+  end
 
   # Pages which 404 unless a site turns them on, so listing them regardless
   # would hand search engines broken URLs.

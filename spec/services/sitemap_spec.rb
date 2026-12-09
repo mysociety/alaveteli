@@ -115,6 +115,26 @@ RSpec.describe Sitemap do
       expect(paths).to include "/body/#{public_body.url_name}"
     end
 
+    it 'includes an authority category' do
+      FactoryBot.create(:category, :public_body, category_tag: 'council')
+      expect(paths).to include list_public_bodies_by_tag_path(tag: 'council')
+    end
+
+    it 'excludes an authority category heading' do
+      FactoryBot.create(:category, :public_body, category_tag: nil)
+      expect(paths).to_not include '/body/list/'
+    end
+
+    it 'includes a request category' do
+      FactoryBot.create(:category, :info_request, category_tag: 'climate')
+      expect(paths).to include request_list_path(tag: 'climate')
+    end
+
+    it 'excludes a request category heading' do
+      FactoryBot.create(:category, :info_request, category_tag: nil)
+      expect(paths).to_not include '/list/'
+    end
+
     it 'excludes the internal admin authority' do
       public_body = PublicBody.internal_admin_body
       expect(paths).to_not include "/body/#{public_body.url_name}"
