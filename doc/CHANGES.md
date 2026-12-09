@@ -2,6 +2,8 @@
 
 ## Highlighted Features
 
+* Publish an XML sitemap, so search engines can index the requests and
+  authorities they cannot reach by following links (Ben Fairless)
 * Fix "Revert back to admin" after "Log in as" (Laurent Savaete, Graeme
   Porteous)
 * Make flash messages render only plain text or partials (Graeme Porteous)
@@ -132,6 +134,11 @@
 
 ## Upgrade Notes
 
+* _Required:_ Install the new `sitemap:generate` cron job from
+  `config/crontab-example`. The sitemap is built offline and served from the
+  `cache/` directory, so without the cron job `/sitemap.xml` will not exist.
+  Set `Sitemap.enabled = false` in your theme if you would rather your site
+  was not indexed.
 * _Required:_ The emergency admin user is removed, with the
   `ADMIN_USERNAME`, `ADMIN_PASSWORD` and `DISABLE_EMERGENCY_USER` settings.
   The `SKIP_ADMIN_AUTH` setting is removed too. Admins must now sign in with
