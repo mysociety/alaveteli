@@ -17,7 +17,7 @@ class Sitemap
   #
   # Anything robots.txt disallows is deliberately absent: naming a blocked URL
   # in a sitemap is a contradiction which search engines report as an error.
-  STATIC_ROUTES = %i[
+  cattr_accessor :static_routes, default: %i[
     frontpage_path
     requests_path
     request_list_path
@@ -79,7 +79,7 @@ class Sitemap
   end
 
   def each_url
-    STATIC_ROUTES.each { |route| yield public_send(route) }
+    static_routes.each { |route| yield public_send(route) }
 
     PublicBody.visible.includes(:translations).find_each do |public_body|
       next if public_body.url_name.blank?
