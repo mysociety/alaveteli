@@ -124,6 +124,52 @@ RSpec.describe Sitemap do
       expect(paths).to include '/browse', '/list', '/body', '/help/about'
     end
 
+    it 'includes the statistics page when enabled' do
+      allow(AlaveteliConfiguration).
+        to receive(:public_body_statistics_page).and_return(true)
+      expect(paths).to include statistics_path
+    end
+
+    it 'excludes the statistics page when disabled' do
+      allow(AlaveteliConfiguration).
+        to receive(:public_body_statistics_page).and_return(false)
+      expect(paths).to_not include statistics_path
+    end
+
+    it 'includes the ATI network showcase when enabled' do
+      expect(paths).to include ati_network_showcase_path
+    end
+
+    it 'excludes the ATI network showcase when disabled' do
+      AtiNetworkController.showcase_enabled = false
+      expect(paths).to_not include ati_network_showcase_path
+    ensure
+      AtiNetworkController.showcase_enabled = true
+    end
+
+    it 'includes the blog when enabled' do
+      allow(Blog).to receive(:enabled?).and_return(true)
+      expect(paths).to include blog_path
+    end
+
+    it 'excludes the blog when disabled' do
+      allow(Blog).to receive(:enabled?).and_return(false)
+      expect(paths).to_not include blog_path
+    end
+
+    it 'includes the pro pages when pro is enabled', feature: :alaveteli_pro do
+      expect(paths).to include account_request_index_path,
+                               help_pro_path,
+                               pro_page_path('journalists'),
+                               pro_page_path('campaigners'),
+                               pro_page_path('researchers')
+    end
+
+    it 'excludes the pro pages when pro is disabled',
+       feature: { alaveteli_pro: false } do
+      expect(paths.grep(%r{/pro\b})).to be_empty
+    end
+
     it 'excludes pages which robots.txt disallows' do
       expect(paths.grep(%r{/search|/profile|/feed})).to be_empty
     end

@@ -15,6 +15,7 @@
 #
 class Sitemap
   include Rails.application.routes.url_helpers
+  include AlaveteliFeatures::Helpers
 
   # Indexable pages which the queries below don't cover.
   #
@@ -27,6 +28,7 @@ class Sitemap
     list_public_bodies_path
     citations_path
     help_about_path
+    help_alaveteli_path
     help_requesting_path
     help_privacy_path
     help_officers_path
@@ -87,6 +89,7 @@ class Sitemap
 
   def each_url
     static_routes.each { |route| yield public_send(route) }
+    optional_paths.each { |path| yield path }
 
     PublicBody.visible.includes(:translations).find_each do |public_body|
       next if public_body.url_name.blank?
@@ -110,6 +113,29 @@ class Sitemap
   end
 
   private
+
+  # Pages which 404 unless a site turns them on, so listing them regardless
+  # would hand search engines broken URLs.
+  def optional_paths
+    paths = []
+
+    if AlaveteliConfiguration.public_body_statistics_page
+      paths << statistics_path
+    end
+
+    paths << ati_network_showcase_path if AtiNetworkController.showcase_enabled
+    paths << blog_path if Blog.enabled?
+
+    if feature_enabled?(:alaveteli_pro)
+      paths << account_request_index_path
+      paths << help_pro_path
+      %w[journalists campaigners researchers].each do |page|
+        paths << pro_page_path(page)
+      end
+    end
+
+    paths
+  end
 
   def build_into(output_directory)
     urls = self
