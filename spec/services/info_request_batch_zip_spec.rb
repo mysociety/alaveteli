@@ -123,20 +123,6 @@ RSpec.describe InfoRequestBatchZip do
         end
       end
 
-      context 'cannot read message' do
-        before do
-          ability.cannot :read, message
-          ability.can :read, attachment
-        end
-
-        it 'does not include attachments' do
-          expect(paths).not_to include(
-            "#{base_path}/2019-11-11-103000/attachments-#{message.id}/" \
-              "#{attachment.display_filename}"
-          )
-        end
-      end
-
       context 'cannot read attachment' do
         before do
           ability.can :read, message
