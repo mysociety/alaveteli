@@ -40,6 +40,62 @@
                 <td><%= link_to request_url(@info_request), request_path(@info_request) %></td>
               <% end %>
             </tr>
+
+            <tr>
+              <td>
+                <b>Incoming email address</b>
+              </td>
+              <td>
+                <tt><%= @info_request.incoming_email %></tt>
+              </td>
+            </tr>
+
+            <% if @info_request.info_request_batch %>
+              <tr>
+                <td>
+                  <b>Info Request Batch:</b>
+                </td>
+                <td>
+                  <%= both_links(@info_request.info_request_batch) %>
+                </td>
+              </tr>
+            <% end %>
+
+            <tr>
+              <td>
+                <b>Public authority:</b>
+              </td>
+              <td>
+                <%= both_links(@info_request.public_body) %>
+                <%= link_to "move...", "#", :class => "btn btn-mini btn-warning toggle-hidden" %>
+                <div style="display:none;">
+                  <strong>url_name of new authority:</strong>
+                  <%= text_field_tag 'public_body_url_name', "", { :size => 20 } %>
+                  <%= submit_tag "Move request to authority", :class => "btn btn-info" %>
+                </div>
+              </td>
+            </tr>
+
+            <tr>
+              <td>
+                <b>Created by</b>
+              </td>
+              <td>
+                <% if @info_request.is_external? %>
+                  <%= link_to(eye, @info_request.external_url, :title => "view URL of original request on external website") %>
+                  <%= @info_request.public_body.name %> on behalf of <%= (@info_request.user_name || 'an anonymous user') %> (using API)
+                <% else %>
+                  <%= both_links(@info_request.user) %>
+                  <%= link_to 'move...', '#', class: 'btn btn-mini btn-warning toggle-hidden' %>
+                  <div style="display:none;">
+                    <strong>url_name of new user:</strong>
+                    <%= text_field_tag 'user_url_name', "", { :size => 20 } %>
+                    <%= submit_tag "Move request to user", :class => "btn btn-info" %>
+                  </div>
+                <% end %>
+              </td>
+            </tr>
+
             <% if @info_request.embargo %>
               <tr>
                 <th>Private until:</th>
@@ -79,59 +135,6 @@
 
             <tr>
               <td>
-                <b>Created by</b>
-              </td>
-              <td>
-                <% if @info_request.is_external? %>
-                  <%= link_to(eye, @info_request.external_url, :title => "view URL of original request on external website") %>
-                  <%= @info_request.public_body.name %> on behalf of <%= (@info_request.user_name || 'an anonymous user') %> (using API)
-                <% else %>
-                  <%= both_links(@info_request.user) %>
-                  <%= link_to 'move...', '#', class: 'btn btn-mini btn-warning toggle-hidden' %>
-                  <div style="display:none;">
-                    <strong>url_name of new user:</strong>
-                    <%= text_field_tag 'user_url_name', "", { :size => 20 } %>
-                    <%= submit_tag "Move request to user", :class => "btn btn-info" %>
-                  </div>
-                <% end %>
-              </td>
-            </tr>
-            <tr>
-              <td>
-                <b>Public authority:</b>
-              </td>
-              <td>
-                <%= both_links(@info_request.public_body) %>
-                <%= link_to "move...", "#", :class => "btn btn-mini btn-warning toggle-hidden" %>
-                <div style="display:none;">
-                  <strong>url_name of new authority:</strong>
-                  <%= text_field_tag 'public_body_url_name', "", { :size => 20 } %>
-                  <%= submit_tag "Move request to authority", :class => "btn btn-info" %>
-                </div>
-              </td>
-            </tr>
-
-            <% if @info_request.info_request_batch %>
-              <tr>
-                <td>
-                  <b>Info Request Batch:</b>
-                </td>
-                <td>
-                  <%= both_links(@info_request.info_request_batch) %>
-                </td>
-              </tr>
-            <% end %>
-
-            <tr>
-              <td>
-                <b>Incoming email address</b>
-              </td>
-              <td>
-                <tt><%= @info_request.incoming_email %></tt>
-              </td>
-            </tr>
-            <tr>
-              <td>
                 <b>Tags</b>
               </td>
               <td>
@@ -139,6 +142,7 @@
               </td>
             </tr>
           </tbody>
+
           <tfoot>
             <tr>
               <td colspan="2">
