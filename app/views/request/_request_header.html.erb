@@ -6,7 +6,7 @@
       <div class="request-header__action-bar">
         <% if show_profile_photo %>
           <div class=" request-header__profile-photo user_photo_on_request">
-            <img src="<%= get_profile_photo_url(url_name: info_request.user.url_name) %>" alt="">
+            <img src="<%= get_profile_photo_url(url_name: info_request.user.url_name) %>" alt="<%= _('Requester profile photo') %>">
           </div>
         <% end %>
 
