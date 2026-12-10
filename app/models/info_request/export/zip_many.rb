@@ -1,34 +1,36 @@
 ##
-# This service streams a ZIP file with all incoming/ outgoing messages and
-# attachments for each request for a given info request batch
+# Streams a ZIP file with all incoming/outgoing messages and attachments for
+# an arbitrary collection of info requests, along with a CONTENTS.csv
+# describing the requests included.
 #
-class InfoRequestBatchZip
-  include DownloadHelper
+class InfoRequest::Export::ZipMany
   include Enumerable
 
   ZippableFile = Struct.new(:path, :body)
 
-  attr_reader :info_request_batch, :ability
+  attr_reader :info_requests, :ability
 
   delegate :cannot?, to: :ability
 
-  def initialize(info_request_batch, ability:)
-    @info_request_batch = info_request_batch
+  def initialize(info_requests, ability:, filename: nil)
+    @info_requests = info_requests
     @ability = ability
+    @filename = filename
+  end
+
+  def name
+    @filename ||=
+      "requests-export-#{Time.zone.now.to_formatted_s(:filename)}.zip"
   end
 
   def files
     to_a
   end
 
-  def name
-    generate_download_filename(
-      resource: 'batch',
-      id: info_request_batch.id,
-      title: info_request_batch.title,
-      type: 'export',
-      ext: 'zip'
-    )
+  def to_file(path)
+    File.open(path, 'wb') do |file|
+      stream { |chunk| file.write(chunk) }
+    end
   end
 
   def stream(&chunks)
@@ -49,7 +51,7 @@ class InfoRequestBatchZip
   def each(&_block)
     to_enum(:each) unless block_given?
 
-    yield prepare_dashboard_metrics
+    yield prepare_contents
 
     info_request_events.each do |event|
       if event.outgoing?
@@ -69,15 +71,15 @@ class InfoRequestBatchZip
   end
 
   def info_request_events
-    InfoRequestEvent.where(info_request: info_request_batch.info_requests).
+    InfoRequestEvent.where(info_request: info_requests).
       includes(:info_request, info_request: [:public_body]).
       includes(:outgoing_message).
       includes(:incoming_message, incoming_message: [:foi_attachments])
   end
 
-  def prepare_dashboard_metrics
-    metrics = InfoRequestBatchMetrics.new(info_request_batch)
-    ZippableFile.new(metrics.name, metrics.to_csv)
+  def prepare_contents
+    csv = InfoRequest::Export::Csv.new(info_requests)
+    ZippableFile.new('CONTENTS.csv', csv.to_csv)
   end
 
   def prepare_outgoing_message(message)
@@ -101,10 +103,9 @@ class InfoRequestBatchZip
   end
 
   def prepare_foi_attachment(attachment)
-    message = attachment.incoming_message
-    return if cannot?(:read, message)
     return if cannot?(:read, attachment)
 
+    message = attachment.incoming_message
     sent_at = message.sent_at.to_formatted_s(:filename)
 
     path = [
@@ -114,7 +115,14 @@ class InfoRequestBatchZip
       attachment.display_filename
     ].join('/')
 
-    ZippableFile.new(path, attachment.body)
+    ZippableFile.new(path, attachment_body(attachment))
+  end
+
+  # Don't let a single broken attachment abort the whole export
+  def attachment_body(attachment)
+    attachment.body
+  rescue StandardError
+    'EXPORT_ERROR'
   end
 
   def base_path(info_request)

@@ -77,14 +77,32 @@ RSpec.describe AlaveteliPro::BatchDownloadsController, type: :controller do
         end
 
         context 'when ZIP format' do
+          let(:batch) do
+            FactoryBot.create(
+              :info_request_batch, user: pro_user, title: 'Batch Request'
+            )
+          end
+
+          let(:filename) do
+            "batch-#{batch.id}-batch_request-export-2019-11-18-103000.zip"
+          end
+
           before do
+            travel_to Time.utc(2019, 11, 18, 10, 30)
+
             # stub service calls - testing stream content is hard :(
-            allow(InfoRequestBatchZip).to receive(:new).
-              with(batch, ability: controller.current_ability).
+            allow(InfoRequest::Export::ZipMany).to receive(:new).
+              with(
+                batch.info_requests,
+                ability: controller.current_ability,
+                filename: filename
+              ).
               and_return(double(:zip, name: 'NAME', stream: []))
 
             show(format: 'zip')
           end
+
+          after { travel_back }
 
           it 'is a successful request' do
             expect(response).to be_successful
@@ -107,13 +125,28 @@ RSpec.describe AlaveteliPro::BatchDownloadsController, type: :controller do
         end
 
         context 'when CSV format' do
+          let(:batch) do
+            FactoryBot.create(
+              :info_request_batch, user: pro_user, title: 'Batch Request'
+            )
+          end
+
+          let(:filename) do
+            "batch-#{batch.id}-batch_request-dashboard-2019-11-18-103000.csv"
+          end
+
           before do
+            travel_to Time.utc(2019, 11, 18, 10, 30)
+
             # stub service calls
-            allow(InfoRequestBatchMetrics).to receive(:new).with(batch).
-              and_return(double(:metrics, to_csv: 'CSV_DATA', name: 'NAME'))
+            allow(InfoRequest::Export::Csv).to receive(:new).
+              with(batch.info_requests).
+              and_return(double(:csv, to_csv: 'CSV_DATA'))
 
             show(format: 'csv')
           end
+
+          after { travel_back }
 
           it 'is a successful request' do
             expect(response).to be_successful
@@ -125,7 +158,8 @@ RSpec.describe AlaveteliPro::BatchDownloadsController, type: :controller do
 
           it 'returns content disposition' do
             expect(response.header['Content-Disposition']).to(
-              eq 'attachment; filename="NAME"; filename*=UTF-8\'\'NAME'
+              eq "attachment; filename=\"#{filename}\"; " \
+                 "filename*=UTF-8''#{filename}"
             )
           end
 
@@ -157,8 +191,11 @@ RSpec.describe AlaveteliPro::BatchDownloadsController, type: :controller do
         context 'when ZIP format' do
           before do
             # stub service calls - testing stream content is hard :(
-            allow(InfoRequestBatchZip).to receive(:new).
-              with(batch, ability: controller.current_ability).
+            allow(InfoRequest::Export::ZipMany).to receive(:new).
+              with(
+                batch.info_requests,
+                hash_including(ability: controller.current_ability)
+              ).
               and_return(double(:zip, name: 'NAME', stream: []))
 
             show(format: 'zip')
@@ -172,8 +209,9 @@ RSpec.describe AlaveteliPro::BatchDownloadsController, type: :controller do
         context 'when CSV format' do
           before do
             # stub service calls
-            allow(InfoRequestBatchMetrics).to receive(:new).with(batch).
-              and_return(double(:metrics, to_csv: 'CSV_DATA', name: 'NAME'))
+            allow(InfoRequest::Export::Csv).to receive(:new).
+              with(batch.info_requests).
+              and_return(double(:csv, to_csv: 'CSV_DATA'))
 
             show(format: 'csv')
           end
