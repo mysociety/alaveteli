@@ -3329,6 +3329,80 @@ RSpec.describe InfoRequest do
     end
   end
 
+  describe '#update_and_log_event' do
+    let(:info_request) { FactoryBot.create(:info_request) }
+
+    def last_event
+      info_request.info_request_events.last
+    end
+
+    it 'logs prominence and reason changes' do
+      info_request.update_and_log_event(
+        prominence: 'hidden', prominence_reason: 'just because'
+      )
+      expect(last_event.event_type).to eq('edit')
+      expect(last_event.params).to include(
+        old_prominence: 'normal',
+        prominence: 'hidden',
+        old_prominence_reason: nil,
+        prominence_reason: 'just because'
+      )
+    end
+
+    it 'logs additional event data' do
+      info_request.update_and_log_event(
+        prominence: 'hidden', event: { editor: 'me' }
+      )
+      expect(last_event.params[:editor]).to eq('me')
+    end
+
+    it 'returns false and does not log an event if update fails' do
+      expect do
+        expect(info_request.update_and_log_event(prominence: 'invalid')).
+          to eq(false)
+      end.to_not change { last_event }
+    end
+  end
+
+  describe '#update_and_log_event!' do
+    let(:info_request) { FactoryBot.create(:info_request) }
+
+    def last_event
+      info_request.info_request_events.last
+    end
+
+    it 'updates and logs an edit event' do
+      info_request.update_and_log_event!(prominence_reason: 'just because')
+      expect(info_request.reload.prominence_reason).to eq('just because')
+      expect(last_event.event_type).to eq('edit')
+    end
+
+    it 'raises an exception if update fails' do
+      expect do
+        info_request.update_and_log_event!(prominence: 'invalid')
+      end.to raise_error(ActiveRecord::RecordInvalid)
+    end
+
+    it 'does not log an event if update fails' do
+      expect do
+        info_request.update_and_log_event!(prominence: 'invalid')
+      rescue ActiveRecord::RecordInvalid
+        # expected
+      end.to_not change { last_event }
+    end
+
+    it 'rolls back the update if logging fails' do
+      allow(info_request).to receive(:log_event).
+        and_raise(ActiveRecord::RecordInvalid)
+
+      expect do
+        info_request.update_and_log_event!(prominence: 'hidden')
+      rescue ActiveRecord::RecordInvalid
+        # expected
+      end.to_not change { info_request.reload.prominence }
+    end
+  end
+
   describe '#prominence' do
     let(:info_request) { FactoryBot.build(:info_request) }
 

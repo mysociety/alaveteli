@@ -11,6 +11,7 @@ class AdminRequestController < AdminController
   before_action :set_info_request, :check_info_request, only: %i[
     show edit update destroy move generate_upload_url hide revert_report
   ]
+  before_action :check_described_state, only: :update
 
   sortable default: :updated_at_desc, relevance: :indexed_search?,
            only: [:index, :index_with_content]
@@ -77,8 +78,6 @@ class AdminRequestController < AdminController
 
   def update
     old_title = @info_request.title
-    old_prominence = @info_request.prominence
-    old_prominence_reason = @info_request.prominence_reason
     old_described_state = @info_request.described_state
     old_awaiting_description = @info_request.awaiting_description
     old_allow_new_responses_from = @info_request.allow_new_responses_from
@@ -93,10 +92,6 @@ class AdminRequestController < AdminController
         editor: admin_current_user,
         old_title: old_title,
         title: @info_request.title,
-        old_prominence: old_prominence,
-        prominence: @info_request.prominence,
-        old_prominence_reason: old_prominence_reason,
-        prominence_reason: @info_request.prominence_reason,
         old_described_state: old_described_state,
         described_state: params[:info_request][:described_state],
         old_awaiting_description: old_awaiting_description,
@@ -229,7 +224,7 @@ class AdminRequestController < AdminController
       @info_request.save!
 
       if ! @info_request.is_external?
-        if params[:commit] == 'Hide request and notify user'
+        if params[:notify_user] == '1'
           ContactMailer.from_admin_message(
             @info_request.user.name,
             @info_request.user.email,
@@ -241,8 +236,8 @@ class AdminRequestController < AdminController
                              recipient_user_name: @info_request.user.
                                                        name.html_safe)
         else
-          flash[notice] = _("The request has been hidden without messaging " \
-                            "the user")
+          flash[:notice] = _("The request has been hidden without messaging " \
+                             "the user")
         end
       else
         flash[:notice] = _("This external request has been hidden")
@@ -286,8 +281,6 @@ class AdminRequestController < AdminController
   def info_request_params
     if params[:info_request]
       params.require(:info_request).permit(:title,
-                                           :prominence,
-                                           :prominence_reason,
                                            :described_state,
                                            :awaiting_description,
                                            :allow_new_responses_from,
@@ -301,6 +294,17 @@ class AdminRequestController < AdminController
 
   def set_info_request
     @info_request = InfoRequest.find(params[:id].to_i)
+  end
+
+  def check_described_state
+    state = params.dig(:info_request, :described_state)
+    return if state == @info_request.described_state
+    return unless InfoRequest::State.admin_states.include?(state)
+
+    @info_request.errors.add(
+      :described_state, 'can only be set to this by hiding the request'
+    )
+    render action: 'edit'
   end
 
   def check_info_request

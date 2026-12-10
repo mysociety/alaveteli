@@ -32,4 +32,20 @@ RSpec.describe AdminRequestsHelper do
       end
     end
   end
+
+  describe '#admin_described_states' do
+    let(:info_request) { FactoryBot.build(:info_request) }
+
+    it 'leaves out the admin only states' do
+      expect(helper.admin_described_states(info_request)).
+        not_to include('vexatious', 'not_foi')
+    end
+
+    it 'keeps the current state when it is an admin only state' do
+      info_request.described_state = 'vexatious'
+      states = helper.admin_described_states(info_request)
+      expect(states).to include('vexatious')
+      expect(states).not_to include('not_foi')
+    end
+  end
 end

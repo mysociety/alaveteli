@@ -160,9 +160,7 @@ class InfoRequest
       end
 
       def admin_states(_opts = {})
-        # States which only an admin can put a request into, and from which
-        # a normal user can't get the request out again
-        %w[not_foi vexatious]
+        State.admin_states
       end
 
       def other_states(opts = {})

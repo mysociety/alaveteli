@@ -196,6 +196,8 @@ RSpec.describe AdminRequestController, "when administering requests" do
   end
 
   describe 'GET #edit' do
+    render_views
+
     let(:info_request) { FactoryBot.create(:info_request) }
 
     before { sign_in(admin_user) }
@@ -239,7 +241,6 @@ RSpec.describe AdminRequestController, "when administering requests" do
                       id: info_request,
                       info_request: {
                         title: "Renamed",
-                        prominence: "normal",
                         described_state: "waiting_response",
                         awaiting_description: false,
                         allow_new_responses_from: 'anybody',
@@ -259,13 +260,49 @@ RSpec.describe AdminRequestController, "when administering requests" do
                       id: info_request.id,
                       info_request: {
                         title: "Renamed",
-                        prominence: "normal",
                         described_state: "waiting_response",
                         awaiting_description: false,
                         allow_new_responses_from: 'anybody',
                         handle_rejected_responses: 'bounce'
                       }
                     }
+    end
+
+    context 'when changing to an admin only state' do
+      before do
+        post :update, params: {
+          id: info_request,
+          info_request: { title: 'Renamed', described_state: 'vexatious' }
+        }
+      end
+
+      it 'does not save the edits' do
+        info_request.reload
+        expect(info_request.described_state).to eq('waiting_response')
+        expect(info_request.title).not_to eq('Renamed')
+      end
+
+      it 'renders the edit form' do
+        expect(response).to render_template('edit')
+      end
+    end
+
+    context 'when keeping an admin only state' do
+      before { info_request.set_described_state('vexatious') }
+
+      it 'saves edits to the request' do
+        post :update, params: {
+          id: info_request,
+          info_request: {
+            title: 'Renamed',
+            described_state: 'vexatious',
+            awaiting_description: false,
+            allow_new_responses_from: 'anybody',
+            handle_rejected_responses: 'bounce'
+          }
+        }
+        expect(info_request.reload.title).to eq('Renamed')
+      end
     end
 
     context 'if the request is embargoed', feature: :alaveteli_pro do
@@ -287,7 +324,6 @@ RSpec.describe AdminRequestController, "when administering requests" do
         it 'redirects to request admin' do
           post :update, params: { id: info_request, info_request: {
             title: 'Renamed',
-            prominence: 'normal',
             described_state: 'waiting_response',
             awaiting_description: false,
             allow_new_responses_from: 'anybody',
@@ -361,7 +397,7 @@ RSpec.describe AdminRequestController, "when administering requests" do
                     id: info_request.id,
                     explanation: "Foo",
                     reason: "vexatious",
-                    commit: "Hide request and notify user"
+                    notify_user: '1'
                   }
       info_request.reload
       expect(info_request.prominence).to eq("requester_only")
@@ -376,14 +412,15 @@ RSpec.describe AdminRequestController, "when administering requests" do
       post :hide, params: {
                     id: info_request.id,
                     explanation: "Foo",
-                    reason: "vexatious",
-                    commit: "Hide request"
+                    reason: "vexatious"
                   }
       info_request.reload
       expect(info_request.prominence).to eq("requester_only")
       expect(info_request.described_state).to eq("vexatious")
       deliveries = ActionMailer::Base.deliveries
       expect(deliveries.size).to eq(0)
+      expect(flash[:notice]).
+        to eq('The request has been hidden without messaging the user')
     end
 
     it 'expires the file cache for the request' do
