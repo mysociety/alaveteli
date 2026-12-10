@@ -14,10 +14,7 @@ class AlaveteliPro::BatchDownloadsController < AlaveteliPro::BaseController
 
     respond_to do |format|
       format.zip { download_zip }
-      format.csv do
-        metrics = InfoRequestBatchMetrics.new(info_request_batch)
-        send_data metrics.to_csv, filename: metrics.name, type: 'text/csv'
-      end
+      format.csv { download_csv }
     end
   end
 
@@ -59,6 +56,11 @@ class AlaveteliPro::BatchDownloadsController < AlaveteliPro::BaseController
     response.stream.close
   end
 
+  def download_csv
+    csv = InfoRequest::Export::Csv.new(info_request_batch.info_requests)
+    send_data csv.to_csv, filename: csv_filename, type: 'text/csv'
+  end
+
   def zip_filename
     helpers.generate_download_filename(
       resource: 'batch',
@@ -66,6 +68,16 @@ class AlaveteliPro::BatchDownloadsController < AlaveteliPro::BaseController
       title: info_request_batch.title,
       type: 'export',
       ext: 'zip'
+    )
+  end
+
+  def csv_filename
+    helpers.generate_download_filename(
+      resource: 'batch',
+      id: info_request_batch.id,
+      title: info_request_batch.title,
+      type: 'dashboard',
+      ext: 'csv'
     )
   end
 end
