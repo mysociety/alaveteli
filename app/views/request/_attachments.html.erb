@@ -14,11 +14,16 @@
       <% attachments.each do |a| %>
         <%= tag.li class: 'attachment', id: dom_id(a) do %>
           <% if cannot?(:read, a) %>
-            <%= image_tag('content_type/icon_unknown.png', class: 'attachment__image') %>
+            <%= image_tag('content_type/icon_unknown.png',
+                          alt: _('Unknown attachment'),
+                          class: 'attachment__image',
+                          'aria-hidden': true) %>
           <% end %>
+
           <% if concealed_prominence?(a) %>
             <span class="hidden_attachment"><%= render_prominence(a) %></span>
           <% end %>
+
           <% if can?(:read, a) && a.masking_failed? %>
             <p class="attachment__name">
               <%= h a.display_filename %>
