@@ -444,6 +444,14 @@
           <span class="label">Erased</span>
         <% end %>
 
+        <% if feature_enabled?(:insights) %>
+          <% insight = incoming_message.insight(:automatic_response_detection) %>
+          <% if insight %>
+            <%= render partial: 'admin/insights/automatic_response',
+                       locals: { output: insight.output } %>
+          <% end %>
+        <% end %>
+
         <span class="muted">
           --
           <%= h(incoming_message.from_name) %>

@@ -8,6 +8,14 @@ class Admin::InsightsController < AdminController
   def show
   end
 
+  def create
+    message = @info_request.incoming_messages.find(params[:incoming_message_id])
+    InsightJob.perform_later(message, :automatic_response_detection)
+    redirect_to admin_request_path(@info_request),
+                notice: 'The message will be checked for an automatic ' \
+                        'response. Reload the page to see the result.'
+  end
+
   def destroy
     @insight.destroy
     redirect_to admin_request_path(@info_request),

@@ -101,6 +101,23 @@ RSpec.describe IncomingMessage do
     it { is_expected.to eq(response_event) }
   end
 
+  describe '#insight' do
+    subject { message.insight(:automatic_response_detection) }
+
+    let(:message) { FactoryBot.create(:incoming_message) }
+
+    it { is_expected.to be_nil }
+
+    context 'with an Insight of the kind' do
+      let!(:insight) do
+        FactoryBot.create(:insight, info_request: message.info_request,
+                                    subject: message)
+      end
+
+      it { is_expected.to eq(insight) }
+    end
+  end
+
   describe '#update_and_log_event' do
     let(:incoming_message) { FactoryBot.create(:incoming_message) }
     let(:info_request) { incoming_message.info_request }

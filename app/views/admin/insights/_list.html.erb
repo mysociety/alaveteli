@@ -14,7 +14,9 @@
         <tr class="<%= cycle('odd', 'even') %>">
           <td class="id"><%= insight.to_param %></td>
           <td class="kind"><%= insight.kind %></td>
-          <td class="subject"><%= insight.subject_type %> <%= insight.subject_id %></td>
+          <td class="subject">
+            <%= insight.subject_type %> <%= insight.subject_id %>
+          </td>
           <td class="created_at"><%= admin_date(insight.created_at) %></td>
           <td class="updated_at"><%= admin_date(insight.updated_at) %></td>
           <td><%= link_to "Show", admin_info_request_insight_path(info_request, insight), class: 'btn' %></td>

@@ -83,4 +83,40 @@ RSpec.describe "admin_request/show" do
                                    text: 'Some information please')
     end
   end
+
+  context 'with insights enabled', feature: :insights do
+    let(:info_request) { FactoryBot.create(:info_request, :with_incoming) }
+    let(:message) { info_request.incoming_messages.first }
+
+    it 'shows a button to check each message for an automatic response' do
+      render
+      expect(rendered).to have_button('Check for automatic response')
+    end
+
+    it 'does not show the button on a hidden message' do
+      message.update!(prominence: 'hidden')
+      render
+      expect(rendered).not_to have_button('Check for automatic response')
+    end
+
+    it 'shows the result of the check' do
+      output = { 'is_automatic' => true, 'stage' => 'deberta' }
+      FactoryBot.create(:insight,
+                        info_request: info_request,
+                        subject: message,
+                        output: output)
+      render
+      expect(rendered).
+        to have_css('.label', text: 'Automatic: Yes')
+    end
+  end
+
+  context 'with insights disabled' do
+    let(:info_request) { FactoryBot.create(:info_request, :with_incoming) }
+
+    it 'does not show the button' do
+      render
+      expect(rendered).not_to have_button('Check for automatic response')
+    end
+  end
 end

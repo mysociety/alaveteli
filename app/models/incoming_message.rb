@@ -132,6 +132,10 @@ class IncomingMessage < ApplicationRecord
     info_request_events.where(event_type: 'response').first
   end
 
+  def insight(kind)
+    insights.find_by(kind: kind)
+  end
+
   alias valid_to_reply_to? valid_to_reply_to
 
   # We can't redeliver when the RawEmail has been erased because redelivery
