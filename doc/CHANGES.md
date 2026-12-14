@@ -2,6 +2,9 @@
 
 ## Highlighted Features
 
+* Fix Jcrop init race so the initial selection appears on the profile photo
+  crop page (Charlie Tonneslan)
+* Fix email change confirmation which wasn't bound to confirmed target address
 * Remove change password pretoken (Gareth Rees, Graeme Porteous)
 * Fix user emails sent in the wrong locale (Graeme Porteous)
 * Fix timeout on raw emails that landed in holding pen (Laurent Savaete, Graeme
