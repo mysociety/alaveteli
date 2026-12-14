@@ -142,6 +142,14 @@ RSpec.describe Users::ProfilePhotosController, "when using profile photos" do
       ProfilePhoto.find(session[:draft_profile_photo_id])
     end
 
+    it 'passes cookies through the cache for the draft photo' do
+      draft = upload_draft
+
+      expect(response.body).to include(
+        "/profile/draft_photo/#{draft.id}.png?cookie_passthrough=1"
+      )
+    end
+
     it 'sets the photo from the draft uploaded in this session' do
       draft = upload_draft
       post :set_profile_photo, params: { submitted_crop_profile_photo: 1 }

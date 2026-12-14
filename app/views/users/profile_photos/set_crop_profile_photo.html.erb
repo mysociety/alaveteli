@@ -15,11 +15,11 @@
     <table>
       <tr>
         <td>
-          <img src="<%= get_draft_profile_photo_url(:id => @draft_profile_photo.id) %>" id="profile_photo_cropbox">
+          <img src="<%= get_draft_profile_photo_url(:id => @draft_profile_photo.id, :cookie_passthrough => 1) %>" id="profile_photo_cropbox">
         </td>
         <td>
           <div style="width:96px;height:96px;overflow:hidden;">
-            <img src="<%= get_draft_profile_photo_url(:id => @draft_profile_photo.id) %>" id="profile_photo_preview" class="jcrop-preview" />
+            <img src="<%= get_draft_profile_photo_url(:id => @draft_profile_photo.id, :cookie_passthrough => 1) %>" id="profile_photo_preview" class="jcrop-preview" />
           </div>
         </td>
       </tr>
