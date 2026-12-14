@@ -2,6 +2,7 @@
 
 ## Highlighted Features
 
+* Add admin Insights button to detect automatic response (Graeme Porteous)
 * Handle array return value for auto-submitted mail header (gfrmin)
 * Restore logging of :email parameters (Gareth Rees)
 * Edit the prominence of requests and messages in their own admin forms
@@ -289,6 +290,13 @@
 
     # Run the backfill script
     bin/rails temp:record_censor_rule_redactions
+
+* _Optional:_ Admin Insights now call the new Insights service, based on
+  mysociety/llm-management, instead of Ollama. Remove `OLLAMA_URL`, set
+  `INSIGHTS_SERVICE_URL`, and set the token in Rails credentials as
+  `insights_service.token`. Add the `insights` capsule from
+  `config/sidekiq.yml-example`. The migration replaces the old insights
+  table, so any existing Insights are lost.
 
 * **Note:** A Content Security Policy (CSP) has been enabled with nonce-based
   script protection. If your theme includes any inline `<script>` tags, replace
