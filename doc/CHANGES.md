@@ -2,6 +2,7 @@
 
 ## Highlighted Features
 
+* Fix missing or old photos after changing profile photos (Graeme Porteous)
 * Remove change password pretoken (Gareth Rees, Graeme Porteous)
 * Fix user emails sent in the wrong locale (Graeme Porteous)
 * Fix timeout on raw emails that landed in holding pen (Laurent Savaete, Graeme
