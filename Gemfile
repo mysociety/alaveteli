@@ -143,7 +143,7 @@ gem 'zip_tricks', '~> 5.6.0'
 # they are required by other Gem dependencies
 gem 'benchmark', '~> 0.5.0'
 gem 'csv', '~> 3.3.7'
-gem 'drb', '~> 2.2.3'
+gem 'drb', '~> 2.3.0'
 gem 'ostruct', '~> 0.6.3'
 gem 'pstore', '~> 0.3.0'
 gem 'rdoc', '~> 8.1.0'
