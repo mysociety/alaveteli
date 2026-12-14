@@ -83,7 +83,7 @@ git_source(:mysociety) { |repo| "https://github.com/mysociety/#{repo}.git" }
 
 gem 'rails', '~> 8.1.4'
 
-gem 'pg', '~> 1.7.0'
+gem 'pg', '~> 1.7.1'
 
 # New gem releases aren't being done. master is newer and supports Rails > 3.0
 gem 'addressable', '~> 2.10.0'
