@@ -51,6 +51,8 @@
       </p>
       <% end %>
 
+      <%= render partial: 'request/preview/message_before_submit_button' %>
+
       <p>
         <%= f.hidden_field(:title) %>
         <% if @batch %>
