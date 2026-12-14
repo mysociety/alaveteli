@@ -13,11 +13,8 @@ class AlaveteliPro::BatchDownloadsController < AlaveteliPro::BaseController
     authorize! :download, info_request_batch
 
     respond_to do |format|
+      format.csv { download_csv }
       format.zip { download_zip }
-      format.csv do
-        metrics = InfoRequestBatchMetrics.new(info_request_batch)
-        send_data metrics.to_csv, filename: metrics.name, type: 'text/csv'
-      end
     end
   end
 
@@ -37,20 +34,49 @@ class AlaveteliPro::BatchDownloadsController < AlaveteliPro::BaseController
       find(params[:info_request_batch_id])
   end
 
+  def download_csv
+    csv = InfoRequest::Export::Csv.new(info_request_batch.info_requests)
+    send_data csv.to_csv, filename: csv_filename, type: 'text/csv'
+  end
+
   def download_zip
-    zip = InfoRequestBatchZip.new(info_request_batch, ability: current_ability)
+    zip = InfoRequest::Export::ZipMany.new(
+      info_request_batch.info_requests,
+      ability: current_ability,
+      filename: zip_filename
+    )
+
     send_file_headers!(
       type: 'application/zip',
       disposition: 'attachment',
       filename: zip.name
     )
+
     response.headers['Last-Modified'] = Time.zone.now.httpdate.to_s
     response.headers['X-Accel-Buffering'] = 'no'
 
-    zip.stream do |chunk|
-      response.stream.write(chunk)
-    end
+    zip.stream { |chunk| response.stream.write(chunk) }
   ensure
     response.stream.close
+  end
+
+  def csv_filename
+    helpers.generate_download_filename(
+      resource: 'batch',
+      id: info_request_batch.id,
+      title: info_request_batch.title,
+      type: 'dashboard',
+      ext: 'csv'
+    )
+  end
+
+  def zip_filename
+    helpers.generate_download_filename(
+      resource: 'batch',
+      id: info_request_batch.id,
+      title: info_request_batch.title,
+      type: 'export',
+      ext: 'zip'
+    )
   end
 end
