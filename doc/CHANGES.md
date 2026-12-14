@@ -153,6 +153,7 @@
   `cache/` directory, so without the cron job `/sitemap.xml` will not exist.
   Set `Sitemap.enabled = false` in your theme if you would rather your site
   was not indexed.
+
 * _Required:_ The emergency admin user is removed, with the
   `ADMIN_USERNAME`, `ADMIN_PASSWORD` and `DISABLE_EMERGENCY_USER` settings.
   The `SKIP_ADMIN_AUTH` setting is removed too. Admins must now sign in with
@@ -161,6 +162,7 @@
   To make an admin, run this in `bin/rails console`:
 
       User.find_by(email: 'admin@example.com').add_role(:admin)
+
 * _Required:_ Sidekiq 8 needs Redis 7.0 or newer, and it drops the queue
   limits `sidekiq-limit_fetch` used to apply. Replace the `:limits:` block in
   `config/sidekiq.yml` with a capsule, see: `config/sidekiq.yml-example`.
@@ -244,20 +246,6 @@
       AtiNetworkController.showcase_enabled = false
     end
 
-* **Note:** A Content Security Policy (CSP) has been enabled with nonce-based
-  script protection. If your theme includes any inline `<script>` tags, replace
-  them with Rails helpers that include `nonce: true`:
-
-  For inline scripts, use `javascript_tag` with `nonce: true`:
-
-      <%= javascript_tag nonce: true do %>
-        // your JavaScript here
-      <% end %>
-
-  For external scripts, use `javascript_include_tag` with `nonce: true`:
-
-      <%= javascript_include_tag "https://example.com/script.js", nonce: true %>
-
 * _Optional:_ Text masks can now be customised to allow fine tuning of the
   default redactions that Alaveteli applies. Here are some examples of how to
   add, remove or change masks using the new API.
@@ -301,6 +289,20 @@
 
     # Run the backfill script
     bin/rails temp:record_censor_rule_redactions
+
+* **Note:** A Content Security Policy (CSP) has been enabled with nonce-based
+  script protection. If your theme includes any inline `<script>` tags, replace
+  them with Rails helpers that include `nonce: true`:
+
+  For inline scripts, use `javascript_tag` with `nonce: true`:
+
+      <%= javascript_tag nonce: true do %>
+        // your JavaScript here
+      <% end %>
+
+  For external scripts, use `javascript_include_tag` with `nonce: true`:
+
+      <%= javascript_include_tag "https://example.com/script.js", nonce: true %>
 
 * **Note:** Global censor rules are now applied in descending order of creation. Prior to this release,
   global censor rules were applied in whatever order they were returned by the database. This could lead
