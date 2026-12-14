@@ -1295,6 +1295,12 @@ RSpec.describe 'when destroying a message' do
     expect(RawEmail.where(id: raw_email.id)).to be_empty
   end
 
+  it 'destroys the associated insights' do
+    FactoryBot.create(:insight, info_request: incoming_message.info_request,
+                                subject: incoming_message)
+    expect { incoming_message.destroy }.to change(Insight, :count).by(-1)
+  end
+
   context 'with attachments' do
     let(:incoming_with_attachment) {
       FactoryBot.create(:incoming_message, :with_html_attachment)

@@ -27,6 +27,12 @@ features.each do |feature|
   end
 end
 
+if ENV['INSIGHTS_SERVICE_URL']
+  backend.enable(:insights) unless backend.enabled?(:insights)
+else
+  backend.disable(:insights)
+end
+
 Rails.configuration.after_initialize do
   notifications = AlaveteliFeatures.features.add(
     :notifications,

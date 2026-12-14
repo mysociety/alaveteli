@@ -79,6 +79,8 @@ class IncomingMessage < ApplicationRecord
            dependent: :destroy,
            inverse_of: :incoming_message
 
+  has_many :insights, as: :subject, dependent: :destroy
+
   after_destroy :update_request
   after_update :update_request
 

@@ -1,0 +1,32 @@
+<table class="table table-striped table-condensed">
+  <tbody>
+    <tr>
+      <td>
+        <b>ID</b>
+      </td>
+      <td>
+        <%= @insight.id %>
+      </td>
+    </tr>
+    <% @insight.for_admin_column do |name, value| %>
+      <tr>
+        <td>
+          <b><%= name.humanize %></b>
+        </td>
+        <td>
+          <%= h admin_value(value) %>
+        </td>
+      </tr>
+    <% end %>
+    <tr>
+      <td>
+        <b>Output</b>
+      </td>
+      <td>
+        <pre><%= JSON.pretty_generate(@insight.output) %></pre>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<%= link_to "Destroy", admin_info_request_insight_path(@info_request, @insight), method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-danger' %>

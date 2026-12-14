@@ -150,6 +150,8 @@ class InfoRequest < ApplicationRecord
            -> { extraction },
            class_name: 'Project::Submission'
 
+  has_many :insights, dependent: :destroy
+
   attr_reader :followup_bad_reason
 
   scope :via_batch, -> { where.not(info_request_batch_id: nil) }
