@@ -147,7 +147,7 @@ gem 'drb', '~> 2.2.3'
 gem 'ostruct', '~> 0.6.3'
 gem 'pstore', '~> 0.3.0'
 gem 'rdoc', '~> 8.1.0'
-gem 'uri', '~> 1.1.2'
+gem 'uri', '~> 1.1.3'
 
 # Gems only used by the research export task
 gem 'gender_detector', '~> 2.1.0'
