@@ -13,7 +13,7 @@ class AddMailServerLogCleanupFunctions < ActiveRecord::Migration[8.0]
               SELECT distinct array_to_string(
                 regexp_matches(
                   rtrim(logline, chr(10)),
-                  '<([^>]{1,64}?@[^>]+?\.\w{2,25})>|relay=([^\[,\s]+?)\[',
+                  '[ <]([\w\-_\+\.='']+?@[\w\-_\.]+?\.\w{2,25})[ >),:"]|relay=([^\[,\s]+?)\[',
                   'g'
                   ),
                 ' '
@@ -48,7 +48,7 @@ class AddMailServerLogCleanupFunctions < ActiveRecord::Migration[8.0]
               SELECT distinct array_to_string(
                 regexp_matches(
                   replace(logline, chr(10), ' '),
-                  '([\w\-_\+\.='']{1,64}?@[\w\-_\.]{1,252}?\.\w{2,25})[ >),]',
+                  '([\w\-_\+\.='']+?@[\w\-_\.]+?\.\w{2,25})[ >),:"]',
                   'g'
                   ),
                 ' '

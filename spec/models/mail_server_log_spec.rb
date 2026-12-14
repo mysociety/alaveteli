@@ -666,8 +666,8 @@ RSpec.describe MailServerLog do
           log_line =
             "to=<administration@agglo-someplace.fr>, " \
             "<administration@agglo-someplace.fr>+"
-          expected_bits = "administration@agglo-someplace.fr"
-          check(log_line, expected_bits)
+          expected_string = "administration@agglo-someplace.fr"
+          check(log_line, expected_string)
         end
 
         it 'removes local request addresses' do
@@ -689,6 +689,19 @@ RSpec.describe MailServerLog do
           ]
           unwanted_bits = ["none", "deferred"]
           check(log_line, expected_bits, unwanted_bits)
+        end
+
+        it 'finds email address in remote responses without <>' do
+          log_line =
+            'to=<foi@council.fr>, relay=mx.council.fr[1.2.3.4]:25, ' \
+            'status=bounced (host mx.council.fr[1.2.3.4] said: 550 5.1.1 ' \
+            'other@council.fr: user unknown)'
+          expected_bits = [
+            "foi@council.fr",
+            "mx.council.fr",
+            "other@council.fr"
+          ]
+          check(log_line, expected_bits)
         end
       end
 
@@ -773,6 +786,17 @@ RSpec.describe MailServerLog do
           expected_bits = [
             "bounce+3dc068.f679-request-1-1234=alaveteli.org@egresscloud.com",
             "mspop001sovb.srv.mysociety.org"
+          ]
+          check(log_line, expected_bits)
+        end
+
+        it 'keeps emails before colon and double quote chars' do
+          log_line =
+            'DN="C=GB,EMAIL=admin@council.gov.uk"' \
+            '** foi@council.gov.uk: Unrouteable address'
+          expected_bits = [
+            "admin@council.gov.uk",
+            "foi@council.gov.uk"
           ]
           check(log_line, expected_bits)
         end
