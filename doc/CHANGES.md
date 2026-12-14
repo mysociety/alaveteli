@@ -2,6 +2,8 @@
 
 ## Highlighted Features
 
+* Add request and authority results to site search with the PostgreSQL search
+  backend (Graeme Porteous)
 * Upgrade jQuery from 1.12.4 to 3.7.1 (Graeme Porteous)
 * Fix missing or old photos after changing profile photos (Graeme Porteous)
 * Fix Jcrop init race so the initial selection appears on the profile photo

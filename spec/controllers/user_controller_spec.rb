@@ -217,15 +217,13 @@ RSpec.describe UserController do
         comment2 = FactoryBot.create(:visible_comment,
                                      info_request: shown_request,
                                      user: user)
-        comment_event = FactoryBot.create(:info_request_event,
-                                          event_type: 'comment',
-                                          comment: comment2,
-                                          info_request: shown_request)
+        FactoryBot.create(:info_request_event,
+                          event_type: 'comment',
+                          comment: comment2,
+                          info_request: shown_request)
 
         expect(user.reload.comments.size).to eq(2)
         expect(user.reload.comments.visible.size).to eq(1)
-
-        stub_search_results(items: [comment_event], total: 1)
 
         make_request
 
@@ -268,10 +266,22 @@ RSpec.describe UserController do
                      user_query: 'money'
                    }
 
-        actual =
-          assigns[:request_results].results.map { |x| x[:model] }
+        expect(assigns[:request_results]).to eq([request_1])
+      end
 
-        expect(actual).to match_array([request_1])
+      it 'filters annotations by the given query' do
+        badger = FactoryBot.create(:visible_comment, user: user,
+                                                     body: 'Badger count')
+        event = FactoryBot.create(:comment_event, comment: badger)
+        FactoryBot.create(:comment_event,
+                          comment: FactoryBot.create(:visible_comment,
+                                                     user: user))
+
+        get :show, params: {
+          url_name: user.url_name, view: 'requests', user_query: 'badger'
+        }
+
+        expect(assigns[:comment_results]).to eq([event])
       end
 
       it 'filters private requests by the given query' do
@@ -296,10 +306,11 @@ RSpec.describe UserController do
       it 'filters by the given query and request status' do
         request_1 =
           FactoryBot.create(:info_request, user: user, title: 'Some money?')
-        FactoryBot.create(:successful_request, user: user, title: 'More money')
+        request_2 = FactoryBot.
+          create(:successful_request, user: user, title: 'More money')
         FactoryBot.create(:info_request, user: user, title: 'How many books?')
 
-        stub_request_search_results(items: [request_1], total: 1)
+        stub_request_search_results(items: [request_1, request_2], total: 2)
 
         get :show, params: {
                      url_name: user.url_name,
@@ -308,10 +319,7 @@ RSpec.describe UserController do
                      request_latest_status: 'waiting_response'
                    }
 
-        actual =
-          assigns[:request_results].results.map { |x| x[:model] }
-
-        expect(actual).to match_array([request_1])
+        expect(assigns[:request_results]).to eq([request_1])
       end
 
       it 'filters private requests by the given query and request status' do
@@ -338,6 +346,13 @@ RSpec.describe UserController do
     context 'when logged in viewing other requests' do
       def make_request
         get :show, params: { url_name: user.url_name, view: 'requests' }
+      end
+
+      it 'lists the requests the user has made' do
+        info_request = FactoryBot.create(:info_request, user: user)
+        FactoryBot.create(:info_request)
+        make_request
+        expect(assigns[:request_results]).to eq([info_request])
       end
 
       render_views
@@ -397,15 +412,13 @@ RSpec.describe UserController do
         comment2 = FactoryBot.create(:visible_comment,
                                      info_request: shown_request,
                                      user: user)
-        comment_event = FactoryBot.create(:info_request_event,
-                                          event_type: 'comment',
-                                          comment: comment2,
-                                          info_request: shown_request)
+        FactoryBot.create(:info_request_event,
+                          event_type: 'comment',
+                          comment: comment2,
+                          info_request: shown_request)
 
         expect(user.reload.comments.size).to eq(2)
         expect(user.reload.comments.visible.size).to eq(1)
-
-        stub_search_results(items: [comment_event], total: 1)
 
         make_request
 
@@ -447,10 +460,7 @@ RSpec.describe UserController do
                      user_query: 'money'
                    }
 
-        actual =
-          assigns[:request_results].results.map { |x| x[:model] }
-
-        expect(actual).to match_array([request_1])
+        expect(assigns[:request_results]).to eq([request_1])
       end
 
       it 'does not show private requests when filtering by query' do
@@ -473,10 +483,11 @@ RSpec.describe UserController do
       it 'filters by the given query and request status' do
         request_1 =
           FactoryBot.create(:info_request, user: user, title: 'Some money?')
-        FactoryBot.create(:successful_request, user: user, title: 'More money')
+        request_2 = FactoryBot.
+          create(:successful_request, user: user, title: 'More money')
         FactoryBot.create(:info_request, user: user, title: 'How many books?')
 
-        stub_request_search_results(items: [request_1], total: 1)
+        stub_request_search_results(items: [request_1, request_2], total: 2)
 
         get :show, params: {
                      url_name: user.url_name,
@@ -485,10 +496,7 @@ RSpec.describe UserController do
                      request_latest_status: 'waiting_response'
                    }
 
-        actual =
-          assigns[:request_results].results.map { |x| x[:model] }
-
-        expect(actual).to match_array([request_1])
+        expect(assigns[:request_results]).to eq([request_1])
       end
 
       it 'does not show private requests when filtering by request status' do
