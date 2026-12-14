@@ -22,7 +22,7 @@ class AdminOutgoingMessageController < AdminController
 
   def destroy
     if @is_initial_message
-      raise "Cannot delete the intial message"
+      raise "Cannot delete the initial message"
     end
     ActiveRecord::Base.transaction do
       @outgoing_message.destroy!
@@ -101,7 +101,7 @@ class AdminOutgoingMessageController < AdminController
   def outgoing_message_params
     if params[:outgoing_message]
       params.require(:outgoing_message).
-        permit(:prominence, :prominence_reason, :body, :tag_string, :from_name)
+        permit(:body, :tag_string, :from_name)
     else
       {}
     end

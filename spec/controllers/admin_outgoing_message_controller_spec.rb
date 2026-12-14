@@ -224,8 +224,6 @@ RSpec.describe AdminOutgoingMessageController do
       {
         id: outgoing.id,
         outgoing_message: {
-          prominence: 'hidden',
-          prominence_reason: 'dull',
           body: 'changed body',
           tag_string: 'foo'
         }
@@ -240,18 +238,6 @@ RSpec.describe AdminOutgoingMessageController do
       make_request
       outgoing.reload
       expect(outgoing.body).to eq('changed body')
-    end
-
-    it 'should save the prominence of the message' do
-      make_request
-      outgoing.reload
-      expect(outgoing.prominence).to eq('hidden')
-    end
-
-    it 'should save a prominence reason for the message' do
-      make_request
-      outgoing.reload
-      expect(outgoing.prominence_reason).to eq('dull')
     end
 
     it 'should save a tag string for the message' do
@@ -275,9 +261,9 @@ RSpec.describe AdminOutgoingMessageController do
         body: 'changed body',
         body_changed: true,
         old_prominence: 'normal',
-        prominence: 'hidden',
+        prominence: 'normal',
         old_prominence_reason: nil,
-        prominence_reason: 'dull',
+        prominence_reason: nil,
         old_tag_string: '',
         tag_string: 'foo'
       )
@@ -312,9 +298,7 @@ RSpec.describe AdminOutgoingMessageController do
     context 'if the incoming message is not valid' do
       it 'should render the edit template' do
         make_request({ id: outgoing.id,
-                      outgoing_message: { prominence: 'fantastic',
-                                            prominence_reason: 'dull',
-                                            body: 'Some information please' } })
+                      outgoing_message: { body: 'SOME INFORMATION PLEASE' } })
         expect(response).to render_template("edit")
       end
     end

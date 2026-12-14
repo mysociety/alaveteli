@@ -39,4 +39,14 @@ module AdminRequestsHelper
       radio_button_tag('reason', state, false, html_opts) + label
     end
   end
+
+  # Public: The states an admin can pick on the request edit form. The admin
+  # only states are set by hiding the request, so leave them out unless the
+  # request is already in one.
+  #
+  # Returns an Array of Strings
+  def admin_described_states(info_request)
+    InfoRequest::State.all -
+      (InfoRequest::State.admin_states - [info_request.described_state])
+  end
 end
