@@ -2,6 +2,7 @@
 
 ## Highlighted Features
 
+* Fix missing or old photos after changing profile photos (Graeme Porteous)
 * Fix Jcrop init race so the initial selection appears on the profile photo
   crop page (Charlie Tonneslan)
 * Fix email change confirmation which wasn't bound to confirmed target address

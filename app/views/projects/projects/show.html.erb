@@ -140,7 +140,7 @@
 
           <% if cannot? :edit, @project %>
             <% if @project.owner.show_profile_photo? %>
-              <%= image_tag get_profile_photo_url(url_name: @project.owner.url_name),
+              <%= image_tag get_profile_photo_url(url_name: @project.owner.url_name, v: @project.owner.profile_photo.id),
                   class: 'project-owner__photo' %>
             <% end %>
 

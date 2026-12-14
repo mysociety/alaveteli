@@ -26,7 +26,7 @@
           <a href="<%= set_profile_photo_url %>">
         <% end %>
 
-        <%= image_tag get_profile_photo_url(url_name: @display_user.url_name) %>
+        <%= image_tag get_profile_photo_url(url_name: @display_user.url_name, v: @display_user.profile_photo.id) %>
 
         <% if @is_you %>
           </a>

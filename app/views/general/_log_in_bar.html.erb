@@ -10,7 +10,7 @@
     <div class="profile-summary">
 
         <% if @user.profile_photo %>
-          <img src="<%= get_profile_photo_url(:url_name => @user.url_name) %>" class="profile-summary__image">
+          <img src="<%= get_profile_photo_url(:url_name => @user.url_name, :v => @user.profile_photo.id) %>" class="profile-summary__image">
         <% end %>
         <span class="profile-summary__name"><%= @user.name %>
         </span>

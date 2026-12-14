@@ -85,6 +85,14 @@ RSpec.describe UserController do
         expect(response.body).
           to match(/change password, subscriptions and more/)
       end
+
+      it 'puts the photo id in the profile photo URL' do
+        photo = FactoryBot.create(:profile_photo, user: user)
+        make_request
+
+        expect(response.body).
+          to include("/user/#{user.url_name}/photo.png?v=#{photo.id}")
+      end
     end
 
     # Also doubles for when not logged in viewing another user's requests
