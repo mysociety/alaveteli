@@ -2,6 +2,7 @@
 
 ## Highlighted Features
 
+* Fix user emails sent in the wrong locale (Graeme Porteous)
 * Fix timeout on raw emails that landed in holding pen (Laurent Savaete, Graeme
   Porteous)
 * Publish an XML sitemap, so search engines can index the requests and
