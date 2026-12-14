@@ -2,6 +2,7 @@
 
 ## Highlighted Features
 
+* Upgrade jQuery from 1.12.4 to 3.7.1 (Graeme Porteous)
 * Fix missing or old photos after changing profile photos (Graeme Porteous)
 * Fix Jcrop init race so the initial selection appears on the profile photo
   crop page (Charlie Tonneslan)
