@@ -78,21 +78,6 @@
                          label: 'Find missing FOI email for these public
                                  authorities' } %>
 
-    <% if @new_body_requests.size > 0 %>
-      <div class="accordion-group">
-        <div class="accordion-heading">
-          <%= link_to admin_change_requests_path(tab: 'additions'),
-                      class: 'accordion-toggle' do %>
-            <span class="label <%= todo_list_label_style('new-authorities') %>">
-              <%= @new_body_requests.size %>
-            </span>
-
-            Add new authorities
-          <% end %>
-        </div>
-      </div>
-    <% end %>
-
     <% if @body_update_requests.size > 0 %>
       <div class="accordion-group">
         <div class="accordion-heading">
@@ -103,6 +88,21 @@
             </span>
 
             Update authorities
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <% if @new_body_requests.size > 0 %>
+      <div class="accordion-group">
+        <div class="accordion-heading">
+          <%= link_to admin_change_requests_path(tab: 'additions'),
+                      class: 'accordion-toggle' do %>
+            <span class="label <%= todo_list_label_style('new-authorities') %>">
+              <%= @new_body_requests.size %>
+            </span>
+
+            Add new authorities
           <% end %>
         </div>
       </div>
