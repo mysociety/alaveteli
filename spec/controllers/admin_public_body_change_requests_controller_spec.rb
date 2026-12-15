@@ -106,7 +106,9 @@ RSpec.describe AdminPublicBodyChangeRequestsController do
         expect(flash[:notice]).to eq(msg)
       end
 
-      it { is_expected.to redirect_to(admin_general_index_path) }
+      it do
+        is_expected.to redirect_to(admin_change_requests_path(tab: 'additions'))
+      end
     end
 
     context 'close' do
@@ -126,7 +128,21 @@ RSpec.describe AdminPublicBodyChangeRequestsController do
         expect(flash[:notice]).to eq('The change request has been closed')
       end
 
-      it { is_expected.to redirect_to(admin_general_index_path) }
+      it do
+        is_expected.to redirect_to(admin_change_requests_path(tab: 'additions'))
+      end
+    end
+
+    context 'close an update request' do
+      let(:update_request) { FactoryBot.create(:update_body_request) }
+
+      let(:params) do
+        { id: update_request.id }
+      end
+
+      it do
+        is_expected.to redirect_to(admin_change_requests_path(tab: 'updates'))
+      end
     end
   end
 end

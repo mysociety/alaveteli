@@ -39,20 +39,13 @@
     </span>
   </div>
 
-  <div id="change_request_<%= change_request.id %>" class="item-detail accordion-body collapse row">
-    <div>
-      <span class="span6">Proposed email</span>
-      <span class="span6"><%= change_request.public_body_email %></span>
-    </div>
+  <div id="change_request_<%= change_request.id %>" class="item-detail accordion-body collapse">
+    <%= render partial: 'summary',
+               locals: { change_request: change_request } %>
 
-    <div>
-      <span class="span6">Source</span>
-      <span class="span6"><%= change_request.source_url %></span>
-    </div>
-
-    <div>
-      <span class="span6">Notes</span>
-      <span class="span6"><%= change_request.notes %></span>
-    </div>
+    <% if change_request.is_open %>
+      <%= render partial: 'actions',
+                 locals: { change_request: change_request } %>
+    <% end %>
   </div>
 </div>

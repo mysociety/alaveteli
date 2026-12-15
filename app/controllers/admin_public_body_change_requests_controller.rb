@@ -73,11 +73,15 @@ class AdminPublicBodyChangeRequestsController < AdminController
         flash[:notice] = 'The change request has been closed'
       end
 
-      redirect_to admin_general_index_path
+      redirect_to admin_change_requests_path(tab: tab_for(@change_request))
     end
   end
 
   private
+
+  def tab_for(change_request)
+    change_request.add_body_request? ? 'additions' : 'updates'
+  end
 
   def tab_scope
     case @tab

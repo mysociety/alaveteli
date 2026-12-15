@@ -62,7 +62,8 @@
 
   <div class="row">
     <div class="span12">
-      <%= render partial: "admin_general/change_request_summary" %>
+      <%= render partial: "summary",
+                 locals: { change_request: @change_request } %>
     </div>
   </div>
 <% end %>
