@@ -7,14 +7,23 @@ class AdminPublicBodyChangeRequestsController < AdminController
   sortable default: :updated_at_desc, relevance: :indexed_search?,
            only: [:index]
 
+  TABS = %w[updates additions closed].freeze
+
   def index
     @query = params[:query]
     @query = nil if @query == ''
 
+    @tab = TABS.include?(params[:tab]) ? params[:tab] : TABS.first
+
+    @open_counts = {
+      'updates' => open_updates.count,
+      'additions' => open_additions.count
+    }
+
     if @query.nil?
-      change_requests = PublicBodyChangeRequest
+      change_requests = tab_scope
     else
-      change_requests = PublicBodyChangeRequest.search_scope(
+      change_requests = tab_scope.search_scope(
         @query,
         backend: :postgresql,
         admin_mode: true,
@@ -69,6 +78,22 @@ class AdminPublicBodyChangeRequestsController < AdminController
   end
 
   private
+
+  def tab_scope
+    case @tab
+    when 'updates' then open_updates
+    when 'additions' then open_additions
+    when 'closed' then PublicBodyChangeRequest.closed
+    end
+  end
+
+  def open_updates
+    PublicBodyChangeRequest.open.updates
+  end
+
+  def open_additions
+    PublicBodyChangeRequest.open.additions
+  end
 
   def change_request_params
     if params[:change_request]

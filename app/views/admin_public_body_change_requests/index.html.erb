@@ -9,9 +9,24 @@
     size: 30,
     class: "input-large search-query" %>
     <%= hidden_field_tag "sort_order", @sort_order %>
+    <%= hidden_field_tag "tab", @tab %>
     <%= submit_tag "Search", class: "btn" %>
   </div>
 <% end %>
+
+<ul class="nav nav-tabs">
+  <% AdminPublicBodyChangeRequestsController::TABS.each do |tab| %>
+    <li class="<%= 'active' if @tab == tab %>">
+      <%= link_to url_for(tab: tab, query: @query) do %>
+        <%= tab.titleize %>
+
+        <% if @open_counts[tab].to_i > 0 %>
+          <span class="badge badge-info"><%= @open_counts[tab] %></span>
+        <% end %>
+      <% end %>
+    </li>
+  <% end %>
+</ul>
 
 <div class="accordion" id="change_requests">
   <% if @change_requests.any? %>

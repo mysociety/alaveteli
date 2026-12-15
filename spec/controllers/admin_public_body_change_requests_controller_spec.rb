@@ -3,6 +3,59 @@ require 'spec_helper'
 RSpec.describe AdminPublicBodyChangeRequestsController do
   let(:add_request) { FactoryBot.create(:add_body_request) }
 
+  describe 'GET #index' do
+    let!(:open_update) { FactoryBot.create(:update_body_request) }
+    let!(:open_addition) { FactoryBot.create(:add_body_request) }
+
+    let!(:closed_update) do
+      FactoryBot.create(:update_body_request, is_open: false)
+    end
+
+    let!(:closed_addition) do
+      FactoryBot.create(:add_body_request, is_open: false)
+    end
+
+    it 'defaults to the updates tab' do
+      get :index
+      expect(assigns[:tab]).to eq('updates')
+    end
+
+    it 'ignores unknown tabs' do
+      get :index, params: { tab: 'unknown' }
+      expect(assigns[:tab]).to eq('updates')
+    end
+
+    it 'lists open update requests on the updates tab' do
+      get :index, params: { tab: 'updates' }
+      expect(assigns[:change_requests]).to match_array([open_update])
+    end
+
+    it 'lists open addition requests on the additions tab' do
+      get :index, params: { tab: 'additions' }
+      expect(assigns[:change_requests]).to match_array([open_addition])
+    end
+
+    it 'lists all closed requests on the closed tab' do
+      get :index, params: { tab: 'closed' }
+      expect(assigns[:change_requests]).
+        to match_array([closed_update, closed_addition])
+    end
+
+    it 'counts the open requests for each tab' do
+      FactoryBot.create(:update_body_request)
+      get :index
+      expect(assigns[:open_counts]).to eq('updates' => 2, 'additions' => 1)
+    end
+
+    it 'searches within the current tab', reindex_inline: true do
+      FactoryBot.create(:add_body_request, notes: 'Findme')
+      match = FactoryBot.create(:update_body_request, notes: 'Findme')
+      nomatch = FactoryBot.create(:add_body_request, notes: 'Findme')
+      get :index, params: { tab: 'updates', query: 'Findme' }
+      expect(assigns[:change_requests]).to match_array([match])
+    end
+  end
+
   describe 'GET #edit' do
     it 'sets the page title for a full edit' do
       get :edit, params: { id: add_request.id, full_edit: true }
