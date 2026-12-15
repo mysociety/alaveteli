@@ -48,6 +48,7 @@ class PublicBodyChangeRequest < ApplicationRecord
 
   singleton_class.undef_method :open # Undefine Kernel.open to avoid warning
   scope :open, -> { where(is_open: true) }
+  scope :closed, -> { where(is_open: false) }
 
   searchable admin_index: {
     "notes": "A",

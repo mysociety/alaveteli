@@ -19,6 +19,21 @@
 require 'spec_helper'
 
 RSpec.describe PublicBodyChangeRequest do
+  describe '.closed' do
+    subject { described_class.closed }
+
+    let!(:open_request) do
+      FactoryBot.create(:update_body_request, is_open: true)
+    end
+
+    let!(:closed_request) do
+      FactoryBot.create(:update_body_request, is_open: false)
+    end
+
+    it { is_expected.to include(closed_request) }
+    it { is_expected.not_to include(open_request) }
+  end
+
   describe '#current_public_body_email' do
     subject { change_request.current_public_body_email }
 
