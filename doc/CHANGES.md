@@ -2,6 +2,7 @@
 
 ## Highlighted Features
 
+* Improve authority change request handling in the admin UI (Gareth Rees)
 * Handle array return value for auto-submitted mail header (gfrmin)
 * Restore logging of :email parameters (Gareth Rees)
 * Edit the prominence of requests and messages in their own admin forms
