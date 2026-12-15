@@ -2,20 +2,6 @@
 
   $(function(){
 
-    // The size of the initial selection (largest, centreted rectangle)
-    var w = jQuery('#profile_photo_cropbox').width();
-    var h = jQuery('#profile_photo_cropbox').height();
-    var t = 0;
-    var l = 0;
-    var initial;
-    if (h < w) {
-      initial = h;
-      l = (w - initial) / 2;
-    } else {
-      initial = w;
-      t = (h - initial) / 2;
-    }
-
     var jcrop_api;
     var bounds, boundx, boundy;
 
@@ -28,7 +14,11 @@
       bounds = jcrop_api.getBounds();
       boundx = bounds[0];
       boundy = bounds[1];
-      jcrop_api.setSelect([ l, t, initial, initial ]);
+
+      var size = Math.min(boundx, boundy);
+      var l = (boundx - size) / 2;
+      var t = (boundy - size) / 2;
+      jcrop_api.setSelect([ l, t, l + size, t + size ]);
     });
 
     function showPreview(coords)
@@ -55,4 +45,3 @@
   });
 
 }(jQuery));
-
