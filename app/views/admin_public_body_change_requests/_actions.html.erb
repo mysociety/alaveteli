@@ -2,20 +2,24 @@
   method: 'put',
   class: 'form form-horizontal' do %>
 
-  <%= submit_tag 'Close', class: 'btn' %>
+  <% if change_request.is_open %>
+    <%= submit_tag 'Close', class: 'btn' %>
 
-  <%= link_to 'Close and respond',
-              edit_admin_change_request_path(change_request),
-              class: 'btn btn-primary' %>
+    <%= link_to 'Close and respond',
+                edit_admin_change_request_path(change_request),
+                class: 'btn btn-primary' %>
 
-  <% if change_request.add_body_request? %>
-    <%= link_to 'Add authority',
-                new_admin_body_path(change_request_id: change_request.id),
-                class: 'btn btn-success' %>
-  <% else %>
-    <%= link_to 'Make update',
-                edit_admin_body_path(change_request.public_body,
-                                     change_request_id: change_request.id),
-                class: 'btn btn-success' %>
+    <% if change_request.add_body_request? %>
+      <%= link_to 'Add authority',
+                  new_admin_body_path(change_request_id: change_request.id),
+                  class: 'btn btn-success' %>
+    <% else %>
+      <%= link_to 'Make update',
+                  edit_admin_body_path(change_request.public_body,
+                                       change_request_id: change_request.id),
+                  class: 'btn btn-success' %>
+    <% end %>
   <% end %>
+
+  <%= link_to 'Edit', edit_admin_change_request_path(change_request, full_edit: true), class: 'btn' %>
 <% end %>

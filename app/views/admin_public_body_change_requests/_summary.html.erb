@@ -50,7 +50,12 @@
       <b>Requested by</b>
     </td>
     <td>
-      <%= change_request.get_user_name %> (<%= change_request.get_user_email %>)
+      <% if change_request.user %>
+        <%= both_links(change_request.user) %>
+      <% else %>
+        <%= change_request.user_name %>
+        (<tt><%= change_request.user_email %></tt>)
+      <% end %>
     </td>
   </tr>
 

@@ -1,6 +1,6 @@
 <div class="accordion-group">
   <div class="accordion-heading accordion-toggle row">
-    <span class="item-title span4">
+    <span class="item-title span12">
       <a href="#change_request_<%= change_request.id %>" data-toggle="collapse" data-parent="change_requests"><%= chevron_right %></a>
 
       <% if change_request.is_open %>
@@ -9,33 +9,15 @@
         <span class="label">closed</span>
       <% end %>
 
-      <%= link_to edit_admin_change_request_path(change_request, full_edit: true) do %>
-        #<%= change_request.id %>
-        <% if change_request.public_body %>
-          Update
-        <% else %>
-          Addition
-        <% end %>
-      <% end %>
-    </span>
-
-    <span class="item-metadata span8">
-      <% if change_request.user %>
-        <%= both_links(change_request.user) %>
-      <% else %>
-        <%= change_request.user_name %>
-        (<tt><%= change_request.user_email %></tt>)
-      <% end %>
-
-      <%= arrow_right %>
-
       <% if change_request.public_body %>
         <%= both_links(change_request.public_body) %>,
       <% else %>
         <%= change_request.public_body_name %>,
       <% end %>
 
-      <%= admin_date(change_request.created_at, ago_only: true) %>
+      <span class="muted">
+        <%= admin_date(change_request.created_at, ago_only: true) %>
+      </span>
     </span>
   </div>
 
@@ -43,9 +25,7 @@
     <%= render partial: 'summary',
                locals: { change_request: change_request } %>
 
-    <% if change_request.is_open %>
-      <%= render partial: 'actions',
-                 locals: { change_request: change_request } %>
-    <% end %>
+    <%= render partial: 'actions',
+               locals: { change_request: change_request } %>
   </div>
 </div>
