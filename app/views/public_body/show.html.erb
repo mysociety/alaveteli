@@ -130,7 +130,12 @@
       <a name="results"></a>
 
       <% if @number_of_visible_requests > 4 %>
-        <%= render :partial => 'request/request_filter_form' %>
+        <details class="collapsible-list-filter">
+          <summary><%= _("Filter these requests by keyword, date, or status") %></summary>
+          <%= render :partial => 'request/request_search_form',
+                     :locals => { :after_form_fields => render(
+                     :partial => 'request/request_filter_form') } %>
+        </details>
       <% end %>
     <% end %>
 
@@ -164,10 +169,6 @@
   </div>
 
   <div class="authority__body__sidebar" role="complementary">
-    <% if @number_of_visible_requests > 4 %>
-      <%= render :partial => 'request/request_search_form' %>
-    <% end %>
-
     <div class="sidebar__section more_info">
       <%= render :partial => 'more_info', :locals => { :public_body => @public_body } %>
     </div>
