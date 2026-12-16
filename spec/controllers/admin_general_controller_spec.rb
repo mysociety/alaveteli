@@ -101,6 +101,26 @@ RSpec.describe AdminGeneralController do
       expect(assigns[:body_update_requests]).to eq([update_body_request])
     end
 
+    context 'when there are more than 20 change requests' do
+      render_views
+
+      before do
+        FactoryBot.create_list(:add_body_request, 21)
+        FactoryBot.create_list(:update_body_request, 21)
+        sign_in admin_user
+        get :index
+      end
+
+      it 'lists the first 20 new body requests' do
+        expect(response.body).to have_css('#new-authorities form', count: 20)
+      end
+
+      it 'lists the first 20 body update requests' do
+        expect(response.body).
+          to have_css('#update-authorities form', count: 20)
+      end
+    end
+
     context 'when there are authority tasks' do
       it 'assigns authority tasks to true' do
         update_body_request = FactoryBot.create(:update_body_request)
