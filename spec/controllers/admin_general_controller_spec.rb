@@ -22,6 +22,16 @@ RSpec.describe AdminGeneralController do
       expect(assigns[:old_unclassified]).to eq([@old_request])
     end
 
+    it 'orders old unclassified requests by latest response first' do
+      older = FactoryBot.create(:old_unclassified_request)
+      newer = FactoryBot.create(:old_unclassified_request)
+      older.update_columns(last_public_response_at: 2.years.ago)
+      newer.update_columns(last_public_response_at: 1.year.ago)
+      sign_in admin_user
+      get :index
+      expect(assigns[:old_unclassified]).to eq([newer, older])
+    end
+
     it 'assigns requests that require admin to the view' do
       requires_admin_request = FactoryBot.create(:requires_admin_request)
       sign_in admin_user
@@ -87,6 +97,15 @@ RSpec.describe AdminGeneralController do
       expect(assigns[:blank_contacts]).to eq([blank_contact])
     end
 
+    it 'orders blank contacts by most recently updated first' do
+      older = FactoryBot.create(:blank_email_public_body)
+      newer = FactoryBot.create(:blank_email_public_body)
+      older.update_columns(updated_at: 1.day.ago)
+      sign_in admin_user
+      get :index
+      expect(assigns[:blank_contacts]).to eq([newer, older])
+    end
+
     it 'assigns new body request to the view' do
       add_body_request = FactoryBot.create(:add_body_request)
       sign_in admin_user
@@ -143,6 +162,15 @@ RSpec.describe AdminGeneralController do
       sign_in admin_user
       get :index
       expect(assigns[:attention_comments]).to eq([comment])
+    end
+
+    it 'orders comments requiring attention by latest update first' do
+      older = FactoryBot.create(:attention_requested_comment)
+      newer = FactoryBot.create(:attention_requested_comment)
+      older.update_columns(updated_at: 1.day.ago)
+      sign_in admin_user
+      get :index
+      expect(assigns[:attention_comments]).to eq([newer, older])
     end
 
     context 'when there are comment tasks' do

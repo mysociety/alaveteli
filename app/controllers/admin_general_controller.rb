@@ -19,7 +19,8 @@ class AdminGeneralController < AdminController
       find_in_state('attention_requested').
         not_embargoed
 
-    @old_unclassified = InfoRequest.where_old_unclassified.is_searchable
+    @old_unclassified = InfoRequest.where_old_unclassified.is_searchable.
+      order(last_public_response_at: :desc)
     @holding_pen_messages = InfoRequest.
       holding_pen_request.
         incoming_messages.
@@ -32,7 +33,7 @@ class AdminGeneralController < AdminController
       @old_unclassified
     ].any?(&:any?)
 
-    @blank_contacts = PublicBody.without_request_email
+    @blank_contacts = PublicBody.without_request_email.order(updated_at: :desc)
 
     @new_body_requests = PublicBodyChangeRequest.
       includes(:public_body, :user).
@@ -49,7 +50,8 @@ class AdminGeneralController < AdminController
       @body_update_requests
     ].any?(&:any?)
 
-    @attention_comments = Comment.where(attention_requested: true).not_embargoed
+    @attention_comments = Comment.where(attention_requested: true).
+      not_embargoed.order(updated_at: :desc)
 
     @comment_tasks = @attention_comments.any?
 
