@@ -15,13 +15,6 @@ RSpec.describe AdminGeneralController do
       expect(response).to render_template('index')
     end
 
-    it 'assigns a count of old unclassified requests' do
-      FactoryBot.create_list(:old_unclassified_request, 2)
-      sign_in admin_user
-      get :index
-      expect(assigns[:old_unclassified_count]).to eq(2)
-    end
-
     it 'assigns old unclassified requests' do
       @old_request = FactoryBot.create(:old_unclassified_request)
       sign_in admin_user
@@ -61,6 +54,13 @@ RSpec.describe AdminGeneralController do
       expect(assigns[:holding_pen_messages]).to eq([undeliverable])
     end
 
+    it 'does not load all holding pen messages in the controller' do
+      InfoRequest.holding_pen_request
+      sign_in admin_user
+      get :index
+      expect(assigns[:holding_pen_messages]).not_to be_loaded
+    end
+
     context 'when there are request tasks' do
       it 'assigns public_request_tasks to true' do
         undeliverable = FactoryBot.
@@ -85,13 +85,6 @@ RSpec.describe AdminGeneralController do
       sign_in admin_user
       get :index
       expect(assigns[:blank_contacts]).to eq([blank_contact])
-    end
-
-    it 'limits blank contacts to 20' do
-      25.times { FactoryBot.create(:blank_email_public_body) }
-      sign_in admin_user
-      get :index
-      expect(assigns[:blank_contacts].count).to eq(20)
     end
 
     it 'assigns new body request to the view' do

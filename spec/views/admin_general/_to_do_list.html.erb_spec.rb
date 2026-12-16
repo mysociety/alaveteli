@@ -1,6 +1,25 @@
 require 'spec_helper'
 
 RSpec.describe 'admin_general/_to_do_list' do
+  describe 'with more than 20 items' do
+    before do
+      bodies = FactoryBot.create_list(:blank_email_public_body, 21)
+      render template: 'admin_general/_to_do_list',
+             locals: { id: 'blank-contacts',
+                       parent: 'authority-things-to-do',
+                       items: PublicBody.where(id: bodies),
+                       label: 'Find missing FOI email' }
+    end
+
+    it 'shows the count of all items' do
+      expect(rendered).to have_css('.label', text: '21')
+    end
+
+    it 'lists the first 20 items' do
+      expect(rendered).to have_css('#blank-contacts tbody > tr', count: 20)
+    end
+  end
+
   describe 'handling requests in an admin_required state' do
     let(:items) { [ request ] }
 

@@ -19,16 +19,11 @@ class AdminGeneralController < AdminController
       find_in_state('attention_requested').
         not_embargoed
 
-    @old_unclassified_count =
-      InfoRequest.where_old_unclassified.is_searchable.count
-
-    @old_unclassified = InfoRequest.where_old_unclassified.
-                                      limit(20).
-                                        is_searchable
+    @old_unclassified = InfoRequest.where_old_unclassified.is_searchable
     @holding_pen_messages = InfoRequest.
-      includes(incoming_messages: :raw_email).
-        holding_pen_request.
-          incoming_messages
+      holding_pen_request.
+        incoming_messages.
+          includes(:raw_email)
     @public_request_tasks = [
       @holding_pen_messages,
       @error_message_requests,
@@ -37,8 +32,7 @@ class AdminGeneralController < AdminController
       @old_unclassified
     ].any?(&:any?)
 
-    @blank_contact_count = PublicBody.without_request_email.count
-    @blank_contacts = PublicBody.without_request_email.limit(20)
+    @blank_contacts = PublicBody.without_request_email
 
     @new_body_requests = PublicBodyChangeRequest.
       includes(:public_body, :user).
