@@ -79,6 +79,12 @@ RSpec.describe 'admin_general/_to_do_list' do
         render_errors(items)
         expect(rendered).to include('Not a valid request')
       end
+
+      it 'loads the last event once' do
+        expect_any_instance_of(InfoRequest).
+          to receive(:last_event).once.and_call_original
+        render_errors(items)
+      end
     end
 
     context 'the message send failed due to a network error' do
@@ -116,6 +122,13 @@ RSpec.describe 'admin_general/_to_do_list' do
       it 'shows the reason given for the comment being reported' do
         render_errors(items)
         expect(rendered).to include('Annotation contains defamatory material')
+      end
+
+      it 'loads the last event of the request once' do
+        comment
+        expect_any_instance_of(InfoRequest).
+          to receive(:last_event).once.and_call_original
+        render_errors(items)
       end
     end
   end

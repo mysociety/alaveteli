@@ -27,22 +27,23 @@
                 <% elsif item.is_a? InfoRequest %>
                   <%= both_links(item) %>
                   <% if InfoRequest::State.requires_admin_states.include?(item.described_state) %>
+                    <% last_event_params = item.last_event.params %>
                     <table class="table table-striped table-condensed">
                       <tr>
                         <td><b>User message</b></td>
                         <td>
-                          <% if item.last_event.params[:message].blank? %>
+                          <% if last_event_params[:message].blank? %>
                             None given
                           <% else %>
-                            <%= item.last_event.params[:message] %>
+                            <%= last_event_params[:message] %>
                           <% end %>
                         </td>
                       </tr>
-                      <% if item.last_event.params[:reason] %>
+                      <% if last_event_params[:reason] %>
                       <tr>
                         <td><b>Reason</b></td>
                         <td>
-                          <%= item.last_event.params[:reason] %>
+                          <%= last_event_params[:reason] %>
                         </td>
                       </tr>
                       <% end %>
@@ -50,21 +51,22 @@
                   <% end %>
                 <% elsif item.is_a? Comment %>
                   <%= both_links(item) %>
+                  <% last_event_params = item.info_request.last_event.params %>
                   <table class="table table-striped table-condensed">
                     <tr>
                       <td><b>User message</b></td>
                       <td>
-                        <% if item.info_request.last_event.params[:message].blank? %>
+                        <% if last_event_params[:message].blank? %>
                           None given
                         <% else %>
-                          <%= item.info_request.last_event.params[:message] %>
+                          <%= last_event_params[:message] %>
                         <% end %>
                       </td>
                     </tr>
                     <tr>
                       <td><b>Reason</b></td>
                       <td>
-                        <%= item.info_request.last_event.params[:reason] %>
+                        <%= last_event_params[:reason] %>
                       </td>
                     </tr>
                   </table>
