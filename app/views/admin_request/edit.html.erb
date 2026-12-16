@@ -50,37 +50,15 @@
 
   </p>
 
-  <p><label for="info_request_prominence"><strong>Prominence</strong></label>
-    <%= select('info_request', "prominence",
-               InfoRequest::Prominence::VALUES, {},
-               { data:
-                 { toggle: "tooltip", placement: "right", trigger: "manual" }
-               } ) %>
-
-    <span class="help-block">
-      (backpage means hidden from internal and external search engines;
-      hidden means completely hidden;
-      super users can see anything)
-    </span>
-  </p>
-
-  <p><label for="info_request_prominence_reason"><strong>Reason for prominence</strong></label>
-    <%= text_area 'info_request', 'prominence_reason', rows: 5, class: 'span6' %>
-
-    <span class="help-block">
-      This reason is shown in public. If left blank a generic reason of
-      "<%= ProminenceHelper::Base.default_prominence_reason %>" will be shown.
-    </span>
-  </p>
-
   <p><label for="info_request_described_state"><strong>Described state</strong></label>
-    <%= select( 'info_request', "described_state", InfoRequest::State.all) %>
+    <%= select( 'info_request', "described_state", admin_described_states(@info_request)) %>
     <label for="info_request_awaiting_description"><strong>Awaiting description</strong></label>
     <%= select('info_request', "awaiting_description", [["Yes – needs state updating",true],["No – state is up to date",false]]) %>
 
     <span class="help-block">
       (don't forget to change 'awaiting description' when you set described
-      state)
+      state; to mark a request as vexatious or not an FOI request, use "Hide
+      the request" on the request page)
     </span>
   </p>
 

@@ -2,6 +2,9 @@
 
 ## Highlighted Features
 
+* Edit the prominence of requests and messages in their own admin forms
+  (Laurent Savaete, Graeme Porteous)
+* Simplify admin request hiding into one part of the UI (Graeme Porteous)
 * Upgrade jQuery from 1.12.4 to 3.7.1 (Graeme Porteous)
 * Fix missing or old photos after changing profile photos (Graeme Porteous)
 * Fix Jcrop init race so the initial selection appears on the profile photo

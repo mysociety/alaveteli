@@ -108,8 +108,6 @@ RSpec.describe AdminIncomingMessageController, "when administering incoming mess
       @default_params = {
         id: @incoming.id,
         incoming_message: {
-          prominence: 'hidden',
-          prominence_reason: 'dull',
           tag_string: 'foo'
         }
       }
@@ -117,18 +115,6 @@ RSpec.describe AdminIncomingMessageController, "when administering incoming mess
 
     def make_request(params=@default_params)
       post :update, params: params
-    end
-
-    it 'should save the prominence of the message' do
-      make_request
-      @incoming.reload
-      expect(@incoming.prominence).to eq('hidden')
-    end
-
-    it 'should save a prominence reason for the message' do
-      make_request
-      @incoming.reload
-      expect(@incoming.prominence_reason).to eq('dull')
     end
 
     it 'should save a tag string for the message' do
@@ -153,9 +139,9 @@ RSpec.describe AdminIncomingMessageController, "when administering incoming mess
         incoming_message: { gid: @incoming.to_global_id.to_s },
         editor: 'Admin user',
         old_prominence: 'normal',
-        prominence: 'hidden',
+        prominence: 'normal',
         old_prominence_reason: nil,
-        prominence_reason: 'dull',
+        prominence_reason: nil,
         old_tag_string: '',
         tag_string: 'foo'
       )
@@ -184,9 +170,9 @@ RSpec.describe AdminIncomingMessageController, "when administering incoming mess
 
     context 'if the incoming message is not valid' do
       it 'should render the edit template' do
-        make_request({ id: @incoming.id,
-                      incoming_message: { prominence: 'fantastic',
-                                            prominence_reason: 'dull' } })
+        allow_any_instance_of(IncomingMessage).
+          to receive(:update_and_log_event).and_return(false)
+        make_request
         expect(response).to render_template("edit")
       end
     end

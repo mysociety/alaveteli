@@ -1,38 +1,18 @@
 # Allow admins to change the prominence of an FoiAttachment
 class Admin::FoiAttachments::ProminenceController < AdminController
+  include Admin::ProminenceEditable
+
   before_action :set_foi_attachment, :set_incoming_message, :set_info_request
   before_action :check_info_request
 
-  def update
-    if @foi_attachment.update_and_log_event(
-        **prominence_params,
-        event: { editor: admin_current_user }
-      )
-
-      @foi_attachment.expire
-
-      flash[:notice] = 'Prominence updated.'
-    else
-      flash[:error] = @foi_attachment.errors.full_messages.to_sentence
-    end
-
-    redirect_to edit_admin_foi_attachment_path(@foi_attachment)
-  end
-
   private
 
-  def prominence_params
-    if params[:reset]
-      { prominence: 'normal',
-        prominence_reason: nil }
-    else
-      { prominence: foi_attachment_params[:prominence],
-        prominence_reason: foi_attachment_params[:prominence_reason] }
-    end
+  def prominent
+    @foi_attachment
   end
 
-  def foi_attachment_params
-    params.require(:foi_attachment).permit(:prominence, :prominence_reason)
+  def prominent_path
+    edit_admin_foi_attachment_path(@foi_attachment)
   end
 
   def set_foi_attachment
@@ -45,11 +25,5 @@ class Admin::FoiAttachments::ProminenceController < AdminController
 
   def set_info_request
     @info_request = @incoming_message&.info_request
-  end
-
-  def check_info_request
-    return if can? :admin, @info_request
-
-    raise ActiveRecord::RecordNotFound
   end
 end

@@ -33,6 +33,12 @@ class InfoRequest
       %w(requires_admin error_message attention_requested)
     end
 
+    # states which only an admin can put a request into, and from which a
+    # normal user can't get the request out again
+    def self.admin_states
+      %w[not_foi vexatious]
+    end
+
     # states which indicate the request has been reported for administrator
     # attention
     def self.reported_states
