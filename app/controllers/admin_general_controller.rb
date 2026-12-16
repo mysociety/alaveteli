@@ -55,9 +55,7 @@ class AdminGeneralController < AdminController
       @body_update_requests
     ].any?(&:any?)
 
-    # HACK: Running this query through ActiveRecord freezes…
-    @attention_comments = Comment.
-      find_by_sql(Comment.where(attention_requested: true).not_embargoed.to_sql)
+    @attention_comments = Comment.where(attention_requested: true).not_embargoed
 
     @comment_tasks = @attention_comments.any?
 
