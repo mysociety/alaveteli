@@ -3,6 +3,9 @@ require 'spec_helper'
 RSpec.describe 'admin_general/_to_do_list' do
   describe 'with more than 20 items' do
     before do
+      controller.request.path_parameters.merge!(
+        controller: 'admin_general', action: 'index'
+      )
       bodies = FactoryBot.create_list(:blank_email_public_body, 21)
       render template: 'admin_general/_to_do_list',
              locals: { id: 'blank-contacts',
@@ -18,10 +21,16 @@ RSpec.describe 'admin_general/_to_do_list' do
     it 'lists the first 20 items' do
       expect(rendered).to have_css('#blank-contacts tbody > tr', count: 20)
     end
+
+    it 'links to the next page of this list' do
+      expect(rendered).to have_link(
+        '2', href: '/admin?list=blank-contacts&page=2#blank-contacts'
+      )
+    end
   end
 
   describe 'handling requests in an admin_required state' do
-    let(:items) { [ request ] }
+    let(:items) { InfoRequest.where(id: request) }
 
     def render_errors(items)
       render template: 'admin_general/_to_do_list',
@@ -74,7 +83,9 @@ RSpec.describe 'admin_general/_to_do_list' do
 
     context 'the message send failed due to a network error' do
       let(:request) do
-        FactoryBot.create(:failed_sent_request_event).info_request
+        FactoryBot.create(:failed_sent_request_event).info_request.tap do |r|
+          r.update_column(:described_state, 'error_message')
+        end
       end
 
       it 'describes an error message rather than a user message' do
@@ -98,7 +109,7 @@ RSpec.describe 'admin_general/_to_do_list' do
                           info_request: request)
       end
 
-      let(:items) { [ comment ] }
+      let(:items) { Comment.where(id: comment) }
 
       it_behaves_like 'showing requests in an error state'
 

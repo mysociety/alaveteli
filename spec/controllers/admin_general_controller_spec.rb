@@ -140,6 +140,25 @@ RSpec.describe AdminGeneralController do
       end
     end
 
+    context 'when showing the next page of new body requests' do
+      render_views
+
+      before do
+        FactoryBot.create_list(:add_body_request, 21)
+        FactoryBot.create(:update_body_request)
+        sign_in admin_user
+        get :index, params: { list: 'new-authorities', page: 2 }
+      end
+
+      it 'lists the new body requests on that page' do
+        expect(response.body).to have_css('#new-authorities.in form', count: 1)
+      end
+
+      it 'keeps other lists closed' do
+        expect(response.body).to have_css('#update-authorities:not(.in) form')
+      end
+    end
+
     context 'when there are authority tasks' do
       it 'assigns authority tasks to true' do
         update_body_request = FactoryBot.create(:update_body_request)

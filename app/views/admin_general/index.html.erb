@@ -76,20 +76,21 @@
                          label: 'Find missing FOI email for these public
                                  authorities' } %>
 
-    <% new_body_requests_count = @new_body_requests.size %>
-    <% if new_body_requests_count > 0 %>
+    <% new_body_requests =
+         paginate_todo_list(@new_body_requests, 'new-authorities') %>
+    <% if new_body_requests.total_entries > 0 %>
       <div class="accordion-group">
         <div class="accordion-heading">
           <a class="accordion-toggle" href="#new-authorities" data-toggle="collapse" data-parent="authority-things-to-do">
             <span class="label <%= todo_list_label_style('new-authorities') %>">
-              <%= new_body_requests_count %>
+              <%= new_body_requests.total_entries %>
             </span>
             <%= chevron_right %> Add new authorities
           </a>
         </div>
 
-        <div id="new-authorities" class="accordion-body collapse">
-          <% for @change_request in @new_body_requests.take(20) %>
+        <div id="new-authorities" class="<%= todo_list_body_class('new-authorities') %>">
+          <% for @change_request in new_body_requests %>
             <%= render :partial => 'change_request_summary'%>
 
             <%= form_tag admin_change_request_path(@change_request),
@@ -107,24 +108,26 @@
                 class: 'btn btn-success' %>
             <% end %>
           <% end %>
+          <%= todo_list_pagination(new_body_requests, 'new-authorities') %>
         </div>
       </div>
     <% end %>
 
-    <% body_update_requests_count = @body_update_requests.size %>
-    <% if body_update_requests_count > 0 %>
+    <% body_update_requests =
+         paginate_todo_list(@body_update_requests, 'update-authorities') %>
+    <% if body_update_requests.total_entries > 0 %>
       <div class="accordion-group">
         <div class="accordion-heading">
           <a class="accordion-toggle" href="#update-authorities" data-toggle="collapse" data-parent="authority-things-to-do">
             <span class="label <%= todo_list_label_style('update-authorities') %>">
-              <%= body_update_requests_count %>
+              <%= body_update_requests.total_entries %>
             </span>
             <%= chevron_right %> Update authorities
           </a>
         </div>
 
-        <div id="update-authorities" class="accordion-body collapse">
-          <% for @change_request in @body_update_requests.take(20) %>
+        <div id="update-authorities" class="<%= todo_list_body_class('update-authorities') %>">
+          <% for @change_request in body_update_requests %>
             <%= render :partial => 'change_request_summary' %>
 
             <%= form_tag admin_change_request_path(@change_request),
@@ -143,6 +146,7 @@
                                      class: 'btn btn-success' %>
              <% end %>
            <% end %>
+          <%= todo_list_pagination(body_update_requests, 'update-authorities') %>
         </div>
       </div>
     <% end %>
