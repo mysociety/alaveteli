@@ -33,7 +33,7 @@ class AdminPublicBodyChangeRequestsController < AdminController
 
     @change_requests = measure_search(
       sorted(
-        change_requests.includes(public_body: :translations)
+        change_requests.includes(:user, public_body: :translations)
       ).paginate(page: params[:page], per_page: 100)
     )
   end
