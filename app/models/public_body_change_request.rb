@@ -111,11 +111,13 @@ class PublicBodyChangeRequest < ApplicationRecord
     end
   end
 
-  def send_response(subject, response)
-    ContactMailer.from_admin_message(get_user_name,
-                                     get_user_email,
-                                     subject,
-                                     response.strip.html_safe).deliver_now
+  def user_response(subject, message)
+    ContactMailer.from_admin_message(
+      get_user_name,
+      get_user_email,
+      subject,
+      message.strip.html_safe
+    )
   end
 
   def comment_for_public_body

@@ -109,6 +109,28 @@ RSpec.describe PublicBodyChangeRequest do
       end
     end
   end
+
+  describe '#user_response' do
+    subject(:mail) { change_request.user_response('Thanks', "  Done  \n") }
+
+    let(:change_request) do
+      FactoryBot.create(:body_addition, user: nil,
+                                        user_name: 'Jane Doe',
+                                        user_email: 'jane@example.com')
+    end
+
+    it 'addresses the mail to the requester' do
+      expect(mail.to).to eq(['jane@example.com'])
+    end
+
+    it 'uses the given subject' do
+      expect(mail.subject).to eq('Thanks')
+    end
+
+    it 'uses the stripped message as the body' do
+      expect(mail.body.to_s).to eq("Done\n")
+    end
+  end
 end
 
 RSpec.describe PublicBodyChangeRequest, 'when validating' do

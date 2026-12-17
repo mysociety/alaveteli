@@ -66,7 +66,9 @@ class AdminPublicBodyChangeRequestsController < AdminController
       @change_request.close!
 
       if params[:subject] && params[:response]
-        @change_request.send_response(params[:subject], params[:response])
+        @change_request.
+          user_response(params[:subject], params[:response]).
+          deliver_now
         flash[:notice] =
           'The change request has been closed and the user has been notified'
       else
