@@ -261,7 +261,9 @@ an indication in place, such as "`[personal information removed]`" or
 Erasing a message (whether incoming or outgoing) replaces its body, subject and
 sender/recipient name and address with nothing. There is still a trace that a
 message was sent or received, but no content. When erasing a message, the admin
-leaves a reason which is shown in place of the erased message.
+leaves a reason for other admins. This reason is not shown publicly. The admin
+can use prominence and prominence reason to be shown in place of the erased
+message.
 
 ## Deleting
 
@@ -351,10 +353,10 @@ There are some additional concepts specific to attachments:
   email file. In that case, Alaveteli saves a copy of the attachment that
   cannot be modified anymore (for instance, no new censor rules can be applied).
 
-* **Replacing** an attachment consists in uploading a new version of an attachment
-  to the site, which takes precedence over the original version. Replacing an
-  attachment also locks it. This is typically used to remove PII from a scanned 
-  PDF where CensorRules cannot do their job.
+* **Replacing** an attachment consists of uploading a new version of an attachment
+  to the site, which takes precedence over the original version. The original version
+  is not deleted. Replacing an attachment also locks it. This is typically used to
+  remove PII from a scanned PDF where CensorRules cannot do their job.
 
 # User specific options
 
