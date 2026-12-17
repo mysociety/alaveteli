@@ -114,18 +114,6 @@ class PublicBodyChangeRequest < ApplicationRecord
     mail.deliver_now
   end
 
-  def thanks_notice
-    if addition?
-      _("Your request to add an authority has been sent. Thank you for " \
-        "getting in touch! We'll get back to you soon.")
-    else
-      _("Your request to update the address for {{public_body_name}} has " \
-        "been sent. Thank you for getting in touch! We'll get back to you " \
-        "soon.",
-        public_body_name: get_public_body_name)
-    end
-  end
-
   def send_response(subject, response)
     ContactMailer.from_admin_message(get_user_name,
                                      get_user_email,
