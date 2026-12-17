@@ -43,7 +43,7 @@ end
 
 unless File.exist? theme_directory
   STDERR.puts "The theme directory '#{theme_directory}' didn't exist."
-  exit 1
+  failed_exit
 end
 
 def show_themes
@@ -76,14 +76,14 @@ if ARGV.length == 1
 else
   STDERR.puts "Usage: #{$PROGRAM_NAME} <THEME-NAME>"
   show_themes
-  exit 1
+  failed_exit
 end
 
 unless $available_themes.include? requested_theme
   STDERR.puts "Theme '#{requested_theme}' not found in '#{theme_directory}'"
   STDERR.puts "Available themes:"
   show_themes
-  exit 1
+  failed_exit
 end
 
 full_theme_path = File.join theme_directory, requested_theme
@@ -94,12 +94,14 @@ theme_filename = File.join config_directory, "general-#{requested_theme}.yml"
 
 if File.exist?(general_filename) && ! (File.symlink? general_filename)
   STDERR.puts "'#{general_filename}' exists, but isn't a symlink"
-  exit 1
+  failed_exit
 end
 
 unless requested_theme == $no_theme_name || File.exist?(theme_filename)
   STDERR.puts "'#{theme_filename}' didn't exist"
-  exit 1
+  STDERR.puts "Make sure the file exists. You can create a template with:"
+  STDERR.puts "cp config/general.yml-example #{theme_filename}"
+  failed_exit
 end
 
 def symlink(target, link_directory, link_name)
@@ -111,12 +113,17 @@ def symlink(target, link_directory, link_name)
       File.rename tmp.path, full_link_name
     rescue Errno::EISDIR
       STDERR.puts "Couldn't overwrite #{full_link_name} since it's a directory"
-      exit 1
+      failed_exit
     end
   else
     STDERR.puts "Failed to create a symlink from #{tmp.path} to #{target}"
-    exit 1
+    failed_exit
   end
+end
+
+def failed_exit
+  STDERR.puts "Did NOT switch to #{requested_theme}."
+  exit 1
 end
 
 symlink(File.join(alaveteli_directory, 'config', File.basename(theme_filename)),
