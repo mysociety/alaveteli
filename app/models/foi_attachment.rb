@@ -231,6 +231,50 @@ class FoiAttachment < ApplicationRecord
     self == incoming_message.get_main_body_text_part
   end
 
+  def is_probably_interesting_attachment?
+    # exclude tiny docs, such as images from email signatures, etc
+    # Keep other doc types as they can contain useful information even
+    # in very small files
+    if ((filesize < 15 * 1024) &&
+        ['image/jpeg', 'image/png', 'image/gif'].include?(content_type)) ||
+        # use a higher limit for bmp files
+        ((filesize < 50 * 1024)&& ['image/bmp'] .include?(content_type))
+      return false
+    end
+
+    # exclude some file types which are probably never useful to expose
+    # such as email headers, and contact details
+    return false if [
+      'application/x-empty',
+      'message/delivery-status',
+      'message/disposition-notification',
+      'text/rfc822-headers',
+      'text/vcard',
+      'text/x-vcard'
+    ].include?(content_type)
+
+    # exclude mail attachment in emails, which is the "message",
+    if main_body_part?
+      return false
+    end
+
+    # exclude attachments in error messages as they should not be interesting
+    return false if incoming_message.error_message?
+
+    # exclude docs from autoreplies and error messages
+    if incoming_message.has_tag?("message:accuse_reception")
+      return false
+    end
+
+    # everything else is probably interesting
+    true
+  end
+
+  # return attachment size in bytes
+  def filesize
+    body.size
+  end
+
   # Returns HTML, of extra comment to put by attachment
   def extra_note
     return unless content_type == 'message/delivery-status'
