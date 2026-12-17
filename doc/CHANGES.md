@@ -2,6 +2,8 @@
 
 ## Highlighted Features
 
+* Fix unknown `/help` URLs showing Rails' generic 404 (Joel Shearon)
+* Fix redacted emails displayed as `[email%20address]` (Joel Shearon)
 * Edit the prominence of requests and messages in their own admin forms
   (Laurent Savaete, Graeme Porteous)
 * Simplify admin request hiding into one part of the UI (Graeme Porteous)

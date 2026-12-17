@@ -21,6 +21,20 @@ class HelpController < ApplicationController
     redirect_to help_about_path
   end
 
+  # Renders a help page that has a template but no dedicated action, such as a
+  # page added by a theme. Unknown names use the same custom 404 as any other
+  # missing path. `/help/refusal` used to miss that page because this route
+  # matched before the catch-all and then Rails rendered its own 404.
+  def action
+    template = params[:template].to_s
+    template_path = "help/#{template}"
+    known_template = template.match?(/\A[a-z][-_a-z]*\z/) &&
+                     template_exists?(template_path)
+    raise RouteNotFound unless known_template
+
+    render template: template_path
+  end
+
   def unhappy
     @country_code = AlaveteliConfiguration.iso_country_code
     @info_request = nil
