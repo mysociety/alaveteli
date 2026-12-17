@@ -1,0 +1,47 @@
+<% if not attachments.nil? and attachments.size > 0 %>
+  <div class="attachments attachments_summary">
+    <div class="attachments__header">
+      <h3>
+        <%= n_('{{count}} document obtenu',
+               '{{count}} documents obtenus',
+               attachments.size,
+               :count => attachments.size) %>
+      </h3>
+    </div>
+
+    <ul class="list-of-attachments">
+      <% attachments.each do |a| %>
+        <%= tag.li class: 'attachment', id: dom_id(a) do %>
+          <% if cannot?(:read, a) %>
+            <%= image_tag('content_type/icon_unknown.png', class: 'attachment__image') %>
+          <% end %>
+          <% if concealed_prominence?(a) %>
+            <span class="hidden_attachment"><%= render_prominence(a) %></span>
+          <% end %>
+          <% if can?(:read, a) %>
+            <%= attachment_link(a.incoming_message, a) %>
+
+            <p class="attachment__name">
+              <%= h a.display_filename %>
+            </p>
+
+            <p class="attachment__meta">
+              <%= a.display_size %>
+              <%= link_to "Ouvrir", attachment_path(a) %>&nbsp;
+
+              <%= explore_in_datasette(a) %>
+
+              <% if note = a.extra_note %>
+                <em><%= note %></em>
+              <% end %>
+
+              <%= link_to "Voir le message", incoming_message_url(a.incoming_message) %>
+            </p>
+          <% end %>
+        <% end %>
+      <% end %>
+    </ul>
+
+    <a href="#" class="attachments__show-more" style="display: none;" data-show-all="<%= _('Show all attachments') %>" data-show-fewer="<%= _('Show fewer attachments') %>"></a>
+  </div>
+<% end %>
