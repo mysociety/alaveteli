@@ -39,12 +39,8 @@ class PublicBodyChangeRequest < ApplicationRecord
   validate :user_email_format, unless: proc { |change_request| change_request.user_email.blank? }
   validate :body_email_format, unless: proc { |change_request| change_request.public_body_email.blank? }
 
-  scope :new_body_requests, -> {
-    where(public_body_id: nil).order(:created_at)
-  }
-  scope :body_update_requests, -> {
-    where("public_body_id IS NOT NULL").order(:created_at)
-  }
+  scope :additions, -> { where(public_body_id: nil) }
+  scope :updates, -> { where.not(public_body_id: nil) }
 
   singleton_class.undef_method :open # Undefine Kernel.open to avoid warning
   scope :open, -> { where(is_open: true) }

@@ -41,12 +41,14 @@ class AdminGeneralController < AdminController
 
     @new_body_requests = PublicBodyChangeRequest.
       includes(:public_body, :user).
-        new_body_requests.
-          open
+        additions.
+          open.
+            order(:created_at)
     @body_update_requests = PublicBodyChangeRequest.
       includes(:public_body, :user).
-        body_update_requests.
-          open
+        updates.
+          open.
+            order(:created_at)
 
     @authority_tasks = [ @blank_contacts,
                          @new_body_requests,

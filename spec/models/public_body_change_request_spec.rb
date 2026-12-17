@@ -175,22 +175,21 @@ RSpec.describe PublicBodyChangeRequest, 'get_user_email' do
   end
 end
 
-RSpec.describe PublicBodyChangeRequest, '.new_body_requests' do
-  let(:new_request) { FactoryBot.create(:add_body_request) }
-  let(:update_request) { FactoryBot.create(:update_body_request) }
+RSpec.describe PublicBodyChangeRequest, '.additions' do
+  let!(:new_request) { FactoryBot.create(:add_body_request) }
+  let!(:update_request) { FactoryBot.create(:update_body_request) }
 
   it "returns requests where the public_body_id is nil" do
-    expect(PublicBodyChangeRequest.new_body_requests).
-      to eq([new_request])
+    expect(PublicBodyChangeRequest.additions).to eq([new_request])
   end
 end
 
-RSpec.describe PublicBodyChangeRequest, '.body_update_requests' do
-  let(:new_request) { FactoryBot.create(:add_body_request) }
-  let(:update_request) { FactoryBot.create(:update_body_request) }
+RSpec.describe PublicBodyChangeRequest, '.updates' do
+  let!(:new_request) { FactoryBot.create(:add_body_request) }
+  let!(:update_request) { FactoryBot.create(:update_body_request) }
 
   it "returns requests where the public_body_id is not nil" do
-    expect(PublicBodyChangeRequest.body_update_requests).to eq([update_request])
+    expect(PublicBodyChangeRequest.updates).to eq([update_request])
   end
 end
 
