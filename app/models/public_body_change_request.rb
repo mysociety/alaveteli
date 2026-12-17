@@ -127,20 +127,6 @@ class PublicBodyChangeRequest < ApplicationRecord
     comments.join("\n")
   end
 
-  def request_subject
-    if addition?
-      _("Add authority - {{public_body_name}}",
-        public_body_name: public_body_name.html_safe).to_str
-    else
-      _("Update email address - {{public_body_name}}",
-        public_body_name: public_body.name.html_safe).to_str
-    end
-  end
-
-  def default_response_subject
-    "Re: #{request_subject}"
-  end
-
   def close!
     update!(is_open: false)
   end

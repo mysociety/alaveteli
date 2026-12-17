@@ -7,7 +7,7 @@
 
   <div class="controls">
     <%= text_field_tag 'subject',
-      (params[:subject] || @change_request.default_response_subject),
+      (params[:subject] || "Re: #{@change_request.admin_notification.subject}"),
       id: 'change_request_user_subject_field',
       class: 'span6' %>
   </div>
