@@ -39,7 +39,7 @@ class PublicBodyChangeRequestsController < ApplicationController
       end
 
     if verified && @change_request.save
-      @change_request.send_message
+      @change_request.admin_notification.deliver_now
       redirect_to frontpage_url, notice: thanks_notice
     else
       render action: 'new'

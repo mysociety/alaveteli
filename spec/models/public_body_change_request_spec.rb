@@ -90,19 +90,22 @@ RSpec.describe PublicBodyChangeRequest do
     end
   end
 
-  describe '#send_message' do
-    subject { change_request.send_message }
+  describe '#admin_notification' do
+    subject(:mail) { change_request.admin_notification }
 
     context 'when adding a public body' do
       let(:change_request) { FactoryBot.create(:body_addition) }
-      it { is_expected.to have_sent_email.matching_subject(/Add authority/) }
+
+      it 'returns the add authority mail' do
+        expect(mail.subject).to match(/Add authority/)
+      end
     end
 
     context 'when updating a public body' do
       let(:change_request) { FactoryBot.create(:body_update) }
 
-      it do
-        is_expected.to have_sent_email.matching_subject(/Update email address/)
+      it 'returns the update email address mail' do
+        expect(mail.subject).to match(/Update email address/)
       end
     end
   end

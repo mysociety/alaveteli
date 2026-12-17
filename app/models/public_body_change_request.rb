@@ -103,15 +103,12 @@ class PublicBodyChangeRequest < ApplicationRecord
     !addition? && current_public_body_email == public_body_email
   end
 
-  def send_message
-    mail =
-      if addition?
-        PublicBodyChangeRequestMailer.add_public_body(self)
-      else
-        PublicBodyChangeRequestMailer.update_public_body(self)
-      end
-
-    mail.deliver_now
+  def admin_notification
+    if addition?
+      PublicBodyChangeRequestMailer.add_public_body(self)
+    else
+      PublicBodyChangeRequestMailer.update_public_body(self)
+    end
   end
 
   def send_response(subject, response)
