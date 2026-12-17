@@ -1,18 +1,18 @@
 require 'spec_helper'
 
 RSpec.describe AdminPublicBodyChangeRequestsController do
-  let(:add_request) { FactoryBot.create(:add_body_request) }
+  let(:addition) { FactoryBot.create(:body_addition) }
 
   describe 'GET #index' do
-    let!(:open_update) { FactoryBot.create(:update_body_request) }
-    let!(:open_addition) { FactoryBot.create(:add_body_request) }
+    let!(:open_update) { FactoryBot.create(:body_update) }
+    let!(:open_addition) { FactoryBot.create(:body_addition) }
 
     let!(:closed_update) do
-      FactoryBot.create(:update_body_request, is_open: false)
+      FactoryBot.create(:body_update, is_open: false)
     end
 
     let!(:closed_addition) do
-      FactoryBot.create(:add_body_request, is_open: false)
+      FactoryBot.create(:body_addition, is_open: false)
     end
 
     it 'defaults to the updates tab' do
@@ -42,15 +42,15 @@ RSpec.describe AdminPublicBodyChangeRequestsController do
     end
 
     it 'counts the open requests for each tab' do
-      FactoryBot.create(:update_body_request)
+      FactoryBot.create(:body_update)
       get :index
       expect(assigns[:open_counts]).to eq('updates' => 2, 'additions' => 1)
     end
 
     it 'searches within the current tab', reindex_inline: true do
-      FactoryBot.create(:add_body_request, notes: 'Findme')
-      match = FactoryBot.create(:update_body_request, notes: 'Findme')
-      nomatch = FactoryBot.create(:add_body_request, notes: 'Findme')
+      FactoryBot.create(:body_addition, notes: 'Findme')
+      match = FactoryBot.create(:body_update, notes: 'Findme')
+      nomatch = FactoryBot.create(:body_addition, notes: 'Findme')
       get :index, params: { tab: 'updates', query: 'Findme' }
       expect(assigns[:change_requests]).to match_array([match])
     end
@@ -58,17 +58,17 @@ RSpec.describe AdminPublicBodyChangeRequestsController do
 
   describe 'GET #edit' do
     it 'sets the page title for a full edit' do
-      get :edit, params: { id: add_request.id, full_edit: true }
+      get :edit, params: { id: addition.id, full_edit: true }
       expect(assigns[:title]).to eq('Edit change request')
     end
 
     it 'sets the page title when closing the request' do
-      get :edit, params: { id: add_request.id }
+      get :edit, params: { id: addition.id }
       expect(assigns[:title]).to eq('Close change request')
     end
 
     it 'renders the edit template' do
-      get :edit, params: { id: add_request.id }
+      get :edit, params: { id: addition.id }
       expect(response).to render_template('edit')
     end
   end
@@ -80,13 +80,13 @@ RSpec.describe AdminPublicBodyChangeRequestsController do
 
     context 'close and respond' do
       let(:params) do
-        { id: add_request.id,
+        { id: addition.id,
           response: 'Thanks but no',
           subject: 'Your request' }
       end
 
       it 'closes the change request' do
-        expect(add_request.reload.is_open).to eq(false)
+        expect(addition.reload.open?).to eq(false)
       end
 
       it 'sends a response email to the user who requested the change' do
@@ -95,7 +95,7 @@ RSpec.describe AdminPublicBodyChangeRequestsController do
 
         expect(deliveries.size).to eq(1)
         expect(mail.subject).to eq('Your request')
-        expect(mail.to).to eq([add_request.get_user_email])
+        expect(mail.to).to eq([addition.get_user_email])
         expect(mail.body).to match(/Thanks but no/)
       end
 
@@ -113,11 +113,11 @@ RSpec.describe AdminPublicBodyChangeRequestsController do
 
     context 'close' do
       let(:params) do
-        { id: add_request.id }
+        { id: addition.id }
       end
 
       it 'closes the change request' do
-        expect(add_request.reload.is_open).to eq(false)
+        expect(addition.reload.open?).to eq(false)
       end
 
       it 'no email is sent to the user who requested the change' do
@@ -134,10 +134,10 @@ RSpec.describe AdminPublicBodyChangeRequestsController do
     end
 
     context 'close an update request' do
-      let(:update_request) { FactoryBot.create(:update_body_request) }
+      let(:update) { FactoryBot.create(:body_update) }
 
       let(:params) do
-        { id: update_request.id }
+        { id: update.id }
       end
 
       it do

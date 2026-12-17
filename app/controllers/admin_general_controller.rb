@@ -39,12 +39,12 @@ class AdminGeneralController < AdminController
     @blank_contact_count = PublicBody.without_request_email.count
     @blank_contacts = PublicBody.without_request_email.limit(20)
 
-    @new_body_requests = PublicBodyChangeRequest.additions.open
-    @body_update_requests = PublicBodyChangeRequest.updates.open
+    @body_additions = PublicBodyChangeRequest.additions.open
+    @body_updates = PublicBodyChangeRequest.updates.open
 
     @authority_tasks = [ @blank_contacts,
-                         @new_body_requests,
-                         @body_update_requests ].
+                         @body_additions,
+                         @body_updates ].
       any? { |to_do_list| ! to_do_list.empty? }
 
     # HACK: Running this query through ActiveRecord freezes…

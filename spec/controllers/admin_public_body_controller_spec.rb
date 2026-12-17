@@ -134,7 +134,7 @@ RSpec.describe AdminPublicBodyController do
       render_views
 
       it 'should populate the name, email address and last edit comment on the public body' do
-        change_request = FactoryBot.create(:add_body_request)
+        change_request = FactoryBot.create(:body_addition)
         get :new, params: { change_request_id: change_request.id }
         expect(assigns[:public_body].name).
           to eq(change_request.public_body_name)
@@ -145,7 +145,7 @@ RSpec.describe AdminPublicBodyController do
       end
 
       it 'should assign a default response text to the view' do
-        change_request = FactoryBot.create(:add_body_request)
+        change_request = FactoryBot.create(:body_addition)
         get :new, params: { change_request_id: change_request.id }
         expect(assigns[:change_request_user_response]).
           to match("Thanks for your suggestion to add A New Body")
@@ -290,7 +290,7 @@ RSpec.describe AdminPublicBodyController do
 
     context 'when the body is being created as a result of a change request' do
       before do
-        @change_request = FactoryBot.create(:add_body_request)
+        @change_request = FactoryBot.create(:body_addition)
         post :create,
              params: {
                public_body: {
@@ -317,7 +317,7 @@ RSpec.describe AdminPublicBodyController do
       end
 
       it 'should mark the change request as closed' do
-        expect(PublicBodyChangeRequest.find(@change_request.id).is_open).
+        expect(PublicBodyChangeRequest.find(@change_request.id).open?).
           to be false
       end
     end
@@ -367,7 +367,7 @@ RSpec.describe AdminPublicBodyController do
       render_views
 
       before do
-        @change_request = FactoryBot.create(:update_body_request)
+        @change_request = FactoryBot.create(:body_update)
         get :edit, params: {
                      id: @change_request.public_body_id,
                      change_request_id: @change_request.id
@@ -375,7 +375,7 @@ RSpec.describe AdminPublicBodyController do
       end
 
       it 'should populate the email address and last edit comment on the public body' do
-        change_request = FactoryBot.create(:update_body_request)
+        change_request = FactoryBot.create(:body_update)
         get :edit, params: {
                      id: change_request.public_body_id,
                      change_request_id: change_request.id
@@ -619,7 +619,7 @@ RSpec.describe AdminPublicBodyController do
 
     context 'when the body is being updated as a result of a change request' do
       before do
-        @change_request = FactoryBot.create(:update_body_request)
+        @change_request = FactoryBot.create(:body_update)
         post :update, params: {
                         id: @change_request.public_body_id,
                         public_body: {
@@ -644,7 +644,7 @@ RSpec.describe AdminPublicBodyController do
       end
 
       it 'should mark the change request as closed' do
-        expect(PublicBodyChangeRequest.find(@change_request.id).is_open).
+        expect(PublicBodyChangeRequest.find(@change_request.id).open?).
           to be false
       end
     end

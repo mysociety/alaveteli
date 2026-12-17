@@ -22,10 +22,15 @@ FactoryBot.define do
     source_url { 'http://www.example.com' }
     notes { 'Please' }
     public_body_email { 'new@example.com' }
-    factory :add_body_request do
+
+    trait :open do
+      is_open { true }
+    end
+
+    factory :body_addition do
       public_body_name { 'A New Body' }
     end
-    factory :update_body_request do
+    factory :body_update do
       public_body
     end
   end

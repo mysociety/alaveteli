@@ -3,7 +3,7 @@
     <span class="item-title span12">
       <a href="#change_request_<%= change_request.id %>" data-toggle="collapse" data-parent="change_requests"><%= chevron_right %></a>
 
-      <% if change_request.is_open %>
+      <% if change_request.open? %>
         <span class="label label-success">open</span>&nbsp;&nbsp;
       <% else %>
         <span class="label">closed</span>

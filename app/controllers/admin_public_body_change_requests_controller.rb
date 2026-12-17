@@ -80,7 +80,7 @@ class AdminPublicBodyChangeRequestsController < AdminController
   private
 
   def tab_for(change_request)
-    change_request.add_body_request? ? 'additions' : 'updates'
+    change_request.addition? ? 'additions' : 'updates'
   end
 
   def tab_scope

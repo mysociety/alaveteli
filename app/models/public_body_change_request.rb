@@ -75,8 +75,12 @@ class PublicBodyChangeRequest < ApplicationRecord
     self
   end
 
-  def add_body_request?
+  def addition?
     public_body ? false : true
+  end
+
+  def open?
+    is_open
   end
 
   def get_user_name
@@ -96,12 +100,12 @@ class PublicBodyChangeRequest < ApplicationRecord
   end
 
   def public_body_email_unchanged?
-    !add_body_request? && current_public_body_email == public_body_email
+    !addition? && current_public_body_email == public_body_email
   end
 
   def send_message
     mail =
-      if add_body_request?
+      if addition?
         PublicBodyChangeRequestMailer.add_public_body(self)
       else
         PublicBodyChangeRequestMailer.update_public_body(self)
@@ -111,7 +115,7 @@ class PublicBodyChangeRequest < ApplicationRecord
   end
 
   def thanks_notice
-    if add_body_request?
+    if addition?
       _("Your request to add an authority has been sent. Thank you for " \
         "getting in touch! We'll get back to you soon.")
     else
@@ -137,7 +141,7 @@ class PublicBodyChangeRequest < ApplicationRecord
   end
 
   def request_subject
-    if add_body_request?
+    if addition?
       _("Add authority - {{public_body_name}}",
         public_body_name: public_body_name.html_safe).to_str
     else
@@ -151,8 +155,7 @@ class PublicBodyChangeRequest < ApplicationRecord
   end
 
   def close!
-    self.is_open = false
-    save!
+    update!(is_open: false)
   end
 
   private
