@@ -38,6 +38,10 @@
                      last_response: @last_response,
                      old_unclassified: @old_unclassified } %>
 
+<%= render partial: 'request/documents_received',
+           locals: { info_request: @info_request,
+                     attachments: @info_request.foi_attachments.select {|fa| fa.is_probably_interesting_attachment? && !fa.incoming_message.from_cada?} } %>
+
 <div id="left_column" class="left_column">
   <%= render_notes(@info_request.all_notes) %>
 
