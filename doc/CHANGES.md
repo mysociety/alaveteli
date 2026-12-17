@@ -2,6 +2,8 @@
 
 ## Highlighted Features
 
+* Reference the change request instead of copying the submitter's name and
+  email address into authority edit notes (lawyered0)
 * Edit the prominence of requests and messages in their own admin forms
   (Laurent Savaete, Graeme Porteous)
 * Simplify admin request hiding into one part of the UI (Graeme Porteous)

@@ -206,14 +206,28 @@ RSpec.describe PublicBodyChangeRequest, 'get_public_body_name' do
   end
 end
 
-RSpec.describe PublicBodyChangeRequest, 'when creating a comment for the associated public body' do
-  it 'should include requesting user, source_url and notes' do
-    change_request = PublicBodyChangeRequest.new(user_name: 'Test User',
-                                                 user_email: 'test@example.com',
-                                                 source_url: 'http://www.example.com',
-                                                 notes: 'Some notes')
-    expected = "Requested by: Test User (test@example.com)\nSource URL: http://www.example.com\nNotes: Some notes"
-    expect(change_request.comment_for_public_body).to eq(expected)
+RSpec.describe PublicBodyChangeRequest, '#comment_for_public_body' do
+  it 'references the change request and preserves the source and notes' do
+    change_request = FactoryBot.create(:add_body_request,
+                                       user: nil,
+                                       user_name: 'Test User',
+                                       user_email: 'test@example.com',
+                                       source_url: 'http://www.example.com',
+                                       notes: 'Some notes')
+
+    expect(change_request.comment_for_public_body).to eq(
+      "Change request: #{change_request.to_global_id}\n" \
+      "Source URL: http://www.example.com\n" \
+      'Notes: Some notes'
+    )
+  end
+
+  it 'omits account details when source and notes are blank' do
+    change_request = FactoryBot.create(:update_body_request,
+                                       source_url: nil, notes: nil)
+
+    expect(change_request.comment_for_public_body).
+      to eq("Change request: #{change_request.to_global_id}")
   end
 end
 

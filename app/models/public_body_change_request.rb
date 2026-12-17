@@ -133,7 +133,7 @@ class PublicBodyChangeRequest < ApplicationRecord
   end
 
   def comment_for_public_body
-    comments = ["Requested by: #{get_user_name} (#{get_user_email})"]
+    comments = ["Change request: #{to_global_id}"]
     comments << "Source URL: #{source_url}" unless source_url.blank?
     comments << "Notes: #{notes}" unless notes.blank?
     comments.join("\n")
