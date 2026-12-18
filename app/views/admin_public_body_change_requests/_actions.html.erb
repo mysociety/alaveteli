@@ -3,7 +3,7 @@
   class: 'form form-horizontal' do %>
 
   <% if change_request.open? %>
-    <%= submit_tag 'Close', class: 'btn' %>
+    <%= submit_tag 'Close without response', class: 'btn' %>
 
     <%= link_to 'Close and respond',
                 edit_admin_change_request_path(change_request),
