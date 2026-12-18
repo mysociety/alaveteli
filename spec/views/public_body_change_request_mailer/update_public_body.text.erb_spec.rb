@@ -11,7 +11,7 @@ RSpec.describe 'public_body_change_request_mailer/update_public_body' do
 
   let(:change_request) do
     FactoryBot.create(
-      :update_body_request,
+      :body_update,
       public_body_email: 'new@localhost',
       public_body: public_body,
       user: user)

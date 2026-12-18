@@ -61,13 +61,20 @@ class AdminPublicBodyController < AdminController
       end
       params[:public_body][:last_edit_editor] = admin_current_user
       @public_body = PublicBody.new(public_body_params)
+
       if @public_body.save
         if @change_request
-          response_text = params[:response].gsub(_("[Authority URL will be inserted here]"),
-                                                 public_body_url(@public_body, only_path: false))
+          response_text =
+            params[:response].
+            gsub(_("[Authority URL will be inserted here]"),
+            public_body_url(@public_body, only_path: false))
+
           @change_request.close!
-          @change_request.send_response(params[:subject], response_text)
+          @change_request.
+            user_response(params[:subject], response_text).
+            deliver_now
         end
+
         flash[:notice] = 'PublicBody was successfully created.'
         redirect_to admin_body_url(@public_body)
       else
@@ -108,7 +115,9 @@ class AdminPublicBodyController < AdminController
       if @public_body.update(public_body_params)
         if @change_request
           @change_request.close!
-          @change_request.send_response(params[:subject], params[:response])
+          @change_request.
+            user_response(params[:subject], params[:response]).
+            deliver_now
         end
         flash[:notice] = 'PublicBody was successfully updated.'
         redirect_to admin_body_url(@public_body)

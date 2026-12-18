@@ -39,15 +39,12 @@ class PublicBodyChangeRequest < ApplicationRecord
   validate :user_email_format, unless: proc { |change_request| change_request.user_email.blank? }
   validate :body_email_format, unless: proc { |change_request| change_request.public_body_email.blank? }
 
-  scope :new_body_requests, -> {
-    where(public_body_id: nil).order(:created_at)
-  }
-  scope :body_update_requests, -> {
-    where("public_body_id IS NOT NULL").order(:created_at)
-  }
+  scope :additions, -> { where(public_body_id: nil) }
+  scope :updates, -> { where.not(public_body_id: nil) }
 
   singleton_class.undef_method :open # Undefine Kernel.open to avoid warning
   scope :open, -> { where(is_open: true) }
+  scope :closed, -> { where(is_open: false) }
 
   searchable admin_index: {
     "notes": "A",
@@ -78,8 +75,12 @@ class PublicBodyChangeRequest < ApplicationRecord
     self
   end
 
-  def add_body_request?
+  def addition?
     public_body ? false : true
+  end
+
+  def open?
+    is_open
   end
 
   def get_user_name
@@ -99,37 +100,24 @@ class PublicBodyChangeRequest < ApplicationRecord
   end
 
   def public_body_email_unchanged?
-    !add_body_request? && current_public_body_email == public_body_email
+    !addition? && current_public_body_email == public_body_email
   end
 
-  def send_message
-    mail =
-      if add_body_request?
-        PublicBodyChangeRequestMailer.add_public_body(self)
-      else
-        PublicBodyChangeRequestMailer.update_public_body(self)
-      end
-
-    mail.deliver_now
-  end
-
-  def thanks_notice
-    if add_body_request?
-      _("Your request to add an authority has been sent. Thank you for " \
-        "getting in touch! We'll get back to you soon.")
+  def admin_notification
+    if addition?
+      PublicBodyChangeRequestMailer.add_public_body(self)
     else
-      _("Your request to update the address for {{public_body_name}} has " \
-        "been sent. Thank you for getting in touch! We'll get back to you " \
-        "soon.",
-        public_body_name: get_public_body_name)
+      PublicBodyChangeRequestMailer.update_public_body(self)
     end
   end
 
-  def send_response(subject, response)
-    ContactMailer.from_admin_message(get_user_name,
-                                     get_user_email,
-                                     subject,
-                                     response.strip.html_safe).deliver_now
+  def user_response(subject, message)
+    ContactMailer.from_admin_message(
+      get_user_name,
+      get_user_email,
+      subject,
+      message.strip.html_safe
+    )
   end
 
   def comment_for_public_body
@@ -139,23 +127,8 @@ class PublicBodyChangeRequest < ApplicationRecord
     comments.join("\n")
   end
 
-  def request_subject
-    if add_body_request?
-      _("Add authority - {{public_body_name}}",
-        public_body_name: public_body_name.html_safe).to_str
-    else
-      _("Update email address - {{public_body_name}}",
-        public_body_name: public_body.name.html_safe).to_str
-    end
-  end
-
-  def default_response_subject
-    "Re: #{request_subject}"
-  end
-
   def close!
-    self.is_open = false
-    save!
+    update!(is_open: false)
   end
 
   private

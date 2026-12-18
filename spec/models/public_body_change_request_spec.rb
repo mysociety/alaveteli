@@ -19,18 +19,33 @@
 require 'spec_helper'
 
 RSpec.describe PublicBodyChangeRequest do
+  describe '.closed' do
+    subject { described_class.closed }
+
+    let!(:open_request) do
+      FactoryBot.create(:body_update, :open)
+    end
+
+    let!(:closed_request) do
+      FactoryBot.create(:body_update, is_open: false)
+    end
+
+    it { is_expected.to include(closed_request) }
+    it { is_expected.not_to include(open_request) }
+  end
+
   describe '#current_public_body_email' do
     subject { change_request.current_public_body_email }
 
     context 'when adding a public body' do
-      let(:change_request) { FactoryBot.build(:add_body_request) }
+      let(:change_request) { FactoryBot.build(:body_addition) }
       it { is_expected.to be_nil }
     end
 
     context 'when updating a public body' do
       let(:change_request) do
         body = FactoryBot.build(:public_body, request_email: 'prev@localhost')
-        FactoryBot.create(:update_body_request,
+        FactoryBot.create(:body_update,
                           public_body: body,
                           public_body_email: 'new@localhost')
       end
@@ -48,7 +63,7 @@ RSpec.describe PublicBodyChangeRequest do
 
     context 'when adding a public body without an email' do
       let(:change_request) do
-        FactoryBot.build(:add_body_request, public_body_email: nil)
+        FactoryBot.build(:body_addition, public_body_email: nil)
       end
 
       it { is_expected.to eq(false) }
@@ -56,7 +71,7 @@ RSpec.describe PublicBodyChangeRequest do
 
     context 'when the proposed email differs from the current one' do
       let(:change_request) do
-        FactoryBot.build(:update_body_request,
+        FactoryBot.build(:body_update,
                          public_body: body,
                          public_body_email: 'new@localhost')
       end
@@ -66,7 +81,7 @@ RSpec.describe PublicBodyChangeRequest do
 
     context 'when the proposed email is the same as the current one' do
       let(:change_request) do
-        FactoryBot.build(:update_body_request,
+        FactoryBot.build(:body_update,
                          public_body: body,
                          public_body_email: 'prev@localhost')
       end
@@ -75,20 +90,45 @@ RSpec.describe PublicBodyChangeRequest do
     end
   end
 
-  describe '#send_message' do
-    subject { change_request.send_message }
+  describe '#admin_notification' do
+    subject(:mail) { change_request.admin_notification }
 
     context 'when adding a public body' do
-      let(:change_request) { FactoryBot.create(:add_body_request) }
-      it { is_expected.to have_sent_email.matching_subject(/Add authority/) }
+      let(:change_request) { FactoryBot.create(:body_addition) }
+
+      it 'returns the add authority mail' do
+        expect(mail.subject).to match(/Add authority/)
+      end
     end
 
     context 'when updating a public body' do
-      let(:change_request) { FactoryBot.create(:update_body_request) }
+      let(:change_request) { FactoryBot.create(:body_update) }
 
-      it do
-        is_expected.to have_sent_email.matching_subject(/Update email address/)
+      it 'returns the update email address mail' do
+        expect(mail.subject).to match(/Update email address/)
       end
+    end
+  end
+
+  describe '#user_response' do
+    subject(:mail) { change_request.user_response('Thanks', "  Done  \n") }
+
+    let(:change_request) do
+      FactoryBot.create(:body_addition, user: nil,
+                                        user_name: 'Jane Doe',
+                                        user_email: 'jane@example.com')
+    end
+
+    it 'addresses the mail to the requester' do
+      expect(mail.to).to eq(['jane@example.com'])
+    end
+
+    it 'uses the given subject' do
+      expect(mail.subject).to eq('Thanks')
+    end
+
+    it 'uses the stripped message as the body' do
+      expect(mail.body.to_s).to eq("Done\n")
     end
   end
 end
@@ -160,32 +200,31 @@ RSpec.describe PublicBodyChangeRequest, 'get_user_email' do
   end
 end
 
-RSpec.describe PublicBodyChangeRequest, '.new_body_requests' do
-  let(:new_request) { FactoryBot.create(:add_body_request) }
-  let(:update_request) { FactoryBot.create(:update_body_request) }
+RSpec.describe PublicBodyChangeRequest, '.additions' do
+  let!(:addition) { FactoryBot.create(:body_addition) }
+  let!(:update) { FactoryBot.create(:body_update) }
 
   it "returns requests where the public_body_id is nil" do
-    expect(PublicBodyChangeRequest.new_body_requests).
-      to eq([new_request])
+    expect(PublicBodyChangeRequest.additions).to eq([addition])
   end
 end
 
-RSpec.describe PublicBodyChangeRequest, '.body_update_requests' do
-  let(:new_request) { FactoryBot.create(:add_body_request) }
-  let(:update_request) { FactoryBot.create(:update_body_request) }
+RSpec.describe PublicBodyChangeRequest, '.updates' do
+  let!(:addition) { FactoryBot.create(:body_addition) }
+  let!(:update) { FactoryBot.create(:body_update) }
 
   it "returns requests where the public_body_id is not nil" do
-    expect(PublicBodyChangeRequest.body_update_requests).to eq([update_request])
+    expect(PublicBodyChangeRequest.updates).to eq([update])
   end
 end
 
 RSpec.describe PublicBodyChangeRequest, '.open' do
   let(:open_request) do
-    FactoryBot.create(:update_body_request, is_open: true)
+    FactoryBot.create(:body_update, :open)
   end
 
   let(:closed_request) do
-    FactoryBot.create(:update_body_request, is_open: false)
+    FactoryBot.create(:body_update, is_open: false)
   end
 
   it "returns requests where the is_open is true" do
@@ -217,69 +256,27 @@ RSpec.describe PublicBodyChangeRequest, 'when creating a comment for the associa
   end
 end
 
-RSpec.describe PublicBodyChangeRequest, '#request_subject' do
-  context 'requesting a new authority' do
-    it 'returns an appropriate subject line' do
-      change_request = PublicBodyChangeRequest.new(public_body_name: 'Test')
-      expect(change_request.request_subject).
-        to eq('Add authority - Test')
-    end
-
-    it 'does not HTML escape the authority name' do
-      change_request =
-        PublicBodyChangeRequest.new(public_body_name: "Test's")
-      expect(change_request.request_subject).
-        to eq('Add authority - Test\'s')
-    end
-
-    it 'does not mark subject line with unescaped text as html_safe' do
-      change_request =
-        PublicBodyChangeRequest.new(public_body_name: "Test's")
-      expect(change_request.request_subject.html_safe?).to eq(false)
-    end
-  end
-
-  context 'updating an existing authority' do
-    it 'returns an appropriate subject line' do
-      public_body = FactoryBot.build(:public_body)
-      change_request = PublicBodyChangeRequest.new(public_body: public_body)
-      expect(change_request.request_subject).
-        to eq("Update email address - #{public_body.name}")
-    end
-
-    it 'does not HTML escape the authority name' do
-      public_body = FactoryBot.build(:public_body, name: "Test's")
-      change_request = PublicBodyChangeRequest.new(public_body: public_body)
-      expect(change_request.request_subject).
-        to eq('Update email address - Test\'s')
-    end
-  end
-end
-
-RSpec.describe PublicBodyChangeRequest, '#add_body_request?' do
+RSpec.describe PublicBodyChangeRequest, '#addition?' do
   it 'returns false if there is an associated public_body' do
     public_body = FactoryBot.build(:public_body)
     change_request = PublicBodyChangeRequest.new(public_body: public_body)
-    expect(change_request.add_body_request?).to eq(false)
+    expect(change_request.addition?).to eq(false)
   end
 
   it 'returns true if there is no associated public_body' do
     change_request = PublicBodyChangeRequest.new(public_body_name: 'Test')
-    expect(change_request.add_body_request?).to eq(true)
+    expect(change_request.addition?).to eq(true)
   end
 end
 
-RSpec.describe PublicBodyChangeRequest, 'when creating a default subject for a response email' do
-  it 'should create an appropriate subject for a request to add a body' do
-    change_request = PublicBodyChangeRequest.new(public_body_name: 'Test Body')
-    expect(change_request.default_response_subject).
-      to eq('Re: Add authority - Test Body')
+RSpec.describe PublicBodyChangeRequest, '#open?' do
+  it 'returns true if the change request is open' do
+    change_request = PublicBodyChangeRequest.new(is_open: true)
+    expect(change_request.open?).to eq(true)
   end
 
-  it 'should create an appropriate subject for a request to update an email address' do
-    public_body = FactoryBot.build(:public_body)
-    change_request = PublicBodyChangeRequest.new(public_body: public_body)
-    expect(change_request.default_response_subject).
-      to eq("Re: Update email address - #{public_body.name}")
+  it 'returns false if the change request is closed' do
+    change_request = PublicBodyChangeRequest.new(is_open: false)
+    expect(change_request.open?).to eq(false)
   end
 end

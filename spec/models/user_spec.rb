@@ -808,7 +808,7 @@ RSpec.describe User do
     end
 
     it 'destroys any associated public_body_change_requests' do
-      change_request = FactoryBot.create(:add_body_request)
+      change_request = FactoryBot.create(:body_addition)
       change_request.user.destroy
       expect(PublicBodyChangeRequest.where(id: change_request.id))
         .to be_empty

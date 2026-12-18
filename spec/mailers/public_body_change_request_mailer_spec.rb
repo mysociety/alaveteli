@@ -23,7 +23,7 @@ RSpec.describe PublicBodyChangeRequestMailer do
     subject { described_class.add_public_body(change_request) }
 
     let(:change_request) do
-      FactoryBot.create(:add_body_request,
+      FactoryBot.create(:body_addition,
                         user: user,
                         public_body_name: "Apostrophe's")
     end
@@ -44,8 +44,9 @@ RSpec.describe PublicBodyChangeRequestMailer do
     let(:public_body) { FactoryBot.create(:public_body, name: "Apostrophe's") }
 
     let(:change_request) do
-      FactoryBot.create(:update_body_request, user: user,
-                                              public_body: public_body)
+      FactoryBot.create(:body_update,
+                        user: user,
+                        public_body: public_body)
     end
 
     it 'sets the subject' do

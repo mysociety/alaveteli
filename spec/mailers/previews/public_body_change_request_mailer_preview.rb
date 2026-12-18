@@ -1,15 +1,15 @@
 class PublicBodyChangeRequestMailerPreview < ActionMailer::Preview
   def add_public_body
-    PublicBodyChangeRequestMailer.add_public_body(new_request)
+    PublicBodyChangeRequestMailer.add_public_body(addition)
   end
 
   def update_public_body
-    PublicBodyChangeRequestMailer.update_public_body(update_request)
+    PublicBodyChangeRequestMailer.update_public_body(update)
   end
 
   private
 
-  def new_request
+  def addition
     PublicBodyChangeRequest.new(
       id: 1,
       user: User.first,
@@ -20,7 +20,7 @@ class PublicBodyChangeRequestMailerPreview < ActionMailer::Preview
     )
   end
 
-  def update_request
+  def update
     PublicBodyChangeRequest.new(
       id: 1,
       user: User.first,

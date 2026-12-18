@@ -5,21 +5,21 @@
       <b>Authority</b>
     </td>
     <td>
-      <% if @change_request.public_body %>
-        <%= both_links(@change_request.public_body) %>
+      <% if change_request.public_body %>
+        <%= both_links(change_request.public_body) %>
       <% else %>
-        <%= @change_request.get_public_body_name %>
+        <%= change_request.get_public_body_name %>
       <% end %>
     </td>
   </tr>
 
-  <% if @change_request.public_body %>
+  <% if change_request.public_body %>
     <tr>
       <td>
         <b>Current address</b>
       </td>
       <td>
-        <%= @change_request.public_body.request_email %>
+        <%= change_request.public_body.request_email %>
       </td>
     </tr>
   <% end %>
@@ -29,8 +29,8 @@
       <b>Suggested address</b>
     </td>
     <td>
-      <%= @change_request.public_body_email %>
-      <% if @change_request.public_body_email_unchanged? %>
+      <%= change_request.public_body_email %>
+      <% if change_request.public_body_email_unchanged? %>
         <strong>(Same as current email)</strong>
       <% end %>
     </td>
@@ -41,7 +41,7 @@
       <b>Source</b>
     </td>
     <td>
-      <tt><%= link_to nil, @change_request.source_url %></tt>
+      <tt><%= link_to nil, change_request.source_url %></tt>
     </td>
   </tr>
 
@@ -50,7 +50,12 @@
       <b>Requested by</b>
     </td>
     <td>
-      <%= @change_request.get_user_name %> (<%= @change_request.get_user_email %>)
+      <% if change_request.user %>
+        <%= both_links(change_request.user) %>
+      <% else %>
+        <%= change_request.user_name %>
+        (<tt><%= change_request.user_email %></tt>)
+      <% end %>
     </td>
   </tr>
 
@@ -59,7 +64,7 @@
       <b>Notes</b>
     </td>
     <td>
-      <%= @change_request.notes %>
+      <%= change_request.notes %>
     </td>
   </tr>
 
@@ -68,7 +73,7 @@
       <b>Requested on</b>
     </td>
     <td>
-      <%= admin_date(@change_request.created_at) %>
+      <%= admin_date(change_request.created_at) %>
     </td>
   </tr>
 </tbody>

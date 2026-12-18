@@ -7,14 +7,23 @@ class AdminPublicBodyChangeRequestsController < AdminController
   sortable default: :updated_at_desc, relevance: :indexed_search?,
            only: [:index]
 
+  TABS = %w[updates additions closed].freeze
+
   def index
     @query = params[:query]
     @query = nil if @query == ''
 
+    @tab = TABS.include?(params[:tab]) ? params[:tab] : TABS.first
+
+    @open_counts = {
+      'updates' => open_updates.count,
+      'additions' => open_additions.count
+    }
+
     if @query.nil?
-      change_requests = PublicBodyChangeRequest
+      change_requests = tab_scope
     else
-      change_requests = PublicBodyChangeRequest.search_scope(
+      change_requests = tab_scope.search_scope(
         @query,
         backend: :postgresql,
         admin_mode: true,
@@ -24,7 +33,7 @@ class AdminPublicBodyChangeRequestsController < AdminController
 
     @change_requests = measure_search(
       sorted(
-        change_requests.includes(public_body: :translations)
+        change_requests.includes(:user, public_body: :translations)
       ).paginate(page: params[:page], per_page: 100)
     )
   end
@@ -57,18 +66,40 @@ class AdminPublicBodyChangeRequestsController < AdminController
       @change_request.close!
 
       if params[:subject] && params[:response]
-        @change_request.send_response(params[:subject], params[:response])
+        @change_request.
+          user_response(params[:subject], params[:response]).
+          deliver_now
         flash[:notice] =
           'The change request has been closed and the user has been notified'
       else
         flash[:notice] = 'The change request has been closed'
       end
 
-      redirect_to admin_general_index_path
+      redirect_to admin_change_requests_path(tab: tab_for(@change_request))
     end
   end
 
   private
+
+  def tab_for(change_request)
+    change_request.addition? ? 'additions' : 'updates'
+  end
+
+  def tab_scope
+    case @tab
+    when 'updates' then open_updates
+    when 'additions' then open_additions
+    when 'closed' then PublicBodyChangeRequest.closed
+    end
+  end
+
+  def open_updates
+    PublicBodyChangeRequest.open.updates
+  end
+
+  def open_additions
+    PublicBodyChangeRequest.open.additions
+  end
 
   def change_request_params
     if params[:change_request]

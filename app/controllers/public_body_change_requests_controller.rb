@@ -39,14 +39,26 @@ class PublicBodyChangeRequestsController < ApplicationController
       end
 
     if verified && @change_request.save
-      @change_request.send_message
-      redirect_to frontpage_url, notice: @change_request.thanks_notice
+      @change_request.admin_notification.deliver_now
+      redirect_to frontpage_url, notice: thanks_notice
     else
       render action: 'new'
     end
   end
 
   private
+
+  def thanks_notice
+    if @change_request.addition?
+      _("Your request to add an authority has been sent. Thank you for " \
+        "getting in touch! We'll get back to you soon.")
+    else
+      _("Your request to update the address for {{public_body_name}} has " \
+        "been sent. Thank you for getting in touch! We'll get back to you " \
+        "soon.",
+        public_body_name: @change_request.get_public_body_name)
+    end
+  end
 
   def catch_spam
     if params[:public_body_change_request].key?(:comment)
