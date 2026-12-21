@@ -189,7 +189,7 @@ GEM
       rexml
     crass (1.0.9)
     csv (3.3.7)
-    dalli (5.5.0)
+    dalli (5.5.1)
       logger
     dante (0.2.0)
     dartsass-sprockets (3.2.1)
@@ -701,7 +701,7 @@ DEPENDENCIES
   charlock_holmes (~> 0.7.9)
   compare-xml (~> 1.0)
   csv (~> 3.3.7)
-  dalli (~> 5.5.0)
+  dalli (~> 5.5.1)
   dartsass-sprockets (~> 3.2.1)
   drb (~> 2.3.0)
   excel_analyzer!
