@@ -162,6 +162,25 @@ module IncomingMessage::Attachments
     foi_attachments.unmasked.not_erased.none?
   end
 
+  # detect some common error messages (the ones sent by SMTP servers)
+  def error_message?
+    sender_email = from_email.downcase
+    sender_email.start_with?('postmaster@') ||
+      sender_email.start_with?('mailer-daemon') ||
+      (sender_email.start_with?('mdaemon@') &&
+         subject.downcase.include?('utilisateur inconnu'))
+  end
+
+  # determine if a message was sent by CADA
+  def from_cada?
+    [
+     "salsa@cada.fr",
+     "salsa@saisines-cada.fr",
+     "cada@cada.fr",
+     "cada@cada.pm.gouv.fr"
+    ].include?(from_email)
+  end
+
   private
 
   def _get_attachment_text_internal
