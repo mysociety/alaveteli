@@ -40,11 +40,11 @@
 
 <% documents_tab = current_page?(documents_request_path(url_title: @info_request.url_title)) %>
 
-<%= render partial: 'request/documents_tabs',
-           locals: { info_request: @info_request,
-                     current: documents_tab ? :documents : :correspondence } %>
-
 <div id="left_column" class="left_column">
+  <%= render partial: 'request/documents_tabs',
+             locals: { info_request: @info_request,
+                       current: documents_tab ? :documents : :correspondence } %>
+
   <% if documents_tab %>
     <%= render partial: 'request/documents_received',
                locals: { info_request: @info_request,

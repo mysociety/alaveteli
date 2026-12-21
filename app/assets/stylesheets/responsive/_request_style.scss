@@ -538,3 +538,36 @@ div.comment_in_request {
     font-size: 1.125em;
   }
 }
+
+.request-tabs {
+  border-bottom: 1px solid var(--request-tabs-border-color, #ddd);
+
+  .tab-title > a {
+    border: 1px solid var(--request-tabs-border-color, #ddd);
+    border-radius: 5px 5px 0 0;
+    background-color: var(--request-tabs-bg, rgba(0, 0, 0, 0.06));
+    color: var(--request-tabs-color, inherit);
+    text-decoration: none;
+    font-family: inherit;
+    margin-bottom: -1px;
+
+    &:hover,
+    &:focus {
+      background-color: var(--request-tabs-hover-bg, rgba(0, 0, 0, 0.12));
+      color: var(--request-tabs-hover-color, inherit);
+    }
+  }
+  
+  .tab-title.active > a {
+    background-color: var(--request-tabs-active-bg, #fff);
+    color: var(--request-tabs-active-color, inherit);
+    border-bottom-color: var(--request-tabs-active-bg, #fff);
+    font-weight: var(--request-tabs-active-font-weight, bold);
+
+    &:hover,
+    &:focus {
+      background-color: var(--request-tabs-active-bg, #fff);
+      color: var(--request-tabs-active-color, inherit);
+    }
+  }
+}
