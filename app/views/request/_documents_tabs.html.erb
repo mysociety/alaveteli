@@ -1,0 +1,8 @@
+<ul class="tabs">
+  <li class="tab-title <%= 'active' if current == :correspondence %>">
+    <%= link_to _('Correspondence'), request_path(info_request) %>
+  </li>
+  <li class="tab-title <%= 'active' if current == :documents %>">
+    <%= link_to _('Documents'), documents_request_path(url_title: info_request.url_title) %>
+  </li>
+</ul>

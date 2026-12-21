@@ -42,6 +42,9 @@
            locals: { info_request: @info_request,
                      attachments: @info_request.foi_attachments.select {|fa| fa.is_probably_interesting_attachment? && !fa.incoming_message.from_cada?} } %>
 
+<%= render partial: 'request/documents_tabs',
+           locals: { info_request: @info_request, current: :correspondence } %>
+
 <div id="left_column" class="left_column">
   <%= render_notes(@info_request.all_notes) %>
 
