@@ -2,8 +2,8 @@
   <div class="attachments attachments_summary">
     <div class="attachments__header">
       <h3>
-        <%= n_('{{count}} document obtenu',
-               '{{count}} documents obtenus',
+        <%= n_('{{count}} document received',
+               '{{count}} documents received',
                attachments.size,
                :count => attachments.size) %>
       </h3>
@@ -27,7 +27,7 @@
 
             <p class="attachment__meta">
               <%= a.display_size %>
-              <%= link_to "Ouvrir", attachment_path(a) %>&nbsp;
+              <%= link_to "Download", attachment_path(a) %>&nbsp;
 
               <%= explore_in_datasette(a) %>
 
@@ -35,7 +35,7 @@
                 <em><%= note %></em>
               <% end %>
 
-              <%= link_to "Voir le message", incoming_message_url(a.incoming_message) %>
+              <%= link_to "View message", incoming_message_url(a.incoming_message) %>
             </p>
           <% end %>
         <% end %>
