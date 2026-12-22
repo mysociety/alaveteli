@@ -243,6 +243,22 @@ RSpec.describe IncomingMessage do
       end
     end
 
+    context 'when another process has rebuilt the loaded attachments' do
+      let(:message) do
+        message = FactoryBot.create(:incoming_message)
+        message.foi_attachments.update_all(hexdigest: 'stale')
+        IncomingMessage.find(message.id).tap { it.foi_attachments.load }
+      end
+
+      before { IncomingMessage.find(message.id).parse_raw_email! }
+
+      it 'loads the rebuilt attachments' do
+        subject
+        expect(message.foi_attachments).
+          to match_array(FoiAttachment.where(incoming_message: message))
+      end
+    end
+
     context 'with an existing attachment' do
       let(:message) { FactoryBot.create(:incoming_message) }
       let(:attachment) { message.foi_attachments.first }
