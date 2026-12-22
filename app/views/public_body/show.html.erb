@@ -169,6 +169,7 @@
   </div>
 
   <div class="authority__body__sidebar" role="complementary">
+    <%= render partial: 'statistics/summary', locals: { details_path: show_public_body_statistics_path(url_name: @public_body.url_name) } %>
     <div class="sidebar__section more_info">
       <%= render :partial => 'more_info', :locals => { :public_body => @public_body } %>
     </div>
