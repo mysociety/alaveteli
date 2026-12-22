@@ -1,0 +1,128 @@
+.outcome--successful {
+  --outcome-color: #{$status-success};
+}
+
+.outcome--in-progress {
+  --outcome-color: #{$status-pending};
+}
+
+.outcome--unsuccessful {
+  --outcome-color: #{$status-failure};
+}
+
+.outcome--unclassified {
+  --outcome-color: #{$status-unclassified};
+}
+
+.outcome-bar {
+  position: relative;
+  anchor-name: --outcome-bar;
+  display: flex;
+  height: 0.5em;
+  margin-bottom: 1em;
+}
+
+.outcome-bar__segment {
+  background-color: var(--outcome-color);
+}
+
+// Invisible button covering the bar. Desktop only, as mobile shows the legends
+.outcome-bar__toggle {
+  display: none;
+
+  @include respond-min( $main_menu-mobile_menu_cutoff ) {
+    display: block;
+    position: absolute;
+    inset: -0.5em 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+
+    &:hover,
+    &:active,
+    &:focus {
+      background: transparent;
+    }
+  }
+}
+
+.outcome-legend {
+  display: block;
+  position: static;
+  width: auto;
+  margin: 0 0 1em;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  list-style: none;
+
+  @include respond-min( $main_menu-mobile_menu_cutoff ) {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 0.5em;
+    position: fixed;
+    width: fit-content;
+    margin: auto;
+    padding: 1em;
+    overflow: visible;
+    border-radius: 3px;
+    background-color: #333;
+    color: #fff;
+    font-size: 0.875em;
+
+    transition: opacity 0.5s, display 0.5s allow-discrete, overlay 0.5s allow-discrete;
+
+    &:not(:popover-open) {
+      display: none;
+      opacity: 0;
+    }
+
+    // This displays it below the bar, like a tooltip
+    @supports (anchor-name: --outcome-bar) {
+      position-anchor: --outcome-bar;
+      inset: anchor(bottom) anchor(right) auto anchor(left);
+      z-index: 1;
+      width: auto;
+      margin: 0.5em 0 0;
+
+      .outcome-bar:hover + &,
+      &:hover {
+        display: grid;
+        opacity: 1;
+
+        @starting-style {
+          opacity: 0;
+        }
+      }
+
+      &::before {
+        content: "";
+        position: absolute;
+        bottom: 100%;
+        left: calc(50% - 0.5em);
+        border: 0.5em solid transparent;
+        border-bottom-color: #333;
+        pointer-events: none;
+      }
+    }
+  }
+}
+
+.outcome-legend__item {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  margin-bottom: 0.25em;
+
+  &::before {
+    content: "";
+    flex-shrink: 0;
+    width: 0.75em;
+    height: 0.75em;
+    background-color: var(--outcome-color);
+  }
+}
