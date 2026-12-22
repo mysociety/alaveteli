@@ -23,6 +23,30 @@ end %>
             :date => simple_date(info_request.created_at)) %>
     </div>
 
+    <%# TODO: These numbers are placeholder %>
+    <ul class="request-listing__documents">
+      <li class="request-listing__documents__item">
+        <%= image_tag('content_type/icon_application_pdf_large.png',
+                      alt: '', class: 'request-listing__documents__icon') %>
+        <%= n_('{{count}} PDF', '{{count}} PDFs', 4, count: 4) %>
+      </li>
+      <li class="request-listing__documents__item">
+        <%= image_tag('content_type/icon_application_vnd.ms-word_large.png',
+                      alt: '', class: 'request-listing__documents__icon') %>
+        <%= n_('{{count}} document', '{{count}} documents', 2, count: 2) %>
+      </li>
+      <li class="request-listing__documents__item">
+        <%= image_tag('content_type/icon_application_vnd.ms-excel_large.png',
+                      alt: '', class: 'request-listing__documents__icon') %>
+        <%= n_('{{count}} spreadsheet', '{{count}} spreadsheets', 1, count: 1) %>
+      </li>
+      <li class="request-listing__documents__item request-listing__documents__item--other">
+        <%= image_tag('content_type/icon_unknown.png',
+                      alt: '', class: 'request-listing__documents__icon') %>
+        <%= n_('{{count}} other file', '{{count}} other files', 3, count: 3) %>
+      </li>
+    </ul>
+
     <p>
       <i class="icon-standalone icon_<%= info_request.calculate_status %>"></i>
       <strong>
