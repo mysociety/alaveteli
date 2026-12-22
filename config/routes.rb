@@ -136,6 +136,9 @@ Rails.application.routes.draw do
   match '/request/:url_title/new' => 'request#show',
         :as => :show_new_request,
         :via => :get
+  match '/request/:url_title/documents' => 'request#show',
+        :as => :documents_request,
+        :via => :get
   match '/request/:url_title/details' => 'request#details',
         :as => :details_request,
         :via => :get

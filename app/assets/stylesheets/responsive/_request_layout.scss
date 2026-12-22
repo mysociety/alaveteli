@@ -405,3 +405,21 @@ input.cplink__field {
   padding: 0;
   width: 100%;
 }
+
+.request-tabs {
+  margin-bottom: 1em;
+
+  .tabs {
+    padding-left: 0;
+  }
+
+  .tab-title {
+    + .tab-title {
+      margin-left: 1em;
+    }
+
+    a {
+      padding: 0.75rem 1rem;
+    }
+  }
+}
