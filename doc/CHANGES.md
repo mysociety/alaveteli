@@ -2,6 +2,7 @@
 
 ## Highlighted Features
 
+* Fix messages with a text part showing "Email has no body" (Graeme Porteous)
 * Handle array return value for auto-submitted mail header (gfrmin)
 * Restore logging of :email parameters (Gareth Rees)
 * Edit the prominence of requests and messages in their own admin forms

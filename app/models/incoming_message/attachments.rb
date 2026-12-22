@@ -194,6 +194,8 @@ module IncomingMessage::Attachments
   def extract_attachments
     raw_email_ensure_not_erased!
 
+    foi_attachments.reset
+
     _mail = raw_email.mail!
     attachment_attributes = MailHandler.get_attachment_attributes(_mail)
     attachment_attributes = attachment_attributes.inject({}) do |memo, attrs|
