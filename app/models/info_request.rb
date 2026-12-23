@@ -510,7 +510,7 @@ class InfoRequest < ApplicationRecord
   end
 
   def indexed_by_search?
-    visibility.is_searchable?
+    visibility.is_public? && prominence != 'backpage'
   end
 
   # The request must either be internal, in which case it has

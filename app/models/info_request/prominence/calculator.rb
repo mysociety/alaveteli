@@ -9,9 +9,8 @@ class InfoRequest
         %w(normal backpage).include?(to_s) && !@info_request.embargo
       end
 
-      # Is this request findable via search?
       def is_searchable?
-        to_s == 'normal' && !@info_request.embargo
+        @info_request.indexed_by_search?
       end
 
       # Is this request hidden from some people?
