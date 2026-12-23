@@ -15,18 +15,21 @@ RSpec.describe AdminGeneralController do
       expect(response).to render_template('index')
     end
 
-    it 'assigns a count of old unclassified requests' do
-      FactoryBot.create_list(:old_unclassified_request, 2)
-      sign_in admin_user
-      get :index
-      expect(assigns[:old_unclassified_count]).to eq(2)
-    end
-
     it 'assigns old unclassified requests' do
       @old_request = FactoryBot.create(:old_unclassified_request)
       sign_in admin_user
       get :index
       expect(assigns[:old_unclassified]).to eq([@old_request])
+    end
+
+    it 'orders old unclassified requests by latest response first' do
+      older = FactoryBot.create(:old_unclassified_request)
+      newer = FactoryBot.create(:old_unclassified_request)
+      older.update_columns(last_public_response_at: 2.years.ago)
+      newer.update_columns(last_public_response_at: 1.year.ago)
+      sign_in admin_user
+      get :index
+      expect(assigns[:old_unclassified]).to eq([newer, older])
     end
 
     it 'assigns requests that require admin to the view' do
@@ -61,6 +64,13 @@ RSpec.describe AdminGeneralController do
       expect(assigns[:holding_pen_messages]).to eq([undeliverable])
     end
 
+    it 'does not load all holding pen messages in the controller' do
+      InfoRequest.holding_pen_request
+      sign_in admin_user
+      get :index
+      expect(assigns[:holding_pen_messages]).not_to be_loaded
+    end
+
     context 'when there are request tasks' do
       it 'assigns public_request_tasks to true' do
         undeliverable = FactoryBot.
@@ -87,11 +97,21 @@ RSpec.describe AdminGeneralController do
       expect(assigns[:blank_contacts]).to eq([blank_contact])
     end
 
-    it 'limits blank contacts to 20' do
-      25.times { FactoryBot.create(:blank_email_public_body) }
+    it 'orders blank contacts by most recently updated first' do
+      older = FactoryBot.create(:blank_email_public_body)
+      newer = FactoryBot.create(:blank_email_public_body)
+      older.update_columns(updated_at: 1.day.ago)
       sign_in admin_user
       get :index
-      expect(assigns[:blank_contacts].count).to eq(20)
+      expect(assigns[:blank_contacts]).to eq([newer, older])
+    end
+
+    it 'preloads blank contact translations' do
+      FactoryBot.create(:blank_email_public_body)
+      sign_in admin_user
+      get :index
+      expect(assigns[:blank_contacts].first.association(:translations)).
+        to be_loaded
     end
 
     it 'assigns new body request to the view' do
@@ -106,6 +126,53 @@ RSpec.describe AdminGeneralController do
       sign_in admin_user
       get :index
       expect(assigns[:body_update_requests]).to eq([update_body_request])
+    end
+
+    it 'preloads body update request authority translations' do
+      FactoryBot.create(:update_body_request)
+      sign_in admin_user
+      get :index
+      public_body = assigns[:body_update_requests].first.public_body
+      expect(public_body.association(:translations)).to be_loaded
+    end
+
+    context 'when there are more than 20 change requests' do
+      render_views
+
+      before do
+        FactoryBot.create_list(:add_body_request, 21)
+        FactoryBot.create_list(:update_body_request, 21)
+        sign_in admin_user
+        get :index
+      end
+
+      it 'lists the first 20 new body requests' do
+        expect(response.body).to have_css('#new-authorities form', count: 20)
+      end
+
+      it 'lists the first 20 body update requests' do
+        expect(response.body).
+          to have_css('#update-authorities form', count: 20)
+      end
+    end
+
+    context 'when showing the next page of new body requests' do
+      render_views
+
+      before do
+        FactoryBot.create_list(:add_body_request, 21)
+        FactoryBot.create(:update_body_request)
+        sign_in admin_user
+        get :index, params: { list: 'new-authorities', page: 2 }
+      end
+
+      it 'lists the new body requests on that page' do
+        expect(response.body).to have_css('#new-authorities.in form', count: 1)
+      end
+
+      it 'keeps other lists closed' do
+        expect(response.body).to have_css('#update-authorities:not(.in) form')
+      end
     end
 
     context 'when there are authority tasks' do
@@ -130,6 +197,23 @@ RSpec.describe AdminGeneralController do
       sign_in admin_user
       get :index
       expect(assigns[:attention_comments]).to eq([comment])
+    end
+
+    it 'orders comments requiring attention by latest update first' do
+      older = FactoryBot.create(:attention_requested_comment)
+      newer = FactoryBot.create(:attention_requested_comment)
+      older.update_columns(updated_at: 1.day.ago)
+      sign_in admin_user
+      get :index
+      expect(assigns[:attention_comments]).to eq([newer, older])
+    end
+
+    it 'preloads the requests of comments requiring attention' do
+      FactoryBot.create(:attention_requested_comment)
+      sign_in admin_user
+      get :index
+      expect(assigns[:attention_comments].first.association(:info_request)).
+        to be_loaded
     end
 
     context 'when there are comment tasks' do

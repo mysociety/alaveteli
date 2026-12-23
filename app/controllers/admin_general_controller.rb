@@ -19,46 +19,42 @@ class AdminGeneralController < AdminController
       find_in_state('attention_requested').
         not_embargoed
 
-    @old_unclassified_count =
-      InfoRequest.where_old_unclassified.is_searchable.count
-
-    @old_unclassified = InfoRequest.where_old_unclassified.
-                                      limit(20).
-                                        is_searchable
+    @old_unclassified = InfoRequest.where_old_unclassified.is_searchable.
+      order(last_public_response_at: :desc)
     @holding_pen_messages = InfoRequest.
-      includes(incoming_messages: :raw_email).
-        holding_pen_request.
-          incoming_messages
-    @public_request_tasks = [ @holding_pen_messages,
-                              @error_message_requests,
-                              @attention_requests,
-                              @requires_admin_requests,
-                              @old_unclassified ].
-      any? { |to_do_list| ! to_do_list.empty? }
+      holding_pen_request.
+        incoming_messages.
+          includes(:raw_email)
+    @public_request_tasks = [
+      @holding_pen_messages,
+      @error_message_requests,
+      @attention_requests,
+      @requires_admin_requests,
+      @old_unclassified
+    ].any?(&:any?)
 
-    @blank_contact_count = PublicBody.without_request_email.count
-    @blank_contacts = PublicBody.without_request_email.limit(20)
+    @blank_contacts = PublicBody.without_request_email.
+      includes(:translations).order(updated_at: :desc)
 
     @new_body_requests = PublicBodyChangeRequest.
       includes(:public_body, :user).
         new_body_requests.
           open
     @body_update_requests = PublicBodyChangeRequest.
-      includes(:public_body, :user).
+      includes(:user, public_body: :translations).
         body_update_requests.
           open
 
-    @authority_tasks = [ @blank_contacts,
-                         @new_body_requests,
-                         @body_update_requests ].
-      any? { |to_do_list| ! to_do_list.empty? }
+    @authority_tasks = [
+      @blank_contacts,
+      @new_body_requests,
+      @body_update_requests
+    ].any?(&:any?)
 
-    # HACK: Running this query through ActiveRecord freezes…
-    @attention_comments = Comment.
-      find_by_sql(Comment.where(attention_requested: true).not_embargoed.to_sql)
+    @attention_comments = Comment.where(attention_requested: true).
+      not_embargoed.includes(:info_request).order(updated_at: :desc)
 
-    @comment_tasks = [ @attention_comments ].
-      any? { |to_do_list| ! to_do_list.empty? }
+    @comment_tasks = @attention_comments.any?
 
     @nothing_to_do = !@public_request_tasks &&
                      !@authority_tasks &&
@@ -83,15 +79,13 @@ class AdminGeneralController < AdminController
         @embargoed_requires_admin_requests,
         @embargoed_error_message_requests,
         @embargoed_attention_requests
-      ].any? { |to_do_list| ! to_do_list.empty? }
+      ].any?(&:any?)
 
       @embargoed_attention_comments = Comment.
                                         where(attention_requested: true).
                                           embargoed
 
-      @embargoed_comment_tasks = [
-                                   @embargoed_attention_comments
-                                 ].any? { |to_do_list| ! to_do_list.empty? }
+      @embargoed_comment_tasks = @embargoed_attention_comments.any?
       @nothing_to_do = @nothing_to_do &&
                        !@embargoed_request_tasks &&
                        !@embargoed_comment_tasks
