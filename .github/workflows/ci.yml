@@ -34,11 +34,11 @@ jobs:
         if [ "${{ github.event_name }}" = "pull_request" ]; then
           if echo "$PR_DESCRIPTION" | grep -q "\[skip rspec\]"; then
             echo "Skip RSpec found in PR description. Passing the action."
-            echo "skip_rspec=true" >> $GITHUB_OUTPUT
+            echo "skip_rspec=true" >> "$GITHUB_OUTPUT"
             exit
           fi
         fi
-        echo "skip_rspec=false" >> $GITHUB_OUTPUT
+        echo "skip_rspec=false" >> "$GITHUB_OUTPUT"
 
   rspec:
     name: Ruby ${{ matrix.ruby }} / PostgreSQL ${{ matrix.postgres }}
