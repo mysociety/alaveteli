@@ -489,17 +489,18 @@ class InfoRequest < ApplicationRecord
   # Public: Overrides the ActiveRecord attribute accessor
   #
   # opts = Hash of options (default: {})
-  #        :decorate - Wrap the string in a ProminenceCalculator decorator that
-  #        has methods indicating whether the InfoRequest is public, searchable
-  #        etc.
-  # Returns a String or ProminenceCalculator
+  # Returns a String or Prominence::Calculator
   def prominence(opts = {})
-    decorate = opts.fetch(:decorate, false)
-    if decorate
-      Prominence::Calculator.new(self)
-    else
-      read_attribute(:prominence)
-    end
+    return read_attribute(:prominence) unless opts.fetch(:decorate, false)
+
+    Rails.deprecator.warn(
+      'prominence(decorate: true) is deprecated. Use visibility instead.'
+    )
+    visibility
+  end
+
+  def visibility
+    Prominence::Calculator.new(self)
   end
 
   # opts = Hash of options (default: {})
@@ -509,7 +510,7 @@ class InfoRequest < ApplicationRecord
   end
 
   def indexed_by_search?
-    prominence(decorate: true).is_searchable?
+    visibility.is_searchable?
   end
 
   # The request must either be internal, in which case it has
@@ -1392,7 +1393,7 @@ class InfoRequest < ApplicationRecord
   end
 
   def all_correspondence_is_public?
-    prominence(decorate: true).is_public? &&
+    visibility.is_public? &&
       incoming_messages.all?(&:is_public?) &&
       outgoing_messages.all?(&:is_public?) &&
       foi_attachments.all?(&:is_public?)

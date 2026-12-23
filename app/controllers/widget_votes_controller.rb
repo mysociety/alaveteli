@@ -42,7 +42,7 @@ class WidgetVotesController < ApplicationController
   end
 
   def check_prominence
-    unless @info_request.prominence(decorate: true).is_searchable?
+    unless @info_request.visibility.is_searchable?
       head :forbidden
     end
   end

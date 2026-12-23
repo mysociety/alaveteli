@@ -225,7 +225,7 @@ class AttachmentsController < ApplicationController
   end
 
   def prominence
-    @info_request.prominence(decorate: true)
+    @info_request.visibility
   end
 
   def with_prominence

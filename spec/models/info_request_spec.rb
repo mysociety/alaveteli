@@ -3418,10 +3418,25 @@ RSpec.describe InfoRequest do
     end
 
     context ':decorate option is true' do
+      before { allow(Rails.deprecator).to receive(:warn) }
+
       it 'returns a prominence calculator' do
         expect(InfoRequest.new.prominence(decorate: true))
           .to be_a(InfoRequest::Prominence::Calculator)
       end
+
+      it 'warns that the option is deprecated' do
+        InfoRequest.new.prominence(decorate: true)
+        expect(Rails.deprecator).
+          to have_received(:warn).with(/Use visibility instead/)
+      end
+    end
+  end
+
+  describe '#visibility' do
+    it 'returns a prominence calculator' do
+      expect(InfoRequest.new.visibility).
+        to be_a(InfoRequest::Prominence::Calculator)
     end
   end
 

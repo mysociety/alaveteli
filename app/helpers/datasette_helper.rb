@@ -28,7 +28,7 @@ module DatasetteHelper
     attachment.
       incoming_message.
       info_request.
-      prominence(decorate: true).
+      visibility.
       is_public?
   end
 end
