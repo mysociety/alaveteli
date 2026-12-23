@@ -40,6 +40,7 @@ require 'models/concerns/categorisable'
 require 'models/concerns/info_request/title_validation'
 require 'models/concerns/notable'
 require 'models/concerns/notable_and_taggable'
+require 'models/concerns/prominenceable'
 require 'models/concerns/taggable'
 require 'models/info_request/batch_pagination'
 
@@ -48,6 +49,7 @@ RSpec.describe InfoRequest do
   it_behaves_like 'concerns/info_request/title_validation', :info_request
   it_behaves_like 'concerns/notable', :info_request
   it_behaves_like 'concerns/notable_and_taggable', :info_request
+  it_behaves_like 'concerns/prominenceable', :info_request
   it_behaves_like 'concerns/taggable', :info_request
   it_behaves_like 'info_request/batch_pagination'
 
@@ -2145,6 +2147,11 @@ RSpec.describe InfoRequest do
       expect(info_request.errors[:public_body]).to include("Please select an authority")
     end
 
+    it 'accepts a backpage prominence' do
+      info_request = FactoryBot.build(:info_request, prominence: 'backpage')
+      expect(info_request).to be_valid
+    end
+
     it 'rejects an invalid prominence' do
       info_request = InfoRequest.new(prominence: 'something')
       info_request.valid?
@@ -3411,10 +3418,25 @@ RSpec.describe InfoRequest do
     end
 
     context ':decorate option is true' do
+      before { allow(Rails.deprecator).to receive(:warn) }
+
       it 'returns a prominence calculator' do
         expect(InfoRequest.new.prominence(decorate: true))
           .to be_a(InfoRequest::Prominence::Calculator)
       end
+
+      it 'warns that the option is deprecated' do
+        InfoRequest.new.prominence(decorate: true)
+        expect(Rails.deprecator).
+          to have_received(:warn).with(/Use visibility instead/)
+      end
+    end
+  end
+
+  describe '#visibility' do
+    it 'returns a prominence calculator' do
+      expect(InfoRequest.new.visibility).
+        to be_a(InfoRequest::Prominence::Calculator)
     end
   end
 

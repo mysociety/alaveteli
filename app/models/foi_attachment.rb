@@ -36,7 +36,7 @@ class FoiAttachment < ApplicationRecord
   include Rails.application.routes.url_helpers
   include LinkToHelper
 
-  include MessageProminence
+  include Prominenceable::Inherited
 
   include ContentType
   include Erasable
@@ -354,6 +354,10 @@ class FoiAttachment < ApplicationRecord
   end
 
   private
+
+  def prominence_parent
+    incoming_message
+  end
 
   # Unlike unmasked_body, this doesn't recover an attachment missing from the
   # raw email, as that saves a new hexdigest and so triggers a reindex from

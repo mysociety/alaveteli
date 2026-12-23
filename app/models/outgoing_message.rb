@@ -27,7 +27,7 @@
 
 class OutgoingMessage < ApplicationRecord
   include Eventable
-  include MessageProminence
+  include Prominenceable::Inherited
   include Rails.application.routes.url_helpers
   include LinkToHelper
   include Redactable
@@ -335,6 +335,10 @@ class OutgoingMessage < ApplicationRecord
   end
 
   private
+
+  def prominence_parent
+    info_request
+  end
 
   def cache_from_name
     return if read_attribute(:from_name)

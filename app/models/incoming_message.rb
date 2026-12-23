@@ -38,7 +38,7 @@ require 'zip'
 
 class IncomingMessage < ApplicationRecord
   include Eventable
-  include MessageProminence
+  include Prominenceable::Inherited
   include Erasable
   include Redactable
   include Taggable
@@ -217,5 +217,11 @@ class IncomingMessage < ApplicationRecord
     keys[:raw_email] = raw_email.storage_key
     keys[:attachments] = foi_attachments.map(&:storage_key)
     keys
+  end
+
+  private
+
+  def prominence_parent
+    info_request
   end
 end

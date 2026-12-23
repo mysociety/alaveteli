@@ -14,38 +14,38 @@ RSpec.describe InfoRequest::Prominence::Calculator do
     expect(described_class.new(embargoed_request).send(method)).to eq(value)
   end
 
-  describe '#is_public?' do
+  describe '#public?' do
     it 'returns true if its prominence is normal' do
-      expect_value('normal', :is_public?, true)
+      expect_value('normal', :public?, true)
     end
 
     it 'returns true if its prominence is backpage' do
-      expect_value('backpage', :is_public?, true)
+      expect_value('backpage', :public?, true)
     end
 
     it 'returns false if its prominence is hidden' do
-      expect_value('hidden', :is_public?, false)
+      expect_value('hidden', :public?, false)
     end
 
     it 'returns false if its prominence is requester_only' do
-       expect_value('requester_only', :is_public?, false)
+      expect_value('requester_only', :public?, false)
     end
 
     context 'when there is an embargo' do
       it 'returns false if its prominence is normal' do
-        expect_embargoed_value('normal', :is_public?, false)
+        expect_embargoed_value('normal', :public?, false)
       end
 
       it 'returns false if its prominence is backpage' do
-        expect_embargoed_value('backpage', :is_public?, false)
+        expect_embargoed_value('backpage', :public?, false)
       end
 
       it 'returns false if its prominence is hidden' do
-        expect_embargoed_value('hidden', :is_public?, false)
+        expect_embargoed_value('hidden', :public?, false)
       end
 
       it 'returns false if its prominence is requester_only' do
-         expect_embargoed_value('requester_only', :is_public?, false)
+        expect_embargoed_value('requester_only', :public?, false)
       end
     end
   end
@@ -64,7 +64,7 @@ RSpec.describe InfoRequest::Prominence::Calculator do
     end
 
     it 'returns false if its prominence is requester_only' do
-       expect_value('requester_only', :is_searchable?, false)
+      expect_value('requester_only', :is_searchable?, false)
     end
 
     context 'when there is an embargo' do
@@ -81,80 +81,80 @@ RSpec.describe InfoRequest::Prominence::Calculator do
       end
 
       it 'returns false if its prominence is requester_only' do
-         expect_embargoed_value('requester_only', :is_searchable?, false)
+        expect_embargoed_value('requester_only', :is_searchable?, false)
       end
     end
   end
 
-  describe '#is_private?' do
+  describe '#private?' do
     it 'returns false if its prominence is normal' do
-      expect_value('normal', :is_private?, false)
+      expect_value('normal', :private?, false)
     end
 
     it 'returns false if its prominence is backpage' do
-      expect_value('backpage', :is_private?, false)
+      expect_value('backpage', :private?, false)
     end
 
     it 'returns true if its prominence is hidden' do
-      expect_value('hidden', :is_private?, true)
+      expect_value('hidden', :private?, true)
     end
 
     it 'returns true if its prominence is requester_only' do
-       expect_value('requester_only', :is_private?, true)
+      expect_value('requester_only', :private?, true)
     end
 
     context 'when there is an embargo' do
       it 'returns true if its prominence is normal' do
-        expect_embargoed_value('normal', :is_private?, true)
+        expect_embargoed_value('normal', :private?, true)
       end
 
       it 'returns true if its prominence is backpage' do
-        expect_embargoed_value('backpage', :is_private?, true)
+        expect_embargoed_value('backpage', :private?, true)
       end
 
       it 'returns true if its prominence is hidden' do
-        expect_embargoed_value('hidden', :is_private?, true)
+        expect_embargoed_value('hidden', :private?, true)
       end
 
       it 'returns true if its prominence is requester_only' do
-         expect_embargoed_value('requester_only', :is_private?, true)
+        expect_embargoed_value('requester_only', :private?, true)
       end
     end
   end
 
-  describe '#is_requester_only?' do
+  describe '#requester_only?' do
     it 'returns false if its prominence is normal' do
-      expect_value('normal', :is_requester_only?, false)
+      expect_value('normal', :requester_only?, false)
     end
 
     it 'returns false if its prominence is backpage' do
-      expect_value('backpage', :is_requester_only?, false)
+      expect_value('backpage', :requester_only?, false)
     end
 
     it 'returns false if its prominence is hidden' do
-      expect_value('hidden', :is_requester_only?, false)
+      expect_value('hidden', :requester_only?, false)
     end
 
     it 'returns true if its prominence is requester_only' do
-       expect_value('requester_only', :is_requester_only?, true)
+      expect_value('requester_only', :requester_only?, true)
     end
   end
 
-  describe '#is_hidden?' do
+  describe '#hidden?' do
     it 'returns false if its prominence is normal' do
-      expect_value('normal', :is_hidden?, false)
+      expect_value('normal', :hidden?, false)
     end
 
     it 'returns false if its prominence is backpage' do
-      expect_value('backpage', :is_hidden?, false)
+      expect_value('backpage', :hidden?, false)
     end
 
     it 'returns true if its prominence is hidden' do
-      expect_value('hidden', :is_hidden?, true)
+      expect_value('hidden', :hidden?, true)
     end
 
     it 'returns false if its prominence is requester_only' do
-       expect_value('requester_only', :is_hidden?, false)
+      expect_value('requester_only', :hidden?, false)
     end
   end
 
@@ -162,5 +162,10 @@ RSpec.describe InfoRequest::Prominence::Calculator do
     it 'returns the prominence of the request' do
       expect_value('normal', :to_s, 'normal')
     end
+  end
+
+  it 'keeps the is_ names as aliases' do
+    calculator = described_class.new(info_request)
+    expect(calculator.method(:is_public?)).to eq(calculator.method(:public?))
   end
 end

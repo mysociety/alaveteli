@@ -185,7 +185,7 @@
   <% end %>
 </fieldset>
 
-<% hidden = @info_request.prominence(decorate: true).is_private? %>
+<% hidden = @info_request.visibility.private? %>
 
 <fieldset>
   <legend>Prominence</legend>
@@ -207,7 +207,7 @@
             <label class="control-label">Hide the request:</label>
 
             <div class="controls" id="request_hidden_user_explanation_reasons">
-              <% if @info_request.prominence(:decorate => true).is_private? %>
+              <% if @info_request.visibility.private? %>
                 <p class="help-block">This request has already been hidden</p>
               <% else %>
                 <label class="radio inline">
@@ -220,7 +220,7 @@
             </div>
           </div>
 
-          <% if !@info_request.prominence(:decorate => true).is_private? %>
+          <% if !@info_request.visibility.private? %>
             <% if ! @info_request.is_external? %>
 
               <div class="control-group" id="request_hidden_user_notify">

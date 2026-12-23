@@ -19,11 +19,13 @@
 #
 
 require 'spec_helper'
-require 'models/concerns/message_prominence'
+require 'models/concerns/prominenceable/inherited'
 require 'models/concerns/taggable'
 
 RSpec.describe OutgoingMessage do
-  it_behaves_like 'concerns/message_prominence', :initial_request
+  it_behaves_like 'concerns/prominenceable/inherited', :initial_request do
+    let(:parent) { record.info_request }
+  end
   it_behaves_like 'concerns/taggable', :initial_request
 
   describe '.is_searchable' do

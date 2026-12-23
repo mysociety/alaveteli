@@ -24,10 +24,28 @@
 #
 
 require 'spec_helper'
-require 'models/concerns/message_prominence'
+require 'models/concerns/prominenceable/inherited'
 
 RSpec.describe FoiAttachment do
-  it_behaves_like 'concerns/message_prominence', :body_text
+  it_behaves_like 'concerns/prominenceable/inherited', :body_text do
+    let(:parent) { record.incoming_message }
+  end
+
+  describe '#visibility' do
+    subject { attachment.visibility.public? }
+
+    let(:attachment) { FactoryBot.build(:body_text) }
+
+    it 'is not public when the request is not public' do
+      attachment.incoming_message.info_request.prominence = 'hidden'
+      is_expected.to be false
+    end
+
+    it 'is not public without an incoming message' do
+      attachment.incoming_message = nil
+      is_expected.to be false
+    end
+  end
 
   describe '.binary' do
     subject { described_class.binary }
