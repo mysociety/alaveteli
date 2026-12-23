@@ -1,0 +1,143 @@
+name: CI image
+
+on:
+  push:
+    branches: [develop]
+    # ci-image/<ruby>/<debian> on a deployed core commit. The commit must
+    # have this file and build-image.yml, because GitHub runs them from it.
+    tags: ['ci-image/*/*']
+    paths:
+    - config/packages
+    - docker/Dockerfile-ci
+    - docker/Dockerfile-postgres
+    - docker/createdb.sh
+    - .github/workflows/build-image.yml
+    - .github/workflows/ci-image.yml
+  schedule:
+  # Every Monday at 04:00 UTC.
+  - cron: '0 4 * * 1'
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Core branch, tag or full SHA whose config/packages to install
+        required: true
+        default: develop
+      ruby:
+        description: Ruby version
+        required: true
+      debian:
+        description: Debian release
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  develop:
+    name: CI image / Ruby ${{ matrix.ruby }} / Debian ${{ matrix.debian }}
+    if: github.ref_type == 'branch' && github.event_name != 'workflow_dispatch'
+
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby: ['3.4', '4.0']
+        debian: [trixie, bookworm]
+
+    uses: ./.github/workflows/build-image.yml
+    with:
+      image: alaveteli-ci
+      tag: ruby-${{ matrix.ruby }}-${{ matrix.debian }}
+      hash_files: docker/Dockerfile-ci target/config/packages
+      file: docker/Dockerfile-ci
+      context: target
+      build_args: |
+        RUBY_VERSION=${{ matrix.ruby }}
+        DEBIAN=${{ matrix.debian }}
+      no_cache: ${{ github.event_name == 'schedule' }}
+
+  version:
+    name: CI image / core version
+    if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+
+    outputs:
+      ref: ${{ steps.version.outputs.ref }}
+      ruby: ${{ steps.version.outputs.ruby }}
+      debian: ${{ steps.version.outputs.debian }}
+
+    steps:
+    - name: Get version from the tag or inputs
+      id: version
+      env:
+        EVENT: ${{ github.event_name }}
+        TAG_NAME: ${{ github.ref_name }}
+        SHA: ${{ github.sha }}
+        INPUT_REF: ${{ inputs.ref }}
+        INPUT_RUBY: ${{ inputs.ruby }}
+        INPUT_DEBIAN: ${{ inputs.debian }}
+      run: |
+        if [ "$EVENT" = "workflow_dispatch" ]; then
+          REF=$INPUT_REF RUBY=$INPUT_RUBY DEBIAN=$INPUT_DEBIAN
+        else
+          IFS=/ read -r _ RUBY DEBIAN <<< "$TAG_NAME"
+          REF=$SHA
+        fi
+        {
+          echo "ref=$REF"
+          echo "ruby=$RUBY"
+          echo "debian=$DEBIAN"
+        } >> "$GITHUB_OUTPUT"
+
+  version-image:
+    name: CI image / Ruby ${{ needs.version.outputs.ruby }} / Debian ${{ needs.version.outputs.debian }}
+    needs: version
+
+    uses: ./.github/workflows/build-image.yml
+    with:
+      image: alaveteli-ci
+      tag: ruby-${{ needs.version.outputs.ruby }}-${{ needs.version.outputs.debian }}
+      hash_files: docker/Dockerfile-ci target/config/packages
+      file: docker/Dockerfile-ci
+      context: target
+      build_args: |
+        RUBY_VERSION=${{ needs.version.outputs.ruby }}
+        DEBIAN=${{ needs.version.outputs.debian }}
+      # Older refs have no Dockerfile-ci, so it always comes from develop.
+      dockerfile_ref: develop
+      packages_ref: ${{ needs.version.outputs.ref }}
+
+  postgres:
+    name: Postgres image / PostgreSQL ${{ matrix.postgres }}
+    if: github.ref_type == 'branch' && github.event_name != 'workflow_dispatch'
+
+    strategy:
+      matrix:
+        postgres: ['15']
+
+    uses: ./.github/workflows/build-image.yml
+    with:
+      image: alaveteli-postgres
+      tag: ${{ matrix.postgres }}
+      file: docker/Dockerfile-postgres
+      build_args: POSTGRES_VERSION=${{ matrix.postgres }}
+      hash_files: docker/Dockerfile-postgres docker/createdb.sh
+      no_cache: ${{ github.event_name == 'schedule' }}
+
+  cleanup:
+    name: Delete untagged ${{ matrix.package }} versions
+    needs: [develop, version-image, postgres]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        package: [alaveteli-ci, alaveteli-postgres]
+
+    steps:
+    - uses: actions/delete-package-versions@v5
+      with:
+        package-name: ${{ matrix.package }}
+        package-type: container
+        min-versions-to-keep: 0
+        delete-only-untagged-versions: 'true'

@@ -1,0 +1,91 @@
+name: Build image
+
+on:
+  workflow_call:
+    inputs:
+      image:
+        description: Package name
+        type: string
+        required: true
+      tag:
+        description: Image tag
+        type: string
+        required: true
+      hash_files:
+        description: Files to hash into the tag, the package list in `target`
+        type: string
+        default: ''
+      file:
+        description: Path of the Dockerfile
+        type: string
+        required: true
+      context:
+        description: Build context, `.` or `target` for the package list
+        type: string
+        default: .
+      build_args:
+        type: string
+        default: ''
+      dockerfile_ref:
+        description: Core ref to take the Dockerfile from
+        type: string
+        default: ''
+      packages_ref:
+        description: Core ref to take config/packages from
+        type: string
+        default: ''
+      no_cache:
+        type: boolean
+        default: false
+
+jobs:
+  build:
+    name: Build ${{ inputs.image }}
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout Dockerfile
+      uses: actions/checkout@v7
+      with:
+        ref: ${{ inputs.dockerfile_ref }}
+
+    - name: Checkout package list
+      uses: actions/checkout@v7
+      with:
+        ref: ${{ inputs.packages_ref }}
+        path: target
+        sparse-checkout: config/packages
+        sparse-checkout-cone-mode: false
+
+    - name: Get image tag
+      env:
+        IMAGE: ghcr.io/${{ github.repository_owner }}/${{ inputs.image }}:${{ inputs.tag }}
+        HASH_FILES: ${{ inputs.hash_files }}
+      run: |
+        if [ -n "$HASH_FILES" ]; then
+          read -ra FILES <<< "$HASH_FILES"
+          IMAGE="$IMAGE-$(cat "${FILES[@]}" | sha256sum | cut -c 1-12)"
+        fi
+        echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+
+    - uses: docker/login-action@v4
+      with:
+        registry: ghcr.io
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+
+    - uses: docker/setup-buildx-action@v4
+
+    - name: Build and push ${{ env.IMAGE }}
+      uses: docker/build-push-action@v7
+      with:
+        context: ${{ inputs.context }}
+        file: ${{ inputs.file }}
+        build-args: ${{ inputs.build_args }}
+        tags: ${{ env.IMAGE }}
+        push: true
+        provenance: false
+        pull: true
+        no-cache: ${{ inputs.no_cache }}
+        cache-from: type=gha,scope=${{ inputs.image }}-${{ inputs.tag }}
+        cache-to: type=gha,mode=max,scope=${{ inputs.image }}-${{ inputs.tag }}
