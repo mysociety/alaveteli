@@ -79,6 +79,24 @@ RSpec.describe PublicBodyChangeRequestsController do
       expect(response).to render_template(:new)
     end
 
+    it 'does not send an email if the recaptcha verification was unsuccessful' do
+      allow(@controller).to receive(:verify_recaptcha).and_return(false)
+      post :create, params: {
+                      public_body_change_request: @change_request_params
+                    }
+      expect(ActionMailer::Base.deliveries).to be_empty
+    end
+
+    it 'does not send an email if the change request is invalid' do
+      allow(@controller).to receive(:verify_recaptcha).and_return(true)
+      post :create, params: {
+                      public_body_change_request:
+                        @change_request_params.merge(public_body_name: '')
+                    }
+      expect(response).to render_template(:new)
+      expect(ActionMailer::Base.deliveries).to be_empty
+    end
+
     it 'should show a notice' do
       allow(@controller).to receive(:verify_recaptcha).and_return(true)
       post :create, params: {

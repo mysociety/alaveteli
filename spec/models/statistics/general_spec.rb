@@ -45,7 +45,7 @@ RSpec.describe Statistics::General do
                       default_args.dup.slice!(:user, :public_body))
     FactoryBot.create(:internal_review_request,
                       info_request: info_request, prominence: 'hidden')
-    FactoryBot.create(:add_body_request,
+    FactoryBot.create(:body_addition,
                       default_args.dup.slice!(:info_request))
     event = FactoryBot.create(:info_request_event,
                               default_args.dup.slice!(:user, :public_body))

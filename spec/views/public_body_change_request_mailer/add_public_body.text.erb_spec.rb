@@ -5,7 +5,7 @@ RSpec.describe 'public_body_change_request_mailer/add_public_body' do
 
   let(:change_request) do
     FactoryBot.create(
-      :add_body_request,
+      :body_addition,
       public_body_name: "Apostrophe's",
       user: user,
       notes: "Meeting starts at 12 o'clock")

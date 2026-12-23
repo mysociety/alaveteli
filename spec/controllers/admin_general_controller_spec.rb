@@ -95,22 +95,22 @@ RSpec.describe AdminGeneralController do
     end
 
     it 'assigns new body request to the view' do
-      add_body_request = FactoryBot.create(:add_body_request)
+      body_addition = FactoryBot.create(:body_addition)
       sign_in admin_user
       get :index
-      expect(assigns[:new_body_requests]).to eq([add_body_request])
+      expect(assigns[:body_additions]).to eq([body_addition])
     end
 
     it 'assigns body update requests to the view' do
-      update_body_request = FactoryBot.create(:update_body_request)
+      body_update = FactoryBot.create(:body_update)
       sign_in admin_user
       get :index
-      expect(assigns[:body_update_requests]).to eq([update_body_request])
+      expect(assigns[:body_updates]).to eq([body_update])
     end
 
     context 'when there are authority tasks' do
       it 'assigns authority tasks to true' do
-        update_body_request = FactoryBot.create(:update_body_request)
+        body_update = FactoryBot.create(:body_update)
         sign_in admin_user
         get :index
         expect(assigns[:authority_tasks]).to be true
