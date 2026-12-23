@@ -510,7 +510,7 @@ class InfoRequest < ApplicationRecord
   end
 
   def indexed_by_search?
-    visibility.is_public? && prominence != 'backpage'
+    visibility.public? && prominence != 'backpage'
   end
 
   # The request must either be internal, in which case it has
@@ -1393,7 +1393,7 @@ class InfoRequest < ApplicationRecord
   end
 
   def all_correspondence_is_public?
-    visibility.is_public? &&
+    visibility.public? &&
       incoming_messages.all?(&:is_public?) &&
       outgoing_messages.all?(&:is_public?) &&
       foi_attachments.all?(&:is_public?)
