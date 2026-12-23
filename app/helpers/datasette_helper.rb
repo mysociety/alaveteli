@@ -16,19 +16,9 @@ module DatasetteHelper
   private
 
   def explorable_in_datasette?(attachment)
-    return false unless attachment.is_public?
-    return false unless attachment.incoming_message.is_public?
-    return false unless info_request_is_public?(attachment)
+    return false unless attachment.visibility.public?
     return false unless attachment.content_type == 'text/csv'
 
     true
-  end
-
-  def info_request_is_public?(attachment)
-    attachment.
-      incoming_message.
-      info_request.
-      visibility.
-      is_public?
   end
 end

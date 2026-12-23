@@ -211,9 +211,7 @@ class AttachmentsController < ApplicationController
   def attachment_is_public?
     # If this a request, message and attachment are public then it can be served
     # up without authentication
-    prominence.is_public? &&
-      @incoming_message.is_public? &&
-      @attachment.is_public?
+    @attachment.visibility.public?
   end
 
 
@@ -222,10 +220,6 @@ class AttachmentsController < ApplicationController
     @current_ability ||= Ability.new(
       current_user, project: @project, public_token: public_token?
     )
-  end
-
-  def prominence
-    @info_request.visibility
   end
 
   def with_prominence
