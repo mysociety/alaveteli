@@ -1,17 +1,13 @@
+##
+# A record with a prominence, which sets who can see it.
+#
 module Prominenceable
   extend ActiveSupport::Concern
 
   included do
-    strip_attributes only: [:prominence_reason]
-    validates_inclusion_of :prominence, in: prominence_states
-  end
-
-  def indexed_by_search?
-    is_public?
-  end
-
-  def is_public?
-    prominence == 'normal'
+    # A lambda, as a model can override .prominence_states after include
+    validates_inclusion_of :prominence,
+                           in: ->(record) { record.class.prominence_states }
   end
 
   module ClassMethods

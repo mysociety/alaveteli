@@ -27,7 +27,7 @@
 
 class OutgoingMessage < ApplicationRecord
   include Eventable
-  include Prominenceable
+  include Prominenceable::Inherited
   include Rails.application.routes.url_helpers
   include LinkToHelper
   include Redactable

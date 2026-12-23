@@ -24,10 +24,10 @@
 #
 
 require 'spec_helper'
-require 'models/concerns/prominenceable'
+require 'models/concerns/prominenceable/inherited'
 
 RSpec.describe FoiAttachment do
-  it_behaves_like 'concerns/prominenceable', :body_text
+  it_behaves_like 'concerns/prominenceable/inherited', :body_text
 
   describe '.binary' do
     subject { described_class.binary }

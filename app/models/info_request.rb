@@ -48,6 +48,7 @@ class InfoRequest < ApplicationRecord
   include Searchable
   include Taggable
   include Notable
+  include Prominenceable
   include RateLimited
   include Redactable
 
@@ -70,6 +71,10 @@ class InfoRequest < ApplicationRecord
 
   def self.admin_title
     'Request'
+  end
+
+  def self.prominence_states
+    Prominence::VALUES
   end
 
   rate_limited 1 => 1.minute, 2 => 8.minutes, 3 => 15.minutes, 5 => 1.hour
@@ -191,7 +196,6 @@ class InfoRequest < ApplicationRecord
 
   # user described state (also update in info_request_event, admin_request/edit.rhtml)
   validate :must_be_valid_state
-  validates_inclusion_of :prominence, in: Prominence::VALUES
 
   validates_inclusion_of :law_used, in: Legislation.keys
 

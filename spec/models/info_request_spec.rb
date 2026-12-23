@@ -40,6 +40,7 @@ require 'models/concerns/categorisable'
 require 'models/concerns/info_request/title_validation'
 require 'models/concerns/notable'
 require 'models/concerns/notable_and_taggable'
+require 'models/concerns/prominenceable'
 require 'models/concerns/taggable'
 require 'models/info_request/batch_pagination'
 
@@ -48,6 +49,7 @@ RSpec.describe InfoRequest do
   it_behaves_like 'concerns/info_request/title_validation', :info_request
   it_behaves_like 'concerns/notable', :info_request
   it_behaves_like 'concerns/notable_and_taggable', :info_request
+  it_behaves_like 'concerns/prominenceable', :info_request
   it_behaves_like 'concerns/taggable', :info_request
   it_behaves_like 'info_request/batch_pagination'
 
@@ -2143,6 +2145,11 @@ RSpec.describe InfoRequest do
       info_request = InfoRequest.new
       info_request.valid?
       expect(info_request.errors[:public_body]).to include("Please select an authority")
+    end
+
+    it 'accepts a backpage prominence' do
+      info_request = FactoryBot.build(:info_request, prominence: 'backpage')
+      expect(info_request).to be_valid
     end
 
     it 'rejects an invalid prominence' do
