@@ -124,11 +124,22 @@ RSpec.describe 'admin_general/_to_do_list' do
         expect(rendered).to include('Annotation contains defamatory material')
       end
 
-      it 'loads the last event of the request once' do
+      it 'shows the report of the comment, not a later event' do
         comment
-        expect_any_instance_of(InfoRequest).
-          to receive(:last_event).once.and_call_original
+        FactoryBot.create(:attention_requested_comment,
+                          body: 'Another comment',
+                          reason: 'Vexatious annotation',
+                          message: 'Another report',
+                          info_request: request)
         render_errors(items)
+        expect(rendered).not_to include('Another report')
+        expect(rendered).not_to include('Vexatious annotation')
+      end
+
+      it 'lists a comment flagged without a report' do
+        flagged = FactoryBot.create(:comment, attention_requested: true)
+        render_errors(Comment.where(id: flagged))
+        expect(rendered).to include('None given')
       end
     end
   end

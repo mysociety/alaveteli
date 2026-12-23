@@ -51,7 +51,8 @@
                   <% end %>
                 <% elsif item.is_a? Comment %>
                   <%= both_links(item) %>
-                  <% last_event_params = item.info_request.last_event.params %>
+                  <% last_report = item.last_report %>
+                  <% last_event_params = last_report ? last_report.params : {} %>
                   <table class="table table-striped table-condensed">
                     <tr>
                       <td><b>User message</b></td>
@@ -84,7 +85,7 @@
                     <%= simple_date(item.last_event_time) %>
                   <% end %>
                 <% elsif item.is_a? Comment %>
-                  <%= simple_date(item.last_reported_at) %>
+                  <%= simple_date(last_report.created_at) if last_report %>
                 <% elsif item.is_a? PublicBody %>
                   <%= simple_date(item.updated_at) %>
                 <% end %>
