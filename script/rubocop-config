@@ -1,5 +1,12 @@
 #!/usr/bin/env ruby
-
+##
+# Maintain the RuboCop config in .ruby-style.yml.
+#
+#   script/rubocop-config update
+#
+# List every cop of the installed RuboCop gems. Keep the settings of the
+# cops that the config has, and add the new cops turned off.
+#
 require 'pathname'
 ENV['BUNDLE_GEMFILE'] ||= File.expand_path('../../Gemfile',
   Pathname.new(__FILE__).realpath)
@@ -19,9 +26,6 @@ GEM_VERSIONS = {
   'rubocop-performance': RuboCop::Performance::Version::STRING,
   'rubocop-rails': RuboCop::Rails::Version::STRING
 }
-
-print 'Current gem versions: '
-p GEM_VERSIONS
 
 def default_config
   tmp_dir = File.join(File.dirname(__FILE__), '../tmp')
@@ -128,6 +132,19 @@ def cop_comments
   comments
 end
 
-write_config(merge_config(default_config, current_config), cop_comments)
-puts "RuboCop configuration at #{File.expand_path(CONFIG_FILE)} has been updated"
-puts "Please manually check cops which have been renamed"
+def update
+  print 'Current gem versions: '
+  p GEM_VERSIONS
+
+  write_config(merge_config(default_config, current_config), cop_comments)
+  puts "RuboCop configuration at #{File.expand_path(CONFIG_FILE)} " \
+       'has been updated'
+  puts 'Please manually check cops which have been renamed'
+end
+
+case ARGV.shift
+when 'update'
+  update
+else
+  abort "Usage: #{$PROGRAM_NAME} update"
+end
