@@ -7,6 +7,14 @@
 # List every cop of the installed RuboCop gems. Keep the settings of the
 # cops that the config has, and add the new cops turned off.
 #
+#   script/rubocop-config autocorrect [--cop COP] [--skip COP,COP]
+#
+# Correct the cop with the most offenses that it can safely correct,
+# and turn it on in the .rubocop.yml of the current directory.
+# Candidates are the safe cops that RuboCop enables by default and that
+# the config lists. Print `cop=<name>` and `offenses=<count>` for GitHub
+# Actions, or nothing when no cop has offenses to correct.
+#
 require 'pathname'
 ENV['BUNDLE_GEMFILE'] ||= File.expand_path('../../Gemfile',
   Pathname.new(__FILE__).realpath)
@@ -14,7 +22,10 @@ ENV['BUNDLE_GEMFILE'] ||= File.expand_path('../../Gemfile',
 require 'rubygems'
 require 'bundler/setup'
 
+require 'json'
 require 'net/http'
+require 'optparse'
+require 'tempfile'
 
 require 'rubocop'
 require 'rubocop-performance'
@@ -142,9 +153,101 @@ def update
   puts 'Please manually check cops which have been renamed'
 end
 
+RUBOCOP = File.expand_path('../bin/rubocop', __dir__)
+
+# The redundant directive cops report on the disable comments of the
+# cops that run, so a run with --only gives false offenses. The line
+# length cop only breaks lines, and needs the other cops to indent them.
+IGNORED_COPS = %w[
+  Layout/LineLength
+  Lint/RedundantCopDisableDirective
+  Lint/RedundantCopEnableDirective
+].freeze
+
+def candidate_cops(config, listed, skip)
+  defaults = RuboCop::ConfigLoader.default_configuration
+
+  RuboCop::Cop::Registry.global.cops.select do |cop|
+    cop_config = config.for_cop(cop)
+
+    cop.support_autocorrect? &&
+      [true, 'pending'].include?(defaults.for_cop(cop)['Enabled']) &&
+      cop_config.fetch('Safe', true) &&
+      cop_config.fetch('SafeAutoCorrect', true) &&
+      listed.include?(cop.cop_name) &&
+      !IGNORED_COPS.include?(cop.cop_name) &&
+      !skip.include?(cop.cop_name)
+  end.map(&:cop_name)
+end
+
+# bin/rubocop passes the repo config, and the last --config wins.
+def rubocop(config_file, *args)
+  Tempfile.create(['rubocop', '.json']) do |file|
+    system(
+      RUBOCOP, '--config', config_file, '--cache', 'false', *args,
+      '--format', 'json', '--out', file.path, out: :err
+    )
+    status = Process.last_status.exitstatus
+    abort 'RuboCop failed' unless [0, 1].include?(status)
+
+    JSON.parse(File.read(file.path))['files'].flat_map { |f| f['offenses'] }
+  end
+end
+
+def enable_cop(config_file, cop)
+  config = File.read(config_file)
+  disabled = /^#{Regexp.escape(cop)}:\n  Enabled: false$/
+  return unless config.match?(disabled)
+
+  File.write(config_file, config.sub(disabled, "#{cop}:\n  Enabled: true"))
+end
+
+def autocorrect(args)
+  options = { skip: [] }
+  OptionParser.new do |opts|
+    opts.on('--cop COP') { |cop| options[:cop] = cop }
+    opts.on('--skip COPS', Array) { |cops| options[:skip] = cops }
+  end.parse!(args)
+
+  config_file = File.realpath('.rubocop.yml')
+  config = RuboCop::ConfigStore.new.for_pwd
+  listed = YAML.load_file(config_file).keys
+
+  cops = if options[:cop]
+           [options[:cop]]
+         else
+           candidate_cops(config, listed, options[:skip])
+         end
+  warn "Counting offenses for #{cops.size} cops"
+
+  counts = rubocop(config_file, '--only', cops.join(',')).
+    select { |o| o['correctable'] }.
+    map { |o| o['cop_name'] }.
+    tally
+
+  # A correctable offense can still be left as it is, so go on to the next
+  # cop until one makes a change.
+  corrected = 0
+  cop, = counts.sort_by { |name, n| [-n, name] }.find do |name, count|
+    warn "Correcting #{count} #{name} offenses"
+    corrected = rubocop(config_file, '--only', name, '--autocorrect').
+      count { |o| o['corrected'] }
+    corrected.positive?
+  end
+
+  if cop
+    enable_cop(config_file, cop)
+    puts "cop=#{cop}", "offenses=#{corrected}"
+  else
+    warn 'No cop has offenses to correct'
+  end
+end
+
 case ARGV.shift
 when 'update'
   update
+when 'autocorrect'
+  autocorrect(ARGV)
 else
-  abort "Usage: #{$PROGRAM_NAME} update"
+  abort "Usage: #{$PROGRAM_NAME} update|autocorrect"
 end
