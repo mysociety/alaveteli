@@ -12,13 +12,21 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
+    # The autocorrect pull requests touch lines with offenses of other cops.
+    if: ${{ !startsWith(github.head_ref, 'rubocop-autocorrect/') }}
     steps:
     - uses: actions/checkout@v7
+
+    - name: Read the target Ruby version
+      id: ruby
+      run: |
+        echo "version=$(awk '/TargetRubyVersion:/ { print $2 }' .ruby-style.yml)" >> "$GITHUB_OUTPUT"
 
     - name: Install Ruby
       uses: ruby/setup-ruby@v1
       with:
-        ruby-version: 3.4
+        ruby-version: ${{ steps.ruby.outputs.version }}
 
     - name: Run RuboCop linter
       uses: reviewdog/action-rubocop@v2.22.0
