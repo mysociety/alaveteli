@@ -412,6 +412,9 @@ Rails.application.routes.draw do
         :as => :show_public_body_awaiting,
         :view => 'awaiting',
         :via => :get
+  match '/body/:url_name/statistics' => 'public_body#statistics',
+        :as => :show_public_body_statistics,
+        :via => :get
   match '/body/:url_name/:tag' => 'public_body#show',
         :as => :show_public_body_tag,
         :via => :get

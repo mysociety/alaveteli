@@ -94,6 +94,12 @@ class PublicBodyController < ApplicationController
     end
   end
 
+  # TODO: to be updated with real data
+  def statistics
+    @public_body = PublicBody.find_by_url_name_with_historic(params[:url_name])
+    raise ActiveRecord::RecordNotFound, "None found" if @public_body.nil?
+  end
+
   def list
     long_cache
 

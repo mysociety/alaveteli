@@ -1,0 +1,10 @@
+<% @title = "#{@public_body.name} - Statistics" %>
+
+<div class="statistics-page__header">
+  <p class="statistics-page__header__breadcrumb">
+    <%= link_to 'Back to authority', show_public_body_path(url_name: @public_body.url_name) %>
+  </p>
+  <h1><%= @public_body.name %></h1>
+</div>
+
+<%= render partial: 'statistics/request_outcomes' %>
