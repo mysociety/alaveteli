@@ -126,9 +126,7 @@ class TrackMailer < ApplicationMailer
           track_things_sent_email.save!
         end
       end
-      user.last_daily_track_email = now
-      user.no_xapian_reindex = true
-      user.save!(touch: false)
+      user.update_columns(last_daily_track_email: now)
       done_something = true
     end
     done_something
