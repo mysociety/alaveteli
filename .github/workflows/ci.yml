@@ -136,7 +136,7 @@ jobs:
       continue-on-error: true
       with:
         github-token: ${{ secrets.github_token }}
-        flag-name: run-${{ matrix.ruby }}-${{ matrix.gemfile || 'Gemfile' }}
+        flag-name: run-${{ matrix.ruby }}
         parallel: true
         fail-on-error: false
 
