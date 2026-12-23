@@ -7,6 +7,8 @@ ENV['BUNDLE_GEMFILE'] ||= File.expand_path('../../Gemfile',
 require 'rubygems'
 require 'bundler/setup'
 
+require 'net/http'
+
 require 'rubocop'
 require 'rubocop-performance'
 require 'rubocop-rails'
