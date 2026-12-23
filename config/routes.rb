@@ -908,7 +908,7 @@ Rails.application.routes.draw do
   #### Admin::Insights controller
   namespace :admin do
     resources :info_requests, only: [], path: 'requests' do
-      resources :insights, only: [:show, :new, :create, :destroy]
+      resources :insights, only: [:show, :create, :destroy]
     end
   end
   ####

@@ -1,5 +1,5 @@
 ##
-# Controller for running AI insights tasks from the admin UI
+# Admin pages for the Insights on a request
 #
 class Admin::InsightsController < AdminController
   before_action :check_feature_enabled, :find_info_request
@@ -8,22 +8,12 @@ class Admin::InsightsController < AdminController
   def show
   end
 
-  def new
-    last = Insight.last
-    @insight = @info_request.insights.new(
-      model: last&.model, temperature: last&.temperature || 0.3,
-      prompt_template: last&.prompt_template
-    )
-  end
-
   def create
-    @insight = @info_request.insights.new(insight_params)
-    if @insight.save
-      redirect_to admin_info_request_insight_path(@info_request, @insight),
-                  notice: 'Insight was successfully created.'
-    else
-      render :new
-    end
+    message = @info_request.incoming_messages.find(params[:incoming_message_id])
+    InsightJob.perform_later(message, :automatic_response_detection)
+    redirect_to admin_request_path(@info_request),
+                notice: 'The message will be checked for an automatic ' \
+                        'response. Reload the page to see the result.'
   end
 
   def destroy
@@ -46,15 +36,5 @@ class Admin::InsightsController < AdminController
 
   def find_insight
     @insight = @info_request.insights.find(params[:id])
-  end
-
-  def insight_params
-    params.require(:insight).permit(
-      if params[:insight][:template].present?
-        :template
-      else
-        [:model, :temperature, :prompt_template]
-      end
-    )
   end
 end

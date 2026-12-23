@@ -62,6 +62,20 @@
   </div>
 </div>
 
+<% if feature_enabled?(:insights) && Insight.public?(incoming_message) %>
+  <div class="control-group">
+    <label class="control-label">Check for an automatic response</label>
+    <div class="controls">
+      <%= button_to 'Check for automatic response',
+                    admin_info_request_insights_path(
+                      incoming_message.info_request
+                    ),
+                    params: { incoming_message_id: incoming_message.id },
+                    class: 'btn' %>
+    </div>
+  </div>
+<% end %>
+
 <div class="control-group">
   <label class="control-label">Inspect raw email</label>
 

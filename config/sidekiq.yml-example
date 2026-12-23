@@ -13,3 +13,7 @@ production:
     :queues:
       - xapian
       - low
+  insights:
+    :concurrency: 1
+    :queues:
+      - insights

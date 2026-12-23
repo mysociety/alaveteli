@@ -1,0 +1,8 @@
+{
+  "is_automatic": true,
+  "stage": "deberta",
+  "unresolved": false,
+  "reason": null,
+  "logistic_score": 0.9988855900274737,
+  "encoder_score": 0.9998739957809448
+}

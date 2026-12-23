@@ -14,14 +14,18 @@
           <b><%= name.humanize %></b>
         </td>
         <td>
-          <% if name == 'prompt' || name == 'response' %>
-            <pre><%= escape_once value&.strip %></pre>
-          <% else %>
-            <%= h admin_value(value) %>
-          <% end %>
+          <%= h admin_value(value) %>
         </td>
       </tr>
     <% end %>
+    <tr>
+      <td>
+        <b>Output</b>
+      </td>
+      <td>
+        <pre><%= JSON.pretty_generate(@insight.output) %></pre>
+      </td>
+    </tr>
   </tbody>
 </table>
 

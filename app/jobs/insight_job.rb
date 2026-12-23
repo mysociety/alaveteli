@@ -1,30 +1,14 @@
 ##
-# InsightJob is responsible for generating InfoRequest insights using an AI
-# model run via Ollama.
+# Produces one kind of Insight for a message by calling the Insights service.
 #
 class InsightJob < ApplicationJob
   queue_as :insights
 
-  delegate :model, :temperature, :prompt, to: :@insight
-
-  def perform(insight:)
-    @insight = insight
-
-    insight.update(output: results.first)
+  discard_on InsightsService::RejectedError do |job, error|
+    Rails.logger.warn("#{job.class} discarded: #{error.message}")
   end
 
-  private
-
-  def results
-    client.generate(
-      { model: model, prompt: prompt, temperature: temperature, stream: false }
-    )
-  end
-
-  def client
-    Ollama.new(
-      credentials: { address: ENV['OLLAMA_URL'] },
-      options: { server_sent_events: true }
-    )
+  def perform(subject, kind)
+    Insight.find_or_initialize_by(subject: subject, kind: kind).produce
   end
 end

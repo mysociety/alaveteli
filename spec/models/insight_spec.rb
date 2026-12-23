@@ -4,9 +4,10 @@
 #
 #  id              :bigint           not null, primary key
 #  info_request_id :bigint
-#  model           :string
-#  temperature     :decimal(8, 2)
-#  prompt_template :text
+#  subject_type    :string           not null
+#  subject_id      :bigint           not null
+#  kind            :string           not null
+#  input_digest    :string           not null
 #  output          :jsonb
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
@@ -14,122 +15,117 @@
 require 'spec_helper'
 
 RSpec.describe Insight, type: :model do
-  describe 'associations' do
-    it 'belongs to info_request' do
-      insight = FactoryBot.build(:insight)
-      expect(insight.info_request).to be_a(InfoRequest)
-    end
-
-    it 'has many outgoing_messages through info_request' do
-      insight = FactoryBot.build(:insight)
-      expect(insight.outgoing_messages).to all(be_a(OutgoingMessage))
-    end
-  end
-
   describe 'validations' do
-    it 'requires info_request' do
-      insight = FactoryBot.build(:insight)
-      insight.info_request = nil
+    it 'requires a known kind' do
+      insight = FactoryBot.build(:insight, kind: 'other')
       expect(insight).not_to be_valid
     end
 
-    it 'requires model' do
-      insight = FactoryBot.build(:insight)
-      insight.model = nil
-      expect(insight).not_to be_valid
+    it 'allows one insight for each subject and kind' do
+      insight = FactoryBot.create(:insight)
+      duplicate = FactoryBot.build(
+        :insight, subject: insight.subject, info_request: insight.info_request
+      )
+      expect(duplicate).not_to be_valid
     end
 
-    it 'requires temperature' do
-      insight = FactoryBot.build(:insight)
-      insight.temperature = nil
-      expect(insight).not_to be_valid
-    end
-
-    it 'requires prompt_template' do
-      insight = FactoryBot.build(:insight)
-      insight.prompt_template = nil
+    it 'requires an input digest' do
+      insight = FactoryBot.build(:insight, input_digest: nil)
       expect(insight).not_to be_valid
     end
   end
 
-  describe 'callbacks' do
-    it 'queues InsightJob after create' do
-      expect(InsightJob).to receive(:perform_later)
-      FactoryBot.create(:insight)
+  describe '#produce' do
+    let(:message) { FactoryBot.create(:incoming_message) }
+    let(:insight) do
+      Insight.new(subject: message, kind: :automatic_response_detection)
     end
-  end
 
-  describe '#template=' do
+    let(:client) { instance_double(InsightsService) }
+    let(:output) do
+      JSON.parse(file_fixture(
+        'insights_service/automatic_response_detection.json'
+      ).read)
+    end
+
     before do
-      Insight.register_template :foobar, title: 'Foobar', attributes: {
-        model: 'my_custom_model'
-      }
+      allow(InsightsService).to receive(:new).and_return(client)
+      allow(client).to receive(:call).and_return(output)
+      allow(message).to receive(:get_main_body_text_folded).
+        and_return('Out of office')
     end
 
-    it 'sets attributes from pre-defined template' do
-      insight = FactoryBot.build(:insight, template: 'foobar')
-      expect(insight.model).to eq('my_custom_model')
-    end
-  end
-
-  describe '#duration' do
-    it 'returns nil when total_duration is not present' do
-      insight = FactoryBot.build(:insight)
-      expect(insight.duration).to be_nil
+    it 'sends the redacted main body to the service' do
+      insight.produce
+      expect(client).to have_received(:call).
+        with('automatic_response_detection', body: 'Out of office', fast: false)
     end
 
-    it 'returns formatted duration when total_duration exists' do
-      insight = FactoryBot.build(:insight)
-      insight.output = { 'total_duration' => 3_000_000_000 }
-      expect(insight.duration).to eq('3 seconds')
-    end
-  end
-
-  describe '#prompt' do
-    it 'replaces [initial_request] with first outgoing message body' do
-      outgoing_message = instance_double(
-        OutgoingMessage, body: 'message content'
+    it 'saves the output for the request' do
+      insight.produce
+      expect(insight.reload).to have_attributes(
+        info_request: message.info_request, output: output
       )
-      insight = FactoryBot.build(
-        :insight, prompt_template: 'Template with [initial_request]'
-      )
-
-      allow(insight).to receive(:outgoing_messages).
-        and_return([outgoing_message])
-
-      expect(insight.prompt).to eq('Template with message content')
     end
 
-    it 'removes content tags from outgoing message body' do
-      outgoing_message = instance_double(
-        OutgoingMessage, body: 'Foo <|start_bar|>Bar<|end_bar|> Baz'
-      )
-      insight = FactoryBot.build(:insight, prompt_template: '[initial_request]')
-
-      allow(insight).to receive(:outgoing_messages).
-        and_return([outgoing_message])
-
-      expect(insight.prompt).to eq('Foo  Baz')
+    it 'does not call the service again for the same input' do
+      insight.produce
+      insight.produce
+      expect(client).to have_received(:call).once
     end
 
-    it 'removes single tags from outgoing message body' do
-      outgoing_message = instance_double(
-        OutgoingMessage, body: 'Foo <|eot_id|> Bar'
-      )
-      insight = FactoryBot.build(:insight, prompt_template: '[initial_request]')
-
-      allow(insight).to receive(:outgoing_messages).
-        and_return([outgoing_message])
-
-      expect(insight.prompt).to eq('Foo  Bar')
+    it 'calls the service again when the input changes' do
+      insight.produce
+      allow(message).to receive(:get_main_body_text_folded).
+        and_return('[REDACTED]')
+      insight.produce
+      expect(client).to have_received(:call).twice
     end
-  end
 
-  describe '#response' do
-    it 'returns response from output' do
-      insight = FactoryBot.build(:insight)
-      insight.output = { 'response' => 'test response' }
-      expect(insight.response).to eq('test response')
+    it 'cuts the body to the length the service allows' do
+      allow(message).to receive(:get_main_body_text_folded).
+        and_return('a' * 100_001)
+      insight.produce
+      expect(client).to have_received(:call).
+        with(anything, hash_including(body: 'a' * 100_000))
+    end
+
+    it 'skips a message with no body text' do
+      allow(message).to receive(:get_main_body_text_folded).and_return('')
+      insight.produce
+      expect(client).not_to have_received(:call)
+    end
+
+    it 'skips a hidden main body' do
+      message.get_main_body_text_part.update!(prominence: 'hidden')
+      insight.produce
+      expect(client).not_to have_received(:call)
+    end
+
+    it 'skips a hidden message' do
+      message.update!(prominence: 'hidden')
+      insight.produce
+      expect(client).not_to have_received(:call)
+    end
+
+    it 'skips a hidden request' do
+      message.info_request.update!(prominence: 'hidden')
+      insight.produce
+      expect(client).not_to have_received(:call)
+    end
+
+    it 'skips an embargoed request' do
+      FactoryBot.create(:embargo, info_request: message.info_request)
+      message.info_request.reload
+      insight.produce
+      expect(client).not_to have_received(:call)
+    end
+
+    it 'saves nothing when the service fails' do
+      allow(client).to receive(:call).
+        and_raise(InsightsService::Error.new('Down', status: 503))
+      expect { insight.produce }.to raise_error(InsightsService::Error)
+      expect(insight).not_to be_persisted
     end
   end
 end

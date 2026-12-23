@@ -79,6 +79,8 @@ class IncomingMessage < ApplicationRecord
            dependent: :destroy,
            inverse_of: :incoming_message
 
+  has_many :insights, as: :subject, dependent: :destroy
+
   after_destroy :update_request
   after_update :update_request
 
@@ -128,6 +130,10 @@ class IncomingMessage < ApplicationRecord
   # method for getting the response event.
   def response_event
     info_request_events.where(event_type: 'response').first
+  end
+
+  def insight(kind)
+    insights.find_by(kind: kind)
   end
 
   alias valid_to_reply_to? valid_to_reply_to

@@ -27,7 +27,7 @@ features.each do |feature|
   end
 end
 
-if ENV['OLLAMA_URL']
+if ENV['INSIGHTS_SERVICE_URL']
   backend.enable(:insights) unless backend.enabled?(:insights)
 else
   backend.disable(:insights)

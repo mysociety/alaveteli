@@ -1,0 +1,7 @@
+<% if output['unresolved'] %>
+  <span class="label label-warning">Automatic: Unresolved</span>
+<% elsif output['is_automatic'] %>
+  <span class="label label-info">Automatic: Yes</span>
+<% else %>
+  <span class="label">Automatic: No</span>
+<% end %>
