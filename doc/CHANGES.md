@@ -2,6 +2,8 @@
 
 ## Highlighted Features
 
+* Improve prominence/visibility checks for requests, messages and attachments,
+  to take into account the visibility of their parents (Graeme Porteous)
 * Handle array return value for auto-submitted mail header (gfrmin)
 * Restore logging of :email parameters (Gareth Rees)
 * Edit the prominence of requests and messages in their own admin forms
