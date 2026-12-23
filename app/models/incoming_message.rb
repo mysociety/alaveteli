@@ -38,7 +38,7 @@ require 'zip'
 
 class IncomingMessage < ApplicationRecord
   include Eventable
-  include MessageProminence
+  include Prominenceable
   include Erasable
   include Redactable
   include Taggable

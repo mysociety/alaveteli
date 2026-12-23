@@ -1,4 +1,4 @@
-RSpec.shared_examples 'concerns/message_prominence' do |*factory_opts|
+RSpec.shared_examples 'concerns/prominenceable' do |*factory_opts|
   let(:record) { FactoryBot.build(*factory_opts) }
 
   describe 'when validating' do

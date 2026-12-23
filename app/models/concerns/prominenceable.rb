@@ -1,4 +1,4 @@
-module MessageProminence
+module Prominenceable
   extend ActiveSupport::Concern
 
   included do

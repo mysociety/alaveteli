@@ -36,7 +36,7 @@ class FoiAttachment < ApplicationRecord
   include Rails.application.routes.url_helpers
   include LinkToHelper
 
-  include MessageProminence
+  include Prominenceable
 
   include ContentType
   include Erasable
