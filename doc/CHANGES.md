@@ -2,6 +2,8 @@
 
 ## Highlighted Features
 
+* Fix errors when a Pro user's Stripe customer is deleted in Stripe
+  (Graeme Porteous, Nik Gupta)
 * Handle array return value for auto-submitted mail header (gfrmin)
 * Restore logging of :email parameters (Gareth Rees)
 * Edit the prominence of requests and messages in their own admin forms
