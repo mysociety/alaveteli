@@ -403,6 +403,12 @@ RSpec.describe TrackController do
       expect(flash[:error]).to match('too long')
       expect(response).to redirect_to("/list")
     end
+
+    it 'raises RecordNotFound for an unknown view' do
+      expect {
+        get :track_list, params: { view: 'all', feed: 'feed' }
+      }.to raise_error(ActiveRecord::RecordNotFound)
+    end
   end
 
   describe "PUT #update" do

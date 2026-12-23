@@ -40,7 +40,7 @@ class TrackController < ApplicationController
     elsif @view == 'successful'
       @track_thing = TrackThing.create_track_for_all_successful_requests
     else
-      raise "unknown request list view " + @view.to_s
+      raise ActiveRecord::RecordNotFound, "Unknown request list view"
     end
 
     return atom_feed_internal if params[:feed] == 'feed'
