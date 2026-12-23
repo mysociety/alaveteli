@@ -43,7 +43,6 @@ RSpec.describe TrackMailer do
           to receive_message_chain(:where, :should_be_emailed, :find_each).
           and_yield(user)
         allow(user).to receive(:receive_email_alerts).and_return(true)
-        allow(user).to receive(:no_xapian_reindex=)
       end
 
       it 'asks for any daily track things for the user' do
@@ -56,15 +55,14 @@ RSpec.describe TrackMailer do
         subject
       end
 
-      it 'sets the no_xapian_reindex flag on the user' do
-        expect(user).to receive(:no_xapian_reindex=).with(true)
-        subject
+      it "updates the time of the user's last daily tracking email" do
+        expect { subject }.to change { user.reload.last_daily_track_email }.
+          to(Time.zone.now)
       end
 
-      it "updates the time of the user's last daily tracking email" do
-        expect(user).to receive(:last_daily_track_email=).with(Time.zone.now)
-        expect(user).to receive(:save!).with(touch: false)
-        subject
+      it 'updates the time when the Pro account sync fails' do
+        allow(user).to receive(:update_pro_account).and_raise(NoMethodError)
+        expect { subject }.to change { user.reload.last_daily_track_email }
       end
 
       it "does not update the user's last updated timestamp" do
@@ -159,7 +157,6 @@ RSpec.describe TrackMailer do
           and_yield(user)
         allow(user).to receive(:should_be_emailed?).and_return(false)
         allow(user).to receive(:receive_email_alerts).and_return(true)
-        allow(user).to receive(:no_xapian_reindex=)
       end
 
       it 'does not ask for any daily track things for the user' do
@@ -180,15 +177,8 @@ RSpec.describe TrackMailer do
         subject
       end
 
-      it 'does not set the no_xapian_reindex flag on the user' do
-        expect(user).not_to receive(:no_xapian_reindex=).with(true)
-        subject
-      end
-
       it 'does not update the time of the user\'s last daily tracking email' do
-        expect(user).
-          not_to receive(:last_daily_track_email=).with(Time.zone.now)
-        expect(user).not_to receive(:save!)
+        expect(user).not_to receive(:update_columns)
         subject
       end
 
