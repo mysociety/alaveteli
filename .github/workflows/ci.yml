@@ -21,6 +21,8 @@ jobs:
 
     outputs:
       skip_rspec: ${{ steps.skip.outputs.skip_rspec }}
+      ci_hash: ${{ steps.hash.outputs.ci }}
+      postgres_hash: ${{ steps.hash.outputs.postgres }}
 
     env:
       GH_TOKEN: ${{ github.token }}
@@ -40,27 +42,130 @@ jobs:
         fi
         echo "skip_rspec=false" >> "$GITHUB_OUTPUT"
 
-  rspec:
-    name: Ruby ${{ matrix.ruby }} / PostgreSQL ${{ matrix.postgres }}
-    runs-on: ubuntu-latest
+    - name: Checkout image files
+      uses: actions/checkout@v7
+      with:
+        sparse-checkout: |
+          config/packages
+          docker/Dockerfile-ci
+          docker/Dockerfile-postgres
+          docker/createdb.sh
+        sparse-checkout-cone-mode: false
+
+    # build-image.yml tags images with the same hashes.
+    - name: Hash image files
+      id: hash
+      run: |
+        CI=$(cat docker/Dockerfile-ci config/packages | sha256sum | cut -c 1-12)
+        POSTGRES=$(cat docker/Dockerfile-postgres docker/createdb.sh | \
+          sha256sum | cut -c 1-12)
+        echo "ci=$CI" >> "$GITHUB_OUTPUT"
+        echo "postgres=$POSTGRES" >> "$GITHUB_OUTPUT"
+
+  image:
+    name: CI image / Ruby ${{ matrix.ruby }} / Debian ${{ matrix.debian }}
 
     needs: check
     if: needs.check.outputs.skip_rspec == 'false'
 
     permissions:
       contents: read
+      packages: write
+
+    strategy:
+      matrix:
+        include:
+        - { ruby: '3.4', debian: trixie }
+        - { ruby: '4.0', debian: trixie }
+
+    uses: ./.github/workflows/build-image.yml
+    with:
+      image: alaveteli-ci
+      tag: ruby-${{ matrix.ruby }}-${{ matrix.debian }}
+      hash_files: docker/Dockerfile-ci target/config/packages
+      file: docker/Dockerfile-ci
+      context: target
+      build_args: |
+        RUBY_VERSION=${{ matrix.ruby }}
+        DEBIAN=${{ matrix.debian }}
+      skip_existing: true
+
+  postgres:
+    name: Postgres image / PostgreSQL ${{ matrix.postgres }}
+
+    needs: check
+    if: needs.check.outputs.skip_rspec == 'false'
+
+    permissions:
+      contents: read
+      packages: write
+
+    strategy:
+      matrix:
+        postgres: ['15']
+
+    uses: ./.github/workflows/build-image.yml
+    with:
+      image: alaveteli-postgres
+      tag: ${{ matrix.postgres }}
+      file: docker/Dockerfile-postgres
+      build_args: POSTGRES_VERSION=${{ matrix.postgres }}
+      hash_files: docker/Dockerfile-postgres docker/createdb.sh
+      skip_existing: true
+
+  rspec:
+    name: Ruby ${{ matrix.ruby }} / Debian ${{ matrix.debian }} / PostgreSQL ${{ matrix.postgres }}
+    runs-on: ubuntu-latest
+
+    needs: [check, image, postgres]
+    if: needs.check.outputs.skip_rspec == 'false'
+
+    permissions:
+      contents: read
+      packages: read
       checks: write # for coverallsapp/github-action to create new checks
 
     strategy:
       fail-fast: false
       matrix:
         include:
-        - { ruby: '3.4', postgres: 15.19 }
-        - { ruby: '4.0', postgres: 15.19 }
+        - { ruby: '3.4', debian: trixie, postgres: '15' }
+        - { ruby: '4.0', debian: trixie, postgres: '15' }
+
+    container:
+      image: ghcr.io/${{ github.repository_owner }}/alaveteli-ci:ruby-${{ matrix.ruby }}-${{ matrix.debian }}-${{ needs.check.outputs.ci_hash }}
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+
+    services:
+      postgres:
+        image: ghcr.io/${{ github.repository_owner }}/alaveteli-postgres:${{ matrix.postgres }}-${{ needs.check.outputs.postgres_hash }}
+        credentials:
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+        env:
+          POSTGRES_PASSWORD: postgres
+        options: >-
+          --health-cmd "pg_isready -q -h 127.0.0.1 -U postgres -d alaveteli_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+      # The image has Redis, but a job container does not start services.
+      redis:
+        image: redis:7
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
 
     env:
-      DATABASE_URL: postgres://postgres:postgres@localhost:5432/alaveteli_test
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/alaveteli_test
+      REDIS_URL: redis://redis:6379
       RAILS_ENV: test
+      BUNDLE_PATH: vendor/bundle
 
     steps:
     - name: Checkout repository
@@ -68,47 +173,15 @@ jobs:
       with:
         submodules: true
 
-    - name: Start PostgreSQL
-      run: |
-        docker build \
-          --build-arg POSTGRES_VERSION=${{ matrix.postgres }} \
-          --file docker/Dockerfile-postgres --tag alaveteli-postgres .
-        docker run --detach --name postgres \
-          --env POSTGRES_PASSWORD=postgres --publish 5432:5432 \
-          alaveteli-postgres
-        for _ in $(seq 60); do
-          if docker exec postgres \
-               pg_isready -q -h 127.0.0.1 -U postgres -d alaveteli_test; then
-            exit 0
-          fi
-          sleep 2
-        done
-        docker logs postgres
-        exit 1
-
-    - name: Make apt archives writable for the cache
-      run: sudo chown $USER /var/cache/apt/archives
-
-    - name: Cache apt packages
+    - name: Cache gems
       uses: actions/cache@v6
       with:
-        path: /var/cache/apt/archives/*.deb
-        key: apt-${{ runner.os }}-${{ hashFiles('config/packages') }}
+        path: vendor/bundle
+        key: gems-${{ matrix.ruby }}-${{ matrix.debian }}-${{ needs.check.outputs.ci_hash }}-${{ hashFiles('Gemfile.lock') }}
 
-    - name: Install packages
-      env:
-        DEBIAN_FRONTEND: noninteractive
+    - name: Install gems
       run: |
-        sudo apt-get -y update
-        sudo apt-get -y install --no-install-recommends \
-          exim4-daemon-light \
-          $(cut -d ' ' -f 1 config/packages | grep -Ev '(^#|wkhtml|bundler|^ruby|^rake)')
-
-    - name: Install Ruby ${{ matrix.ruby }}
-      uses: ruby/setup-ruby@v1
-      with:
-        ruby-version: ${{ matrix.ruby }}
-        bundler-cache: true
+        bundle install --jobs 4
 
     - name: Configure application and storage
       run: |

@@ -34,6 +34,10 @@ on:
         description: Core ref to take config/packages from
         type: string
         default: ''
+      skip_existing:
+        description: Skip the build if the tag exists
+        type: boolean
+        default: false
       no_cache:
         type: boolean
         default: false
@@ -74,9 +78,29 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
 
+    - name: Look for ${{ env.IMAGE }}
+      id: find
+      if: inputs.skip_existing
+      run: |
+        if docker manifest inspect "$IMAGE" > /dev/null 2>&1; then
+          echo "found=true" >> "$GITHUB_OUTPUT"
+        fi
+
+    # Fork pull requests get a read-only token.
+    - name: Check the image can be pushed
+      if: >-
+        inputs.skip_existing && steps.find.outputs.found != 'true' &&
+        github.event_name == 'pull_request' &&
+        github.event.pull_request.head.repo.full_name != github.repository
+      run: |
+        echo "::error::$IMAGE is missing. A maintainer must push this branch to $GITHUB_REPOSITORY."
+        exit 1
+
     - uses: docker/setup-buildx-action@v4
+      if: steps.find.outputs.found != 'true'
 
     - name: Build and push ${{ env.IMAGE }}
+      if: steps.find.outputs.found != 'true'
       uses: docker/build-push-action@v7
       with:
         context: ${{ inputs.context }}
