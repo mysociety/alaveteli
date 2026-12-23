@@ -1,0 +1,23 @@
+<div class="sidebar__section">
+  <h2>Statistics</h2>
+
+  <%# TODO: Replace it with real data %>
+  <div class="outcome-bar">
+    <span class="outcome-bar__segment outcome--successful" style="width: 40%"></span>
+    <span class="outcome-bar__segment outcome--in-progress" style="width: 10%"></span>
+    <span class="outcome-bar__segment outcome--unsuccessful" style="width: 30%"></span>
+    <span class="outcome-bar__segment outcome--unclassified" style="width: 20%"></span>
+    <button type="button" class="outcome-bar__toggle" popovertarget="outcome-legend" aria-label="Show request outcomes"></button>
+  </div>
+
+  <ul class="outcome-legend" id="outcome-legend" popover>
+    <li class="outcome-legend__item outcome--successful">40% Successful</li>
+    <li class="outcome-legend__item outcome--in-progress">10% In progress</li>
+    <li class="outcome-legend__item outcome--unsuccessful">30% Unsuccessful</li>
+    <li class="outcome-legend__item outcome--unclassified">20% Unclassified</li>
+  </ul>
+
+  <p><strong>1,234</strong> requests</p>
+  <p>Average to resolve a request: <strong>2 weeks</strong></p>
+  <%= link_to 'View more details', details_path %>
+</div>
