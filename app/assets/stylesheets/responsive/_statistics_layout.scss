@@ -80,3 +80,110 @@ a.leaderboard-person-details {
   font-size: 1.125em;
   padding: 0 0 1em 1em;
 }
+
+/* Statistics page for an authority */
+.statistics-page {
+  @include grid-column(12, $collapse: true);
+
+  .list-filter-item {
+    margin-bottom: 1em;
+  }
+
+  // Keep the tabs on one line on small screens
+  .filter-request-types li {
+    width: auto;
+  }
+}
+
+.statistics-page__header {
+  &__breadcrumb {
+    margin-top: 2rem;
+    margin-bottom: 0;
+  }
+
+  h1 {
+    margin: 0.5rem 0 2rem;
+  }
+}
+
+.statistics-page__view {
+  margin-bottom: 3em;
+}
+
+.statistics-page__year {
+  position: relative;
+  width: fit-content;
+  margin-bottom: 1em;
+
+  summary {
+    padding: 0.5em 0.75em;
+  }
+
+  ul {
+    position: absolute;
+    z-index: 1;
+    min-width: 100%;
+    max-height: 15em;
+    margin: -1px 0 0;
+    padding: 0;
+    overflow-y: auto;
+  }
+
+  a {
+    display: block;
+    padding: 0.5em 0.75em;
+  }
+}
+
+.statistics-page__summary {
+  margin-bottom: 2em;
+
+  @include respond-min( $main_menu-mobile_menu_cutoff ) {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 3em;
+  }
+}
+
+.statistics-page__dates {
+  display: block;
+}
+
+.statistics-page__outcomes ul {
+  margin: 0;
+  padding: 0;
+}
+
+.statistics-page__details summary {
+  margin-bottom: 1em;
+}
+
+.statistics-page__table {
+  overflow-x: auto;
+
+  table {
+    width: 100%;
+  }
+
+  th,
+  td {
+    padding: 0.5em;
+  }
+
+  // Keep the year or month visible when the table scrolls sideways
+  th:first-child {
+    position: sticky;
+    left: 0;
+  }
+
+  // More space before the Total column
+  th:last-child,
+  td:last-child {
+    padding-left: 3em;
+  }
+
+  .outcome-legend__item {
+    justify-content: flex-end;
+    margin-bottom: 0;
+  }
+}

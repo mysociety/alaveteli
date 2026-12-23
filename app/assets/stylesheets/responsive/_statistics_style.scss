@@ -18,3 +18,63 @@
   text-align: center;
   background: lighten(desaturate(#2688dc, 50), 40);
 }
+
+/* Statistics page for an authority */
+.statistics-page__total {
+  font-size: 1.5em;
+  line-height: 1.2;
+
+  strong {
+    font-size: 2em;
+  }
+}
+
+.statistics-page__header {
+  border-bottom: 1px solid #e9e9e9;
+}
+
+.statistics-page__dates {
+  font-size: 1rem;
+}
+
+.statistics-page__outcomes ul {
+  list-style: none;
+}
+
+.statistics-page summary {
+  cursor: pointer;
+}
+
+.statistics-page__table {
+  th,
+  td {
+    border-bottom: 1px solid #ccc;
+    text-align: right;
+  }
+
+  th:first-child {
+    background-color: $body-bg;
+    text-align: left;
+  }
+
+  .outcome-legend__item {
+    white-space: nowrap;
+  }
+}
+
+.statistics-page__year {
+  summary,
+  ul {
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    background-color: #fff;
+  }
+
+  ul {
+    list-style: none;
+  }
+
+  [aria-current] {
+    font-weight: bold;
+  }
+}
