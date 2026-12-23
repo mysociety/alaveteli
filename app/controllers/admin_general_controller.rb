@@ -33,14 +33,15 @@ class AdminGeneralController < AdminController
       @old_unclassified
     ].any?(&:any?)
 
-    @blank_contacts = PublicBody.without_request_email.order(updated_at: :desc)
+    @blank_contacts = PublicBody.without_request_email.
+      includes(:translations).order(updated_at: :desc)
 
     @new_body_requests = PublicBodyChangeRequest.
       includes(:public_body, :user).
         new_body_requests.
           open
     @body_update_requests = PublicBodyChangeRequest.
-      includes(:public_body, :user).
+      includes(:user, public_body: :translations).
         body_update_requests.
           open
 
@@ -51,7 +52,7 @@ class AdminGeneralController < AdminController
     ].any?(&:any?)
 
     @attention_comments = Comment.where(attention_requested: true).
-      not_embargoed.order(updated_at: :desc)
+      not_embargoed.includes(:info_request).order(updated_at: :desc)
 
     @comment_tasks = @attention_comments.any?
 

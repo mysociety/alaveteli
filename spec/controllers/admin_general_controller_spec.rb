@@ -106,6 +106,14 @@ RSpec.describe AdminGeneralController do
       expect(assigns[:blank_contacts]).to eq([newer, older])
     end
 
+    it 'preloads blank contact translations' do
+      FactoryBot.create(:blank_email_public_body)
+      sign_in admin_user
+      get :index
+      expect(assigns[:blank_contacts].first.association(:translations)).
+        to be_loaded
+    end
+
     it 'assigns new body request to the view' do
       add_body_request = FactoryBot.create(:add_body_request)
       sign_in admin_user
@@ -118,6 +126,14 @@ RSpec.describe AdminGeneralController do
       sign_in admin_user
       get :index
       expect(assigns[:body_update_requests]).to eq([update_body_request])
+    end
+
+    it 'preloads body update request authority translations' do
+      FactoryBot.create(:update_body_request)
+      sign_in admin_user
+      get :index
+      public_body = assigns[:body_update_requests].first.public_body
+      expect(public_body.association(:translations)).to be_loaded
     end
 
     context 'when there are more than 20 change requests' do
@@ -190,6 +206,14 @@ RSpec.describe AdminGeneralController do
       sign_in admin_user
       get :index
       expect(assigns[:attention_comments]).to eq([newer, older])
+    end
+
+    it 'preloads the requests of comments requiring attention' do
+      FactoryBot.create(:attention_requested_comment)
+      sign_in admin_user
+      get :index
+      expect(assigns[:attention_comments].first.association(:info_request)).
+        to be_loaded
     end
 
     context 'when there are comment tasks' do
