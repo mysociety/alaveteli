@@ -336,6 +336,10 @@ class OutgoingMessage < ApplicationRecord
 
   private
 
+  def prominence_parent
+    info_request
+  end
+
   def cache_from_name
     return if read_attribute(:from_name)
 

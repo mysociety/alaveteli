@@ -18,5 +18,9 @@ module Prominenceable
     def is_public?
       prominence == 'normal'
     end
+
+    def visibility
+      Calculator.new(self, prominence_parent)
+    end
   end
 end

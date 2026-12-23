@@ -28,4 +28,20 @@ RSpec.shared_examples 'concerns/prominenceable/inherited' do |*factory_opts|
       is_expected.to be true
     end
   end
+
+  describe '#visibility' do
+    subject { record.visibility.public? }
+
+    it { is_expected.to be true }
+
+    it 'is not public when the record is not public' do
+      record.prominence = 'requester_only'
+      is_expected.to be false
+    end
+
+    it 'is not public when the record it belongs to is not public' do
+      parent.prominence = 'hidden'
+      is_expected.to be false
+    end
+  end
 end

@@ -10,6 +10,10 @@ module Prominenceable
                            in: ->(record) { record.class.prominence_states }
   end
 
+  def visibility
+    raise NotImplementedError
+  end
+
   module ClassMethods
     def prominence_states
       %w(normal requester_only hidden)

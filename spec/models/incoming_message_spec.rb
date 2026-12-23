@@ -32,7 +32,9 @@ def populate_raw_email(fixture)
 end
 
 RSpec.describe IncomingMessage do
-  it_behaves_like 'concerns/prominenceable/inherited', :incoming_message
+  it_behaves_like 'concerns/prominenceable/inherited', :incoming_message do
+    let(:parent) { record.info_request }
+  end
   it_behaves_like 'concerns/taggable', :incoming_message
 
   describe '.is_searchable' do
