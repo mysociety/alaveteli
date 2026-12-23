@@ -26,7 +26,7 @@
   background-color: var(--outcome-color);
 }
 
-// Invisible button covering the bar. Desktop only, as mobile shows the legends
+// Invisible button for the bar(Desktop only). On mobile we show the legends instead.
 .outcome-bar__toggle {
   display: none;
 
@@ -125,4 +125,73 @@
     height: 0.75em;
     background-color: var(--outcome-color);
   }
+}
+
+// Vertical stacked columns graphs
+.outcome-chart {
+  --outcome-chart-radius: 4px;
+
+  display: flex;
+  gap: 2%;
+  height: 16em;
+  padding-top: 1.5em; // Space for the total (the tallest column)
+
+  @include respond-min( $main_menu-mobile_menu_cutoff ) {
+    gap: 4%;
+  }
+}
+
+.outcome-chart__column {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template: 1fr auto / minmax(0, 1fr);
+  text-align: center;
+}
+
+.outcome-chart__bar {
+  position: relative;
+  align-self: end;
+  display: flex;
+  flex-direction: column-reverse;
+
+  .outcome-bar__segment:last-child {
+    border-radius: var(--outcome-chart-radius) var(--outcome-chart-radius) 0 0;
+  }
+}
+
+.outcome-chart__total {
+  position: absolute;
+  bottom: 100%;
+  width: 100%;
+  font-size: 0.875em;
+}
+
+.outcome-chart__label {
+  font-weight: bold;
+  font-size: 0.75em;
+
+  @include respond-min( $main_menu-mobile_menu_cutoff ) {
+    font-size: 0.875em;
+  }
+}
+
+.outcome-breakdown__item {
+  margin-bottom: 1em;
+
+  strong {
+    margin-left: auto;
+  }
+
+  .outcome-bar {
+    margin: 0 0 0 1.25em;
+    border-radius: 3px;
+    overflow: hidden;
+    background-color: rgba(0, 0, 0, 0.08);
+  }
+}
+
+.outcome-breakdown__percentage {
+  min-width: 3em;
+  text-align: right;
 }
