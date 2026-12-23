@@ -38,7 +38,15 @@ class PublicBodyChangeRequestsController < ApplicationController
         true
       end
 
-    if verified && @change_request.save
+    if @change_request.public_body_email_unchanged?
+      flash[:error] = _(
+        "We are already using the suggested email address. If you are seeing " \
+        "recent errors with email deliveries to {{public_body_name}}, you " \
+        "can let us know.",
+        public_body_name: @change_request.public_body.name
+      )
+      render action: 'new'
+    elsif verified && @change_request.save
       @change_request.send_message
       redirect_to frontpage_url, notice: @change_request.thanks_notice
     else

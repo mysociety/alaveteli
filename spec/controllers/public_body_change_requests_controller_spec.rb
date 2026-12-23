@@ -167,6 +167,23 @@ RSpec.describe PublicBodyChangeRequestsController do
                       }
         expect(response).to redirect_to frontpage_url
       end
+
+      it 'should reject a request to use the current email address' do
+        allow(@controller).to receive(:verify_recaptcha).and_return(true)
+        cr_params = @change_request_params.update(
+          {
+            public_body_email: @public_body.request_email
+          }
+        )
+        post :create, params: {
+          public_body_change_request: cr_params
+        }
+        expected_text = "We are already using the suggested email address. " \
+                        "If you are seeing recent errors with email " \
+                        "deliveries to #{@public_body.name}, you can let us " \
+                        "know."
+        expect(flash[:error]).to eq(expected_text)
+      end
     end
   end
 end
