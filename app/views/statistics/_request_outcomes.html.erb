@@ -1,0 +1,520 @@
+<div class="statistics-page">
+  <h2>Statistics</h2>
+
+  <%# TODO: Check the conditional %>
+  <% if params[:year].blank? %>
+    <div class="statistics-page__view">
+      <div class="list-filter-item">
+        <div class="filter-request-types">
+          <ul>
+            <li><span>All time</span></li>
+            <li><a href="?year=2025">By year</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="statistics-page__total">
+        <strong>1,234</strong> requests
+        <span class="statistics-page__dates">01 January 2021 - 31 December 2025</span>
+      </p>
+
+      <div class="statistics-page__summary">
+        <div class="statistics-page__chart">
+          <h3>Requests by year</h3>
+
+          <%# TODO: Currently all the data are placeholders.%>
+          <div class="outcome-chart" aria-hidden="true">
+            <div class="outcome-chart__column">
+              <div class="outcome-chart__bar" style="height: 44%">
+                <span class="outcome-chart__total">150</span>
+                <%# TODO: Percentages are placeholders %>
+                <span class="outcome-bar__segment outcome--successful" style="height: 44.0%"></span>
+                <span class="outcome-bar__segment outcome--in-progress" style="height: 4.0%"></span>
+                <span class="outcome-bar__segment outcome--unsuccessful" style="height: 34.0%"></span>
+                <span class="outcome-bar__segment outcome--unclassified" style="height: 18.0%"></span>
+              </div>
+              <span class="outcome-chart__label">2021</span>
+            </div>
+            <div class="outcome-chart__column">
+              <div class="outcome-chart__bar" style="height: 58%">
+                <span class="outcome-chart__total">200</span>
+                <span class="outcome-bar__segment outcome--successful" style="height: 42.0%"></span>
+                <span class="outcome-bar__segment outcome--in-progress" style="height: 6.0%"></span>
+                <span class="outcome-bar__segment outcome--unsuccessful" style="height: 32.0%"></span>
+                <span class="outcome-bar__segment outcome--unclassified" style="height: 20.0%"></span>
+              </div>
+              <span class="outcome-chart__label">2022</span>
+            </div>
+            <div class="outcome-chart__column">
+              <div class="outcome-chart__bar" style="height: 70%">
+                <span class="outcome-chart__total">240</span>
+                <span class="outcome-bar__segment outcome--successful" style="height: 40.8%"></span>
+                <span class="outcome-bar__segment outcome--in-progress" style="height: 8.3%"></span>
+                <span class="outcome-bar__segment outcome--unsuccessful" style="height: 30.8%"></span>
+                <span class="outcome-bar__segment outcome--unclassified" style="height: 20.0%"></span>
+              </div>
+              <span class="outcome-chart__label">2023</span>
+            </div>
+            <div class="outcome-chart__column">
+              <div class="outcome-chart__bar" style="height: 87%">
+                <span class="outcome-chart__total">300</span>
+                <span class="outcome-bar__segment outcome--successful" style="height: 39.3%"></span>
+                <span class="outcome-bar__segment outcome--in-progress" style="height: 10.7%"></span>
+                <span class="outcome-bar__segment outcome--unsuccessful" style="height: 29.3%"></span>
+                <span class="outcome-bar__segment outcome--unclassified" style="height: 20.7%"></span>
+              </div>
+              <span class="outcome-chart__label">2024</span>
+            </div>
+            <div class="outcome-chart__column">
+              <div class="outcome-chart__bar" style="height: 100%">
+                <span class="outcome-chart__total">344</span>
+                <span class="outcome-bar__segment outcome--successful" style="height: 37.2%"></span>
+                <span class="outcome-bar__segment outcome--in-progress" style="height: 15.4%"></span>
+                <span class="outcome-bar__segment outcome--unsuccessful" style="height: 27.0%"></span>
+                <span class="outcome-bar__segment outcome--unclassified" style="height: 20.3%"></span>
+              </div>
+              <span class="outcome-chart__label">2025</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="statistics-page__outcomes">
+          <h3>Outcome breakdown</h3>
+
+          <ul class="outcome-breakdown">
+            <li class="outcome-breakdown__item outcome--successful">
+              <div class="outcome-legend__item">
+                Successful <strong>494</strong> <span class="outcome-breakdown__percentage">40%</span>
+              </div>
+              <div class="outcome-bar" aria-hidden="true">
+                <span class="outcome-bar__segment" style="width: 40%"></span>
+              </div>
+            </li>
+            <li class="outcome-breakdown__item outcome--in-progress">
+              <div class="outcome-legend__item">
+                In progress <strong>123</strong> <span class="outcome-breakdown__percentage">10%</span>
+              </div>
+              <div class="outcome-bar" aria-hidden="true">
+                <span class="outcome-bar__segment" style="width: 10%"></span>
+              </div>
+            </li>
+            <li class="outcome-breakdown__item outcome--unsuccessful">
+              <div class="outcome-legend__item">
+                Unsuccessful <strong>370</strong> <span class="outcome-breakdown__percentage">30%</span>
+              </div>
+              <div class="outcome-bar" aria-hidden="true">
+                <span class="outcome-bar__segment" style="width: 30%"></span>
+              </div>
+            </li>
+            <li class="outcome-breakdown__item outcome--unclassified">
+              <div class="outcome-legend__item">
+                Unclassified <strong>247</strong> <span class="outcome-breakdown__percentage">20%</span>
+              </div>
+              <div class="outcome-bar" aria-hidden="true">
+                <span class="outcome-bar__segment" style="width: 20%"></span>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <details class="statistics-page__details">
+        <summary>View requests by year as a table</summary>
+
+        <div class="statistics-page__table">
+          <table>
+            <caption class="visually-hidden">Requests by year and outcome</caption>
+            <thead>
+              <tr>
+                <th scope="col">Year</th>
+                <th scope="col"><span class="outcome-legend__item outcome--successful">Successful</span></th>
+                <th scope="col"><span class="outcome-legend__item outcome--in-progress">In progress</span></th>
+                <th scope="col"><span class="outcome-legend__item outcome--unsuccessful">Unsuccessful</span></th>
+                <th scope="col"><span class="outcome-legend__item outcome--unclassified">Unclassified</span></th>
+                <th scope="col">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">2021</th>
+                <td>66</td>
+                <td>6</td>
+                <td>51</td>
+                <td>27</td>
+                <td>150</td>
+              </tr>
+              <tr>
+                <th scope="row">2022</th>
+                <td>84</td>
+                <td>12</td>
+                <td>64</td>
+                <td>40</td>
+                <td>200</td>
+              </tr>
+              <tr>
+                <th scope="row">2023</th>
+                <td>98</td>
+                <td>20</td>
+                <td>74</td>
+                <td>48</td>
+                <td>240</td>
+              </tr>
+              <tr>
+                <th scope="row">2024</th>
+                <td>118</td>
+                <td>32</td>
+                <td>88</td>
+                <td>62</td>
+                <td>300</td>
+              </tr>
+              <tr>
+                <th scope="row">2025</th>
+                <td>128</td>
+                <td>53</td>
+                <td>93</td>
+                <td>70</td>
+                <td>344</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">Total</th>
+                <td>494</td>
+                <td>123</td>
+                <td>370</td>
+                <td>247</td>
+                <td>1,234</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </details>
+    </div>
+
+  <% else %>
+    <div class="statistics-page__view">
+      <div class="list-filter-item">
+        <div class="filter-request-types">
+          <ul>
+            <li><a href="?">All time</a></li>
+            <li><span>By year</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <%# TODO: We need a loop with all the available years %>
+      <details class="statistics-page__year">
+        <summary><span class="visually-hidden">Year:</span> 2025</summary>
+
+        <ul>
+          <li><a href="?year=2025" aria-current="page">2025</a></li>
+          <li><a href="?year=2024">2024</a></li>
+          <li><a href="?year=2023">2023</a></li>
+        </ul>
+      </details>
+
+      <p class="statistics-page__total">
+        <strong>344</strong> requests
+        <span class="statistics-page__dates">01 January 2025 - 31 December 2025</span>
+      </p>
+
+      <div class="statistics-page__summary">
+        <div class="statistics-page__chart">
+          <h3>Requests by month</h3>
+
+          <%# TODO: Placeholder data at the moment %>
+          <div class="outcome-chart" aria-hidden="true">
+            <div class="outcome-chart__column">
+              <div class="outcome-chart__bar" style="height: 49%">
+                <span class="outcome-chart__total">20</span>
+                <span class="outcome-bar__segment outcome--successful" style="height: 45.0%"></span>
+                <span class="outcome-bar__segment outcome--in-progress" style="height: 5.0%"></span>
+                <span class="outcome-bar__segment outcome--unsuccessful" style="height: 35.0%"></span>
+                <span class="outcome-bar__segment outcome--unclassified" style="height: 15.0%"></span>
+              </div>
+              <span class="outcome-chart__label">Jan</span>
+            </div>
+            <div class="outcome-chart__column">
+              <div class="outcome-chart__bar" style="height: 59%">
+                <span class="outcome-chart__total">24</span>
+                <span class="outcome-bar__segment outcome--successful" style="height: 45.8%"></span>
+                <span class="outcome-bar__segment outcome--in-progress" style="height: 8.3%"></span>
+                <span class="outcome-bar__segment outcome--unsuccessful" style="height: 33.3%"></span>
+                <span class="outcome-bar__segment outcome--unclassified" style="height: 12.5%"></span>
+              </div>
+              <span class="outcome-chart__label">Feb</span>
+            </div>
+            <div class="outcome-chart__column">
+              <div class="outcome-chart__bar" style="height: 66%">
+                <span class="outcome-chart__total">27</span>
+                <span class="outcome-bar__segment outcome--successful" style="height: 44.4%"></span>
+                <span class="outcome-bar__segment outcome--in-progress" style="height: 7.4%"></span>
+                <span class="outcome-bar__segment outcome--unsuccessful" style="height: 33.3%"></span>
+                <span class="outcome-bar__segment outcome--unclassified" style="height: 14.8%"></span>
+              </div>
+              <span class="outcome-chart__label">Mar</span>
+            </div>
+            <div class="outcome-chart__column">
+              <div class="outcome-chart__bar" style="height: 54%">
+                <span class="outcome-chart__total">22</span>
+                <span class="outcome-bar__segment outcome--successful" style="height: 40.9%"></span>
+                <span class="outcome-bar__segment outcome--in-progress" style="height: 9.1%"></span>
+                <span class="outcome-bar__segment outcome--unsuccessful" style="height: 31.8%"></span>
+                <span class="outcome-bar__segment outcome--unclassified" style="height: 18.2%"></span>
+              </div>
+              <span class="outcome-chart__label">Apr</span>
+            </div>
+            <div class="outcome-chart__column">
+              <div class="outcome-chart__bar" style="height: 71%">
+                <span class="outcome-chart__total">29</span>
+                <span class="outcome-bar__segment outcome--successful" style="height: 44.8%"></span>
+                <span class="outcome-bar__segment outcome--in-progress" style="height: 10.3%"></span>
+                <span class="outcome-bar__segment outcome--unsuccessful" style="height: 31.0%"></span>
+                <span class="outcome-bar__segment outcome--unclassified" style="height: 13.8%"></span>
+              </div>
+              <span class="outcome-chart__label">May</span>
+            </div>
+            <div class="outcome-chart__column">
+              <div class="outcome-chart__bar" style="height: 68%">
+                <span class="outcome-chart__total">28</span>
+                <span class="outcome-bar__segment outcome--successful" style="height: 42.9%"></span>
+                <span class="outcome-bar__segment outcome--in-progress" style="height: 10.7%"></span>
+                <span class="outcome-bar__segment outcome--unsuccessful" style="height: 28.6%"></span>
+                <span class="outcome-bar__segment outcome--unclassified" style="height: 17.9%"></span>
+              </div>
+              <span class="outcome-chart__label">Jun</span>
+            </div>
+            <div class="outcome-chart__column">
+              <div class="outcome-chart__bar" style="height: 80%">
+                <span class="outcome-chart__total">33</span>
+                <span class="outcome-bar__segment outcome--successful" style="height: 42.4%"></span>
+                <span class="outcome-bar__segment outcome--in-progress" style="height: 12.1%"></span>
+                <span class="outcome-bar__segment outcome--unsuccessful" style="height: 27.3%"></span>
+                <span class="outcome-bar__segment outcome--unclassified" style="height: 18.2%"></span>
+              </div>
+              <span class="outcome-chart__label">Jul</span>
+            </div>
+            <div class="outcome-chart__column">
+              <div class="outcome-chart__bar" style="height: 61%">
+                <span class="outcome-chart__total">25</span>
+                <span class="outcome-bar__segment outcome--successful" style="height: 36.0%"></span>
+                <span class="outcome-bar__segment outcome--in-progress" style="height: 16.0%"></span>
+                <span class="outcome-bar__segment outcome--unsuccessful" style="height: 24.0%"></span>
+                <span class="outcome-bar__segment outcome--unclassified" style="height: 24.0%"></span>
+              </div>
+              <span class="outcome-chart__label">Aug</span>
+            </div>
+            <div class="outcome-chart__column">
+              <div class="outcome-chart__bar" style="height: 78%">
+                <span class="outcome-chart__total">32</span>
+                <span class="outcome-bar__segment outcome--successful" style="height: 34.4%"></span>
+                <span class="outcome-bar__segment outcome--in-progress" style="height: 18.8%"></span>
+                <span class="outcome-bar__segment outcome--unsuccessful" style="height: 25.0%"></span>
+                <span class="outcome-bar__segment outcome--unclassified" style="height: 21.9%"></span>
+              </div>
+              <span class="outcome-chart__label">Sep</span>
+            </div>
+            <div class="outcome-chart__column">
+              <div class="outcome-chart__bar" style="height: 100%">
+                <span class="outcome-chart__total">41</span>
+                <span class="outcome-bar__segment outcome--successful" style="height: 34.1%"></span>
+                <span class="outcome-bar__segment outcome--in-progress" style="height: 19.5%"></span>
+                <span class="outcome-bar__segment outcome--unsuccessful" style="height: 24.4%"></span>
+                <span class="outcome-bar__segment outcome--unclassified" style="height: 22.0%"></span>
+              </div>
+              <span class="outcome-chart__label">Oct</span>
+            </div>
+            <div class="outcome-chart__column">
+              <div class="outcome-chart__bar" style="height: 85%">
+                <span class="outcome-chart__total">35</span>
+                <span class="outcome-bar__segment outcome--successful" style="height: 25.7%"></span>
+                <span class="outcome-bar__segment outcome--in-progress" style="height: 25.7%"></span>
+                <span class="outcome-bar__segment outcome--unsuccessful" style="height: 20.0%"></span>
+                <span class="outcome-bar__segment outcome--unclassified" style="height: 28.6%"></span>
+              </div>
+              <span class="outcome-chart__label">Nov</span>
+            </div>
+            <div class="outcome-chart__column">
+              <div class="outcome-chart__bar" style="height: 68%">
+                <span class="outcome-chart__total">28</span>
+                <span class="outcome-bar__segment outcome--successful" style="height: 17.9%"></span>
+                <span class="outcome-bar__segment outcome--in-progress" style="height: 32.1%"></span>
+                <span class="outcome-bar__segment outcome--unsuccessful" style="height: 17.9%"></span>
+                <span class="outcome-bar__segment outcome--unclassified" style="height: 32.1%"></span>
+              </div>
+              <span class="outcome-chart__label">Dec</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="statistics-page__outcomes">
+          <h3>Outcome breakdown</h3>
+
+          <ul class="outcome-breakdown">
+            <li class="outcome-breakdown__item outcome--successful">
+              <div class="outcome-legend__item">
+                Successful <strong>128</strong> <span class="outcome-breakdown__percentage">37%</span>
+              </div>
+              <div class="outcome-bar" aria-hidden="true">
+                <span class="outcome-bar__segment" style="width: 37%"></span>
+              </div>
+            </li>
+            <li class="outcome-breakdown__item outcome--in-progress">
+              <div class="outcome-legend__item">
+                In progress <strong>53</strong> <span class="outcome-breakdown__percentage">15%</span>
+              </div>
+              <div class="outcome-bar" aria-hidden="true">
+                <span class="outcome-bar__segment" style="width: 15%"></span>
+              </div>
+            </li>
+            <li class="outcome-breakdown__item outcome--unsuccessful">
+              <div class="outcome-legend__item">
+                Unsuccessful <strong>93</strong> <span class="outcome-breakdown__percentage">27%</span>
+              </div>
+              <div class="outcome-bar" aria-hidden="true">
+                <span class="outcome-bar__segment" style="width: 27%"></span>
+              </div>
+            </li>
+            <li class="outcome-breakdown__item outcome--unclassified">
+              <div class="outcome-legend__item">
+                Unclassified <strong>70</strong> <span class="outcome-breakdown__percentage">20%</span>
+              </div>
+              <div class="outcome-bar" aria-hidden="true">
+                <span class="outcome-bar__segment" style="width: 20%"></span>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <details class="statistics-page__details">
+        <summary>View requests by month as a table</summary>
+        <div class="statistics-page__table">
+          <table>
+            <caption class="visually-hidden">Requests by month and outcome</caption>
+            <thead>
+              <tr>
+                <th scope="col">Month</th>
+                <th scope="col"><span class="outcome-legend__item outcome--successful">Successful</span></th>
+                <th scope="col"><span class="outcome-legend__item outcome--in-progress">In progress</span></th>
+                <th scope="col"><span class="outcome-legend__item outcome--unsuccessful">Unsuccessful</span></th>
+                <th scope="col"><span class="outcome-legend__item outcome--unclassified">Unclassified</span></th>
+                <th scope="col">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">January</th>
+                <td>9</td>
+                <td>1</td>
+                <td>7</td>
+                <td>3</td>
+                <td>20</td>
+              </tr>
+              <tr>
+                <th scope="row">February</th>
+                <td>11</td>
+                <td>2</td>
+                <td>8</td>
+                <td>3</td>
+                <td>24</td>
+              </tr>
+              <tr>
+                <th scope="row">March</th>
+                <td>12</td>
+                <td>2</td>
+                <td>9</td>
+                <td>4</td>
+                <td>27</td>
+              </tr>
+              <tr>
+                <th scope="row">April</th>
+                <td>9</td>
+                <td>2</td>
+                <td>7</td>
+                <td>4</td>
+                <td>22</td>
+              </tr>
+              <tr>
+                <th scope="row">May</th>
+                <td>13</td>
+                <td>3</td>
+                <td>9</td>
+                <td>4</td>
+                <td>29</td>
+              </tr>
+              <tr>
+                <th scope="row">June</th>
+                <td>12</td>
+                <td>3</td>
+                <td>8</td>
+                <td>5</td>
+                <td>28</td>
+              </tr>
+              <tr>
+                <th scope="row">July</th>
+                <td>14</td>
+                <td>4</td>
+                <td>9</td>
+                <td>6</td>
+                <td>33</td>
+              </tr>
+              <tr>
+                <th scope="row">August</th>
+                <td>9</td>
+                <td>4</td>
+                <td>6</td>
+                <td>6</td>
+                <td>25</td>
+              </tr>
+              <tr>
+                <th scope="row">September</th>
+                <td>11</td>
+                <td>6</td>
+                <td>8</td>
+                <td>7</td>
+                <td>32</td>
+              </tr>
+              <tr>
+                <th scope="row">October</th>
+                <td>14</td>
+                <td>8</td>
+                <td>10</td>
+                <td>9</td>
+                <td>41</td>
+              </tr>
+              <tr>
+                <th scope="row">November</th>
+                <td>9</td>
+                <td>9</td>
+                <td>7</td>
+                <td>10</td>
+                <td>35</td>
+              </tr>
+              <tr>
+                <th scope="row">December</th>
+                <td>5</td>
+                <td>9</td>
+                <td>5</td>
+                <td>9</td>
+                <td>28</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">Total</th>
+                <td>128</td>
+                <td>53</td>
+                <td>93</td>
+                <td>70</td>
+                <td>344</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </details>
+    </div>
+  <% end %>
+
+  <p>Outcomes reflect each request's latest recorded status.</p>
+</div>
