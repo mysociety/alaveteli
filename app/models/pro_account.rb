@@ -46,6 +46,7 @@ class ProAccount < ApplicationRecord
 
   def update_stripe_customer
     return unless feature_enabled?(:pro_pricing)
+    return if stripe_customer_deleted? && !@token
 
     @subscriptions = nil unless stripe_customer
 
@@ -75,6 +76,11 @@ class ProAccount < ApplicationRecord
   def stripe_customer!
     return unless stripe_customer_id
 
-    AlaveteliPro::Customer.retrieve(stripe_customer_id)
+    customer = AlaveteliPro::Customer.retrieve(stripe_customer_id)
+    customer unless customer.deleted?
+  end
+
+  def stripe_customer_deleted?
+    stripe_customer_id.present? && !stripe_customer
   end
 end

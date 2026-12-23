@@ -115,6 +115,29 @@ RSpec.describe ProAccount, feature: :pro_pricing do
       end
     end
 
+    context 'with a Stripe customer deleted in Stripe' do
+      before do
+        pro_account.stripe_customer_id = customer.id
+        Stripe::Customer.delete(customer.id)
+      end
+
+      it 'does not create Stripe customer' do
+        expect(Stripe::Customer).to_not receive(:create)
+        pro_account.update_stripe_customer
+      end
+
+      context 'with a card token' do
+        before do
+          pro_account.token = double(id: stripe_helper.generate_card_token)
+        end
+
+        it 'stores a new Stripe customer ID' do
+          expect { pro_account.update_stripe_customer }.
+            to change(pro_account, :stripe_customer_id)
+        end
+      end
+    end
+
     context 'with pro_pricing disabled' do
       it 'does not store Stripe customer ID' do
         with_feature_disabled(:pro_pricing) do
@@ -174,6 +197,16 @@ RSpec.describe ProAccount, feature: :pro_pricing do
       it 'finds the Stripe::Customer linked to the ProAccount' do
         expect(pro_account.stripe_customer).to eq(customer)
       end
+    end
+
+    context 'with a Stripe customer deleted in Stripe' do
+      let(:pro_account) do
+        FactoryBot.build(:pro_account, stripe_customer_id: customer.id)
+      end
+
+      before { Stripe::Customer.delete(customer.id) }
+
+      it { is_expected.to be_nil }
     end
   end
 
