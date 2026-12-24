@@ -43,7 +43,7 @@ jobs:
         echo "skip_rspec=false" >> "$GITHUB_OUTPUT"
 
     - name: Checkout image files
-      uses: actions/checkout@v7
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         sparse-checkout: |
           config/packages
@@ -169,12 +169,12 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v7
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         submodules: true
 
     - name: Cache gems
-      uses: actions/cache@v6
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: vendor/bundle
         key: gems-${{ matrix.ruby }}-${{ matrix.debian }}-${{ needs.check.outputs.ci_hash }}-${{ hashFiles('Gemfile.lock') }}
@@ -205,7 +205,7 @@ jobs:
         bundle exec rspec gems/*/spec --format Fivemat
 
     - name: Coveralls Parallel
-      uses: coverallsapp/github-action@v2
+      uses: coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329 # v2.3.8
       continue-on-error: true
       with:
         github-token: ${{ secrets.github_token }}
@@ -225,7 +225,7 @@ jobs:
 
     steps:
       - name: Coveralls Finished
-        uses: coverallsapp/github-action@v2
+        uses: coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329 # v2.3.8
         with:
           github-token: ${{ secrets.github_token }}
           parallel-finished: true

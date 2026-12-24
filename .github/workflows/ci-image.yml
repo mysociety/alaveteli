@@ -135,7 +135,7 @@ jobs:
         package: [alaveteli-ci, alaveteli-postgres]
 
     steps:
-    - uses: actions/delete-package-versions@v5
+    - uses: actions/delete-package-versions@e5bc658cc4c965c472efe991f8beea3981499c55 # v5.0.0
       with:
         package-name: ${{ matrix.package }}
         package-type: container
