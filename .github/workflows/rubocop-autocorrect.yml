@@ -1,0 +1,225 @@
+name: RuboCop autocorrect
+
+on:
+  schedule:
+  # Every Tuesday at 04:00 UTC.
+  - cron: '0 4 * * 2'
+  workflow_dispatch:
+    inputs:
+      cop:
+        description: Cop to correct. Leave it empty to pick the cop with the most offenses.
+        required: false
+
+concurrency:
+  group: rubocop-autocorrect
+
+permissions:
+  contents: read
+
+env:
+  LABEL: rubocop-autocorrect
+
+jobs:
+  check:
+    name: Look for autocorrect pull requests
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      pull-requests: read
+
+    outputs:
+      open: ${{ steps.prs.outputs.open }}
+      skip: ${{ steps.prs.outputs.skip }}
+      ci_hash: ${{ steps.hash.outputs.ci }}
+      ruby: ${{ steps.ruby.outputs.version }}
+
+    steps:
+    # A pull request closed without a merge rejects its cop.
+    - name: Find open pull requests and rejected cops
+      id: prs
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        OPEN=$(gh pr list --repo "$GITHUB_REPOSITORY" --label "$LABEL" \
+          --state open --json number --jq length)
+        SKIP=$(gh pr list --repo "$GITHUB_REPOSITORY" --label "$LABEL" \
+          --state closed --limit 1000 --json headRefName,mergedAt \
+          --jq '[.[] | select(.mergedAt == null) | .headRefName |
+            ltrimstr("rubocop-autocorrect/")] | join(",")')
+        {
+          echo "open=$OPEN"
+          echo "skip=$SKIP"
+        } >> "$GITHUB_OUTPUT"
+
+    - name: Checkout image files and RuboCop config
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: develop
+        sparse-checkout: |
+          config/packages
+          docker/Dockerfile-ci
+          .ruby-style.yml
+        sparse-checkout-cone-mode: false
+
+    # build-image.yml tags images with the same hash.
+    - name: Hash image files
+      id: hash
+      run: |
+        CI=$(cat docker/Dockerfile-ci config/packages | sha256sum | cut -c 1-12)
+        echo "ci=$CI" >> "$GITHUB_OUTPUT"
+
+    - name: Read the target Ruby version
+      id: ruby
+      run: |
+        echo "version=$(awk '/TargetRubyVersion:/ { print $2 }' .ruby-style.yml)" >> "$GITHUB_OUTPUT"
+
+  autocorrect:
+    name: Correct a cop
+    runs-on: ubuntu-latest
+
+    needs: check
+    if: needs.check.outputs.open == '0'
+
+    permissions:
+      contents: write
+      packages: read
+
+    container:
+      image: ghcr.io/${{ github.repository_owner }}/alaveteli-ci:ruby-${{ needs.check.outputs.ruby }}-trixie-${{ needs.check.outputs.ci_hash }}
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+
+    env:
+      BUNDLE_PATH: vendor/bundle
+
+    outputs:
+      config: ${{ steps.config.outputs.changed }}
+      cop: ${{ steps.correct.outputs.cop }}
+      offenses: ${{ steps.correct.outputs.offenses }}
+      branch: ${{ steps.push.outputs.branch }}
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: develop
+
+    - name: Cache gems
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: vendor/bundle
+        key: gems-${{ needs.check.outputs.ruby }}-trixie-${{ needs.check.outputs.ci_hash }}-${{ hashFiles('Gemfile.lock') }}
+
+    - name: Install gems
+      run: |
+        bundle install --jobs 4
+
+    - name: Configure git
+      run: |
+        git config user.name 'github-actions[bot]'
+        git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
+    # Adds the cops of new RuboCop releases that Dependabot merged.
+    - name: Update the RuboCop config
+      id: config
+      run: |
+        script/rubocop-config update
+        if ! git diff --quiet; then
+          git commit -a -m 'Update the RuboCop config' \
+            -m 'List the cops of the RuboCop gems in Gemfile.lock.'
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+        fi
+
+    - name: Correct a cop
+      id: correct
+      env:
+        COP: ${{ inputs.cop }}
+        SKIP: ${{ needs.check.outputs.skip }}
+      run: |
+        if [ -n "$COP" ]; then
+          script/rubocop-config autocorrect --cop "$COP" >> "$GITHUB_OUTPUT"
+        else
+          script/rubocop-config autocorrect --skip "$SKIP" >> "$GITHUB_OUTPUT"
+        fi
+
+    - name: Commit the corrections
+      if: steps.correct.outputs.cop
+      env:
+        COP: ${{ steps.correct.outputs.cop }}
+      run: |
+        git commit -a -m "Fix $COP offenses" \
+          -m "Correct them with the RuboCop autocorrect script. The cop is on in
+        the config now, so new code follows it."
+
+    # The SHA only survives a merge commit, not a squash or rebase merge.
+    - name: Add the corrections to the blame ignore list
+      if: steps.correct.outputs.cop
+      env:
+        COP: ${{ steps.correct.outputs.cop }}
+      run: |
+        printf '# Fix %s offenses\n%s\n' "$COP" "$(git rev-parse HEAD)" \
+          >> .git-blame-ignore-revs
+        git add .git-blame-ignore-revs
+        git commit -m 'Add the fix commit to the blame ignore list' \
+          -m 'GitHub blame skips the commits in .git-blame-ignore-revs.'
+
+    - name: Push a branch
+      id: push
+      if: steps.config.outputs.changed || steps.correct.outputs.cop
+      env:
+        COP: ${{ steps.correct.outputs.cop }}
+      run: |
+        BRANCH="rubocop-autocorrect/${COP:-config}"
+        git push --force origin "HEAD:refs/heads/$BRANCH"
+        echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+
+  pull-request:
+    name: Open a pull request
+    runs-on: ubuntu-latest
+
+    needs: autocorrect
+    if: needs.autocorrect.outputs.branch
+
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+
+    steps:
+    - name: Open a pull request
+      env:
+        GH_TOKEN: ${{ github.token }}
+        CONFIG: ${{ needs.autocorrect.outputs.config }}
+        COP: ${{ needs.autocorrect.outputs.cop }}
+        OFFENSES: ${{ needs.autocorrect.outputs.offenses }}
+        BRANCH: ${{ needs.autocorrect.outputs.branch }}
+      run: |
+        if [ -n "$COP" ]; then
+          TITLE="Fix $COP offenses"
+          BODY="Corrects $OFFENSES \`$COP\` offenses with \`script/rubocop-config autocorrect\`, and turns the cop on in \`.ruby-style.yml\` if it was off.
+
+        Merge with a merge commit. A squash or rebase merge changes the SHA in \`.git-blame-ignore-revs\`.
+
+        Close this pull request without merging to stop the workflow from picking \`$COP\` again. Remove the \`$LABEL\` label from the closed pull request to let it pick the cop again."
+        else
+          TITLE='Update the RuboCop config'
+          BODY='No cop has offenses to correct.'
+        fi
+        if [ -n "$CONFIG" ]; then
+          BODY="$BODY
+
+        Also updates \`.ruby-style.yml\` with \`script/rubocop-config update\`. Check for renamed cops."
+        fi
+        gh label create "$LABEL" --repo "$GITHUB_REPOSITORY" --force \
+          --color ededed --description 'Weekly RuboCop autocorrect'
+        gh pr create --repo "$GITHUB_REPOSITORY" --base develop \
+          --head "$BRANCH" --label "$LABEL" --title "$TITLE" \
+          --body-file - <<EOF
+        $BODY
+
+        GitHub needs approval to run CI on a pull request that a workflow opens. Click "Approve workflows to run" to start CI.
+
+        [skip changelog]
+        EOF

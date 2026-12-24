@@ -17,7 +17,7 @@ jobs:
 
     steps:
     - name: Checkout code
-      uses: actions/checkout@v7
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
     - name: Check for [skip changelog]
       id: skip
@@ -25,9 +25,9 @@ jobs:
         PR_DESCRIPTION: ${{ github.event.pull_request.body }}
       run: |
         if echo "$PR_DESCRIPTION" | grep -q "\[skip changelog\]"; then
-          echo "skip_changelog=true" >> $GITHUB_OUTPUT
+          echo "skip_changelog=true" >> "$GITHUB_OUTPUT"
         else
-          echo "skip_changelog=false" >> $GITHUB_OUTPUT
+          echo "skip_changelog=false" >> "$GITHUB_OUTPUT"
         fi
 
     - name: Check for changes in doc/CHANGES.md
@@ -36,9 +36,9 @@ jobs:
         git fetch origin ${{ github.event.pull_request.base.ref }}
         FILES_CHANGED=$(git diff --name-only origin/${{ github.event.pull_request.base.ref }} ${{ github.sha }})
         if [[ "$FILES_CHANGED" == *"doc/CHANGES.md"* ]]; then
-          echo "changes_found=true" >> $GITHUB_OUTPUT
+          echo "changes_found=true" >> "$GITHUB_OUTPUT"
         else
-          echo "changes_found=false" >> $GITHUB_OUTPUT
+          echo "changes_found=false" >> "$GITHUB_OUTPUT"
         fi
 
     - name: Final Check

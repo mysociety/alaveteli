@@ -1,0 +1,115 @@
+name: Build image
+
+on:
+  workflow_call:
+    inputs:
+      image:
+        description: Package name
+        type: string
+        required: true
+      tag:
+        description: Image tag
+        type: string
+        required: true
+      hash_files:
+        description: Files to hash into the tag, the package list in `target`
+        type: string
+        default: ''
+      file:
+        description: Path of the Dockerfile
+        type: string
+        required: true
+      context:
+        description: Build context, `.` or `target` for the package list
+        type: string
+        default: .
+      build_args:
+        type: string
+        default: ''
+      dockerfile_ref:
+        description: Core ref to take the Dockerfile from
+        type: string
+        default: ''
+      packages_ref:
+        description: Core ref to take config/packages from
+        type: string
+        default: ''
+      skip_existing:
+        description: Skip the build if the tag exists
+        type: boolean
+        default: false
+      no_cache:
+        type: boolean
+        default: false
+
+jobs:
+  build:
+    name: Build ${{ inputs.image }}
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout Dockerfile
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: ${{ inputs.dockerfile_ref }}
+
+    - name: Checkout package list
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: ${{ inputs.packages_ref }}
+        path: target
+        sparse-checkout: config/packages
+        sparse-checkout-cone-mode: false
+
+    - name: Get image tag
+      env:
+        IMAGE: ghcr.io/${{ github.repository_owner }}/${{ inputs.image }}:${{ inputs.tag }}
+        HASH_FILES: ${{ inputs.hash_files }}
+      run: |
+        if [ -n "$HASH_FILES" ]; then
+          read -ra FILES <<< "$HASH_FILES"
+          IMAGE="$IMAGE-$(cat "${FILES[@]}" | sha256sum | cut -c 1-12)"
+        fi
+        echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+
+    - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+      with:
+        registry: ghcr.io
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Look for ${{ env.IMAGE }}
+      id: find
+      if: inputs.skip_existing
+      run: |
+        if docker manifest inspect "$IMAGE" > /dev/null 2>&1; then
+          echo "found=true" >> "$GITHUB_OUTPUT"
+        fi
+
+    # Fork pull requests get a read-only token.
+    - name: Check the image can be pushed
+      if: >-
+        inputs.skip_existing && steps.find.outputs.found != 'true' &&
+        github.event_name == 'pull_request' &&
+        github.event.pull_request.head.repo.full_name != github.repository
+      run: |
+        echo "::error::$IMAGE is missing. A maintainer must push this branch to $GITHUB_REPOSITORY."
+        exit 1
+
+    - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      if: steps.find.outputs.found != 'true'
+
+    - name: Build and push ${{ env.IMAGE }}
+      if: steps.find.outputs.found != 'true'
+      uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+      with:
+        context: ${{ inputs.context }}
+        file: ${{ inputs.file }}
+        build-args: ${{ inputs.build_args }}
+        tags: ${{ env.IMAGE }}
+        push: true
+        provenance: false
+        pull: true
+        no-cache: ${{ inputs.no_cache }}
+        cache-from: type=gha,scope=${{ inputs.image }}-${{ inputs.tag }}
+        cache-to: type=gha,mode=max,scope=${{ inputs.image }}-${{ inputs.tag }}
