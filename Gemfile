@@ -142,7 +142,7 @@ gem 'zip_tricks', '~> 5.6.0'
 # Gems that are part of Ruby's standard library but need version constraints as
 # they are required by other Gem dependencies
 gem 'benchmark', '~> 0.5.0'
-gem 'csv', '~> 3.3.7'
+gem 'csv', '~> 3.4.0'
 gem 'drb', '~> 2.3.0'
 gem 'ostruct', '~> 0.6.3'
 gem 'pstore', '~> 0.3.0'
