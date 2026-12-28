@@ -146,7 +146,7 @@ gem 'csv', '~> 3.3.7'
 gem 'drb', '~> 2.3.0'
 gem 'ostruct', '~> 0.6.3'
 gem 'pstore', '~> 0.3.0'
-gem 'rdoc', '~> 8.1.0'
+gem 'rdoc', '~> 8.2.0'
 gem 'uri', '~> 1.1.4'
 
 # Gems only used by the research export task
