@@ -39,6 +39,7 @@ RSpec.describe IncomingMessage do
     subject(:json) { message.json_for_api }
 
     let(:message) { FactoryBot.create(:incoming_message, :with_pdf_attachment) }
+    let(:attachment) { message.get_attachments_for_display.first }
 
     it 'includes the message as shown on the request page' do
       expect(json).to include(
@@ -48,6 +49,10 @@ RSpec.describe IncomingMessage do
         body: message.get_body_for_quoting
       )
       expect(json[:body]).to be_present
+    end
+
+    it 'includes the attachments but not the main body part' do
+      expect(json[:attachments]).to eq([attachment.json_for_api])
     end
 
     it 'includes quoted sections' do
@@ -74,6 +79,11 @@ RSpec.describe IncomingMessage do
         last_edit_editor: 'test', last_edit_comment: 'test'
       )
       expect(message.json_for_api[:from_name]).to eq('[REDACTED] Responder')
+    end
+
+    it 'omits attachments that are not public' do
+      attachment.update!(prominence: 'hidden', prominence_reason: 'private')
+      expect(message.reload.json_for_api[:attachments]).to be_empty
     end
 
     it 'omits the body when the main body part is not public' do

@@ -70,6 +70,8 @@ class FoiAttachment < ApplicationRecord
   delegate :expire, to: :info_request
   delegate :metadata, to: :file_blob, allow_nil: true
 
+  default_url_options[:host] = AlaveteliConfiguration.domain
+
   admin_columns exclude: %i[url_part_number within_rfc822_subject hexdigest],
                 include: %i[redacted_filename display_filename metadata]
 
@@ -340,6 +342,21 @@ class FoiAttachment < ApplicationRecord
       request_path(info_request),
       info_request.cached_messages_pattern
     ]
+  end
+
+  def json_for_api
+    {
+      id: id,
+      filename: display_filename,
+      content_type: content_type,
+      display_size: display_size,
+      url: get_attachment_url(
+        request_url_title: info_request.url_title,
+        incoming_message_id: incoming_message_id,
+        part: url_part_number,
+        file_name: display_filename
+      )
+    }
   end
 
   def load_attachment_from_incoming_message

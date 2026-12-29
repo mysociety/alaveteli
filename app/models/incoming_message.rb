@@ -218,7 +218,9 @@ class IncomingMessage < ApplicationRecord
       id: id,
       sent_at: sent_at,
       from_name: safe_from_name,
-      body: body_for_api
+      body: body_for_api,
+      attachments: get_attachments_for_display.
+        select { |a| Ability.guest.can?(:read, a) }.map(&:json_for_api)
     }
   end
 

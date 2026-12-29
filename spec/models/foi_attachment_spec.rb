@@ -118,6 +118,25 @@ RSpec.describe FoiAttachment do
     end
   end
 
+  describe '#json_for_api' do
+    let(:message) { FactoryBot.create(:incoming_message, :with_pdf_attachment) }
+    let(:attachment) { message.get_attachments_for_display.first }
+
+    it 'includes the public details and download URL' do
+      url_title = message.info_request.url_title
+      path = "/request/#{url_title}/response/#{message.id}/attach/" \
+             "#{attachment.url_part_number}/#{attachment.display_filename}"
+
+      expect(attachment.json_for_api).to eq(
+        id: attachment.id,
+        filename: attachment.display_filename,
+        content_type: 'application/pdf',
+        display_size: attachment.display_size,
+        url: "http://test.host#{path}"
+      )
+    end
+  end
+
   describe 'validation: must_be_unlockable_to_unlock' do
     let(:foi_attachment) do
       attachment = FactoryBot.create(:body_text, :locked)
