@@ -337,7 +337,8 @@ class FoiAttachment < ApplicationRecord
 
   def cached_urls
     [
-      request_path(info_request)
+      request_path(info_request),
+      info_request.cached_messages_pattern
     ]
   end
 

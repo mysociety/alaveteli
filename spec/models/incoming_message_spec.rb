@@ -35,6 +35,54 @@ RSpec.describe IncomingMessage do
   it_behaves_like 'concerns/message_prominence', :incoming_message
   it_behaves_like 'concerns/taggable', :incoming_message
 
+  describe '#json_for_api' do
+    subject(:json) { message.json_for_api }
+
+    let(:message) { FactoryBot.create(:incoming_message, :with_pdf_attachment) }
+
+    it 'includes the message as shown on the request page' do
+      expect(json).to include(
+        id: message.id,
+        sent_at: message.sent_at,
+        from_name: message.safe_from_name,
+        body: message.get_body_for_quoting
+      )
+      expect(json[:body]).to be_present
+    end
+
+    it 'includes quoted sections' do
+      message = FactoryBot.create(:plain_incoming_message)
+      message.update_columns(
+        cached_main_body_text_folded: 'FOLDED_QUOTED_SECTION',
+        cached_main_body_text_unfolded: "Original Message\n\nThe answer is 42\n"
+      )
+      expect(message.json_for_api[:body]).
+        to eq("Original Message\n\nThe answer is 42")
+    end
+
+    it 'includes the body of a message nobody has viewed yet' do
+      message = FactoryBot.create(:plain_incoming_message)
+      message.update_columns(last_parsed: nil)
+      message = described_class.find(message.id)
+      expect(message.json_for_api[:body]).to be_present
+    end
+
+    it 'applies censor rules' do
+      message = FactoryBot.create(:plain_incoming_message)
+      message.info_request.censor_rules.create!(
+        text: 'Bob', replacement: '[REDACTED]',
+        last_edit_editor: 'test', last_edit_comment: 'test'
+      )
+      expect(message.json_for_api[:from_name]).to eq('[REDACTED] Responder')
+    end
+
+    it 'omits the body when the main body part is not public' do
+      message.get_main_body_text_part.
+        update!(prominence: 'hidden', prominence_reason: 'private')
+      expect(message.reload.json_for_api[:body]).to be_empty
+    end
+  end
+
   describe '.is_searchable' do
     subject { described_class.is_searchable }
 

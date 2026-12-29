@@ -113,7 +113,8 @@ RSpec.describe FoiAttachment do
       im = FactoryBot.create(:plain_incoming_message)
       att.incoming_message = im
       request_path = "/request/" + att.info_request.url_title
-      expect(att.cached_urls).to eq([request_path])
+      expect(att.cached_urls).
+        to eq([request_path, att.info_request.cached_messages_pattern])
     end
   end
 

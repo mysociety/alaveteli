@@ -135,6 +135,8 @@ RSpec.describe InfoRequest do
                 '/body/' + request.public_body.url_name,
                 '/request/' + request.url_title,
                 '/request/' + request.url_title + '/details',
+                '^/request/' + request.url_title +
+                  '/(incoming|outgoing)/[0-9]+\\.json',
                 '^/list',
                 '/request/' + request.url_title + '/feed',
                 '^/feed/list/',

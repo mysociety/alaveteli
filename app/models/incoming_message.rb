@@ -212,6 +212,25 @@ class IncomingMessage < ApplicationRecord
     (Time.zone.now - created_at) <= 3.days
   end
 
+  # Only includes what a signed out visitor can read on the request page
+  def json_for_api
+    {
+      id: id,
+      sent_at: sent_at,
+      from_name: safe_from_name,
+      body: body_for_api
+    }
+  end
+
+  # Includes quoted sections, as anyone can expand them on the request page
+  def body_for_api
+    return '' if Ability.guest.cannot?(:read, get_main_body_text_part)
+
+    get_main_body_text_unfolded.strip
+  rescue FoiAttachment::MaskingError, FoiAttachment::MissingError
+    ''
+  end
+
   def storage_keys
     keys = {}
     keys[:raw_email] = raw_email.storage_key

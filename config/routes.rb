@@ -152,6 +152,16 @@ Rails.application.routes.draw do
         :via => :get,
         :constraints => { :part => /\d+/ }
 
+  #### Request messages controller
+  scope path: 'request/:request_url_title',
+        controller: 'request_messages',
+        format: true,
+        constraints: { format: 'json' } do
+    get 'incoming/:id', action: 'incoming', as: :request_incoming_message
+    get 'outgoing/:id', action: 'outgoing', as: :request_outgoing_message
+  end
+  ####
+
   #### Attachment controller
   resources :attachment_masks, only: [], path: :attachments do
     get 'wait', on: :member, as: :wait_for

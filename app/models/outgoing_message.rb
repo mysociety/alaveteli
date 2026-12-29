@@ -322,6 +322,18 @@ class OutgoingMessage < ApplicationRecord
     get_text_for_indexing(strip_salutation=false)
   end
 
+  # Only includes what a signed out visitor can read on the request page
+  def json_for_api
+    {
+      id: id,
+      message_type: message_type,
+      what_doing: what_doing,
+      last_sent_at: last_sent_at,
+      from_name: safe_from_name,
+      body: get_body_for_text_display
+    }
+  end
+
   def xapian_reindex_after_update
     return unless saved_change_to_attribute?(:body)
 
