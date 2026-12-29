@@ -49,6 +49,7 @@ module AlaveteliConfiguration
       ENABLE_ALAVETELI_PRO: false,
       ENABLE_ANNOTATIONS: true,
       ENABLE_ANTI_SPAM: false,
+      ENABLE_MESSAGE_JSON: false,
       ENABLE_PUBLIC_ANNOTATIONS: true,
       ENABLE_PROJECTS: false,
       ENABLE_PRO_PRICING: false,
