@@ -2,8 +2,9 @@
 
 ## Highlighted Features
 
-* Add JSON for a single message of a request. Set `ENABLE_MESSAGE_JSON` to
-  `true` to turn it on (Stefano Perfili)
+* Add JSON for a single message of a request, linked from the JSON versions of
+  requests and feeds. Set `ENABLE_MESSAGE_JSON` to `true` to turn it on
+  (Stefano Perfili)
 * Handle array return value for auto-submitted mail header (gfrmin)
 * Restore logging of :email parameters (Gareth Rees)
 * Edit the prominence of requests and messages in their own admin forms
