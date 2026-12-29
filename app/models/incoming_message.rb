@@ -39,6 +39,8 @@ require 'zip'
 class IncomingMessage < ApplicationRecord
   include Eventable
   include MessageProminence
+  include Rails.application.routes.url_helpers
+  include LinkToHelper
   include Erasable
   include Redactable
   include Taggable
@@ -81,6 +83,8 @@ class IncomingMessage < ApplicationRecord
 
   after_destroy :update_request
   after_update :update_request
+
+  default_url_options[:host] = AlaveteliConfiguration.domain
 
   scope :pro, -> { joins(:info_request).merge(InfoRequest.pro) }
   scope :is_searchable, -> { where(prominence: 'normal') }
@@ -210,6 +214,28 @@ class IncomingMessage < ApplicationRecord
   # Has message arrived "recently"?
   def recently_arrived
     (Time.zone.now - created_at) <= 3.days
+  end
+
+  # Only includes what a signed out visitor can read on the request page
+  def json_for_api
+    {
+      id: id,
+      url: incoming_message_url(self),
+      sent_at: sent_at,
+      from_name: safe_from_name,
+      body: body_for_api,
+      attachments: get_attachments_for_display.
+        select { |a| Ability.guest.can?(:read, a) }.map(&:json_for_api)
+    }
+  end
+
+  # Includes quoted sections, as anyone can expand them on the request page
+  def body_for_api
+    return '' if Ability.guest.cannot?(:read, get_main_body_text_part)
+
+    get_main_body_text_unfolded.strip
+  rescue FoiAttachment::MaskingError, FoiAttachment::MissingError
+    ''
   end
 
   def storage_keys

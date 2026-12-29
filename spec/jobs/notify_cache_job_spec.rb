@@ -22,7 +22,12 @@ RSpec.describe NotifyCacheJob, type: :job do
       with(headers:
         {
           'X-Invalidate-Pattern' =>
-            /^\^(\/(en|es|fr|en_GB))?\/(list|feed\/list\/|body\/list)$/
+            %r{
+              ^\^(/(en|es|fr|en_GB))?/(
+                list|feed/list/|body/list|
+                request/[a-z0-9_]+/\(incoming\|outgoing\)/\[0-9\]\+\\\.json
+              )$
+            }x
         }).
       to_return(status: 200, body: "", headers: {})
   end
@@ -31,7 +36,7 @@ RSpec.describe NotifyCacheJob, type: :job do
     let(:args) { [request] }
 
     it 'calls out to varnish correctly' do
-      expect(Rails.logger).to receive(:debug).exactly(55).times
+      expect(Rails.logger).to receive(:debug).exactly(60).times
       perform
     end
   end
@@ -50,7 +55,7 @@ RSpec.describe NotifyCacheJob, type: :job do
 
     it 'calls out to varnish correctly' do
       attachment.incoming_message = im
-      expect(Rails.logger).to receive(:debug).exactly(5).times
+      expect(Rails.logger).to receive(:debug).exactly(10).times
       perform
     end
   end

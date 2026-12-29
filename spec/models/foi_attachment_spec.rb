@@ -113,7 +113,27 @@ RSpec.describe FoiAttachment do
       im = FactoryBot.create(:plain_incoming_message)
       att.incoming_message = im
       request_path = "/request/" + att.info_request.url_title
-      expect(att.cached_urls).to eq([request_path])
+      expect(att.cached_urls).
+        to eq([request_path, att.info_request.cached_messages_pattern])
+    end
+  end
+
+  describe '#json_for_api' do
+    let(:message) { FactoryBot.create(:incoming_message, :with_pdf_attachment) }
+    let(:attachment) { message.get_attachments_for_display.first }
+
+    it 'includes the public details and download URL' do
+      url_title = message.info_request.url_title
+      path = "/request/#{url_title}/response/#{message.id}/attach/" \
+             "#{attachment.url_part_number}/#{attachment.display_filename}"
+
+      expect(attachment.json_for_api).to eq(
+        id: attachment.id,
+        filename: attachment.display_filename,
+        content_type: 'application/pdf',
+        display_size: attachment.display_size,
+        url: "http://test.host#{path}"
+      )
     end
   end
 

@@ -26,6 +26,44 @@ RSpec.describe OutgoingMessage do
   it_behaves_like 'concerns/message_prominence', :initial_request
   it_behaves_like 'concerns/taggable', :initial_request
 
+  describe '#json_for_api' do
+    subject(:json) { message.json_for_api }
+
+    let(:message) do
+      FactoryBot.create(:initial_request,
+                        body: 'Please email secret@example.com about badgers')
+    end
+
+    it 'includes the message as shown on the request page' do
+      expect(json).to include(
+        id: message.id,
+        message_type: 'initial_request',
+        what_doing: 'normal_sort',
+        last_sent_at: message.last_sent_at,
+        from_name: message.safe_from_name
+      )
+    end
+
+    it 'links to the message on the request page' do
+      expect(json[:url]).to eq(
+        "http://#{AlaveteliConfiguration.domain}/request/" \
+        "#{message.info_request.url_title}#outgoing-#{message.id}"
+      )
+    end
+
+    it 'masks email addresses' do
+      expect(json[:body]).to eq('Please email [email address] about badgers')
+    end
+
+    it 'applies censor rules' do
+      message.info_request.censor_rules.create!(
+        text: 'badgers', replacement: '[REDACTED]',
+        last_edit_editor: 'test', last_edit_comment: 'test'
+      )
+      expect(json[:body]).to eq('Please email [email address] about [REDACTED]')
+    end
+  end
+
   describe '.is_searchable' do
     subject { described_class.is_searchable }
 

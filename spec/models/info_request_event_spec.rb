@@ -205,6 +205,50 @@ RSpec.describe InfoRequestEvent do
     end
   end
 
+  describe '#json_for_api' do
+    subject(:json) { event.json_for_api(false) }
+
+    let(:event) { FactoryBot.create(:response_event) }
+
+    before do
+      allow(AlaveteliConfiguration).
+        to receive(:enable_message_json).and_return(true)
+    end
+
+    it 'links to the JSON of an incoming message' do
+      expect(json[:message_url]).to eq(
+        "http://test.host/request/#{event.info_request.url_title}/incoming/" \
+        "#{event.incoming_message_id}.json"
+      )
+    end
+
+    it 'links to the JSON of an outgoing message' do
+      event = FactoryBot.create(:sent_event)
+      expect(event.json_for_api(false)[:message_url]).to eq(
+        "http://test.host/request/#{event.info_request.url_title}/outgoing/" \
+        "#{event.outgoing_message_id}.json"
+      )
+    end
+
+    it 'does not load the message to link to it' do
+      event = described_class.find(self.event.id)
+      event.json_for_api(false)
+      expect(event.association(:incoming_message)).not_to be_loaded
+    end
+
+    it 'has no message link when message JSON is turned off' do
+      allow(AlaveteliConfiguration).
+        to receive(:enable_message_json).and_return(false)
+      expect(json).to have_key(:display_status)
+      expect(json).not_to have_key(:message_url)
+    end
+
+    it 'has no message link for other kinds of event' do
+      event = FactoryBot.create(:info_request_event)
+      expect(event.json_for_api(false)).not_to have_key(:message_url)
+    end
+  end
+
   describe '#described_at' do
     let(:ire) { FactoryBot.create(:info_request_event) }
 

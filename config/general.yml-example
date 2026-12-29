@@ -870,6 +870,17 @@ PRODUCTION_MAILER_DELIVERY_METHOD: sendmail
 # ---
 ENABLE_WIDGETS: false
 
+# If ENABLE_MESSAGE_JSON is set to true, Alaveteli will serve the text of each
+# public message as JSON, and link to it from the JSON versions of requests and
+# feeds. This makes it easier for people to read a request with other software,
+# such as AI tools. It doesn't require people to sign in, or limit how many
+# messages they can read.
+#
+# ENABLE_MESSAGE_JSON – Boolean (default: false)
+#
+# ---
+ENABLE_MESSAGE_JSON: false
+
 # Let users turn on two factor authentication with an authenticator app. Users
 # who turn it on must give a code when they sign in and when they change their
 # password. Two factor auth is opt-in per user. To make admins use it, set

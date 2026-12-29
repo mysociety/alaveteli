@@ -437,6 +437,10 @@ class InfoRequestEvent < ApplicationRecord
 
     if is_incoming_message? || is_outgoing_message?
       ret[:display_status] = display_status
+
+      if AlaveteliConfiguration.enable_message_json
+        ret[:message_url] = message_json_url
+      end
     end
 
     if snippet_highlight_proc
@@ -450,6 +454,21 @@ class InfoRequestEvent < ApplicationRecord
     end
 
     ret
+  end
+
+  # Where to get the text of this event's message. Built from the ids alone, so
+  # that listing events doesn't load every message. The URL checks access.
+  def message_json_url
+    helpers = Rails.application.routes.url_helpers
+    options = { host: AlaveteliConfiguration.domain, format: 'json' }
+
+    if is_incoming_message?
+      helpers.request_incoming_message_url(info_request.url_title,
+                                           incoming_message_id, options)
+    else
+      helpers.request_outgoing_message_url(info_request.url_title,
+                                           outgoing_message_id, options)
+    end
   end
 
   def set_calculated_state!(state)

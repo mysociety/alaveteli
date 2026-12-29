@@ -1601,6 +1601,7 @@ class InfoRequest < ApplicationRecord
       public_body_path(public_body),
       request_path(self),
       request_details_path(self),
+      cached_messages_pattern,
       '^/list',
       do_track_path(feed_request, feed = 'feed'),
       '^/feed/list/',
@@ -1609,6 +1610,11 @@ class InfoRequest < ApplicationRecord
       user_path(user),
       show_user_wall_path(url_name: user.url_name)
     ]
+  end
+
+  # Matches the JSON of every message in this request
+  def cached_messages_pattern
+    "^#{request_path(self)}/(incoming|outgoing)/[0-9]+\\.json"
   end
 
   # Return only this request in a chainable relation. This is mainly for
