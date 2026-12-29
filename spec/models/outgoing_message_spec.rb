@@ -44,6 +44,13 @@ RSpec.describe OutgoingMessage do
       )
     end
 
+    it 'links to the message on the request page' do
+      expect(json[:url]).to eq(
+        "http://#{AlaveteliConfiguration.domain}/request/" \
+        "#{message.info_request.url_title}#outgoing-#{message.id}"
+      )
+    end
+
     it 'masks email addresses' do
       expect(json[:body]).to eq('Please email [email address] about badgers')
     end

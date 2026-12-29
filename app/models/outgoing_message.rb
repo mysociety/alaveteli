@@ -326,6 +326,7 @@ class OutgoingMessage < ApplicationRecord
   def json_for_api
     {
       id: id,
+      url: outgoing_message_url(self),
       message_type: message_type,
       what_doing: what_doing,
       last_sent_at: last_sent_at,

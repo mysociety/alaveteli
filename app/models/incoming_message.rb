@@ -39,6 +39,8 @@ require 'zip'
 class IncomingMessage < ApplicationRecord
   include Eventable
   include MessageProminence
+  include Rails.application.routes.url_helpers
+  include LinkToHelper
   include Erasable
   include Redactable
   include Taggable
@@ -81,6 +83,8 @@ class IncomingMessage < ApplicationRecord
 
   after_destroy :update_request
   after_update :update_request
+
+  default_url_options[:host] = AlaveteliConfiguration.domain
 
   scope :pro, -> { joins(:info_request).merge(InfoRequest.pro) }
   scope :is_searchable, -> { where(prominence: 'normal') }
@@ -216,6 +220,7 @@ class IncomingMessage < ApplicationRecord
   def json_for_api
     {
       id: id,
+      url: incoming_message_url(self),
       sent_at: sent_at,
       from_name: safe_from_name,
       body: body_for_api,

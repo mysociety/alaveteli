@@ -51,6 +51,13 @@ RSpec.describe IncomingMessage do
       expect(json[:body]).to be_present
     end
 
+    it 'links to the message on the request page' do
+      expect(json[:url]).to eq(
+        "http://#{AlaveteliConfiguration.domain}/request/" \
+        "#{message.info_request.url_title}#incoming-#{message.id}"
+      )
+    end
+
     it 'includes the attachments but not the main body part' do
       expect(json[:attachments]).to eq([attachment.json_for_api])
     end
