@@ -212,4 +212,24 @@ RSpec.describe HelpController do
       expect(response).to redirect_to(frontpage_path)
     end
   end
+
+  describe 'GET #action' do
+    it 'renders a help template that has no dedicated action' do
+      get :action, params: { template: 'credits' }
+      expect(response).to be_successful
+      expect(response).to render_template('help/credits')
+    end
+
+    it 'raises RouteNotFound for an unknown help page' do
+      expect {
+        get :action, params: { template: 'refusal' }
+      }.to raise_error(ApplicationController::RouteNotFound)
+    end
+
+    it 'does not render a help partial as a page' do
+      expect {
+        get :action, params: { template: '_sidebar' }
+      }.to raise_error(ApplicationController::RouteNotFound)
+    end
+  end
 end

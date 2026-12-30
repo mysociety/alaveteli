@@ -9,12 +9,12 @@ module IncomingMessage::MainBody
   # it
   def get_main_body_text_folded # rubocop:disable Naming/AccessorMethodName
     _cache_main_body_text if cached_main_body_text_folded.nil?
-    cached_main_body_text_folded
+    normalize_percent_encoded_masks(cached_main_body_text_folded)
   end
 
   def get_main_body_text_unfolded # rubocop:disable Naming/AccessorMethodName
     _cache_main_body_text if cached_main_body_text_unfolded.nil?
-    cached_main_body_text_unfolded
+    normalize_percent_encoded_masks(cached_main_body_text_unfolded)
   end
 
   # Returns body text from main text part of email, converted to UTF-8
@@ -114,6 +114,11 @@ module IncomingMessage::MainBody
     # making a tree structure (I don't know of one that is to hand, that
     # works well in this kind of situation, such as with regexps).
     text = folded_quoted_text if collapse_quoted_sections
+    # HTML mail is masked before elinks dumps it, so a placeholder inside an
+    # href comes back percent-encoded (`[email%20address]`). Decode that form
+    # before the help link is inserted. Already-cached messages never get
+    # re-dumped, so this has to happen on the way out as well as on the way in.
+    text = normalize_percent_encoded_masks(text)
     text = MySociety::Format.simplify_angle_bracketed_urls(text)
     text = CGI.escapeHTML(text)
     text = MySociety::Format.make_clickable(text, contract: 1)
@@ -243,6 +248,24 @@ module IncomingMessage::MainBody
     # Compress extra spaces down to save space, and to stop regular expressions
     # breaking in strange extreme cases. e.g. for
     # http://www.whatdotheyknow.com/request/spending_on_consultants
-    text.gsub(/ +/, " ")
+    text = text.gsub(/ +/, " ")
+    normalize_percent_encoded_masks(text)
+  end
+
+  # elinks percent-encodes spaces when it prints a URL. Masking an HTML message
+  # first turns `person@example.com` inside `mailto:` into `[email address]`,
+  # and the dump then stores `[email%20address]`.
+  def normalize_percent_encoded_masks(text)
+    return text if text.blank?
+
+    [_('email address'), _('mobile number')].each do |phrase|
+      ['%2520', '%20'].each do |encoded_space|
+        encoded = "[#{phrase.gsub(' ', encoded_space)}]"
+        next unless encoded.include?(encoded_space) && text.include?(encoded)
+
+        text = text.gsub(encoded) { "[#{phrase}]" }
+      end
+    end
+    text
   end
 end

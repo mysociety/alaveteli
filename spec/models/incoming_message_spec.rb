@@ -1814,6 +1814,30 @@ RSpec.describe IncomingMessage, 'when getting the body of a message for html dis
     expect(incoming_message.get_body_for_html_display).to eq(expected)
   end
 
+  it 'decodes percent-encoded spaces in redacted email placeholders' do
+    body_text = 'there was an [email%20address] here'
+    allow(incoming_message).to receive(:get_main_body_text_folded).
+      and_return(body_text)
+    allow(incoming_message).to receive(:get_main_body_text_unfolded).
+      and_return(body_text)
+
+    expected = '<p>there was an [<a href="/help/officers#mobiles">email ' \
+               'address</a>] here</p>'
+    expect(incoming_message.get_body_for_html_display).to eq(expected)
+  end
+
+  it 'decodes percent-encoded spaces in redacted mobile placeholders' do
+    body_text = 'call [mobile%20number] tomorrow'
+    allow(incoming_message).to receive(:get_main_body_text_folded).
+      and_return(body_text)
+    allow(incoming_message).to receive(:get_main_body_text_unfolded).
+      and_return(body_text)
+
+    expected = '<p>call [<a href="/help/officers#mobiles">mobile ' \
+               'number</a>] tomorrow</p>'
+    expect(incoming_message.get_body_for_html_display).to eq(expected)
+  end
+
   it "interprets single line breaks as <br> tags" do
     body_text = "Hello,\nI am a test message\nWith multiple lines"
     allow(incoming_message).to receive(:get_main_body_text_folded).
