@@ -91,11 +91,11 @@ gem 'acts_as_versioned', mysociety: 'acts_as_versioned', ref: '13e928b'
 gem 'active_model_otp'
 gem 'activejob-unique', '~> 0.5.1'
 gem 'bcrypt', '~> 3.1.22'
-gem 'bootsnap', '~> 1.26.2', require: false
+gem 'bootsnap', '~> 1.27.0', require: false
 gem 'cancancan', '~> 3.7.1'
 gem 'charlock_holmes', '~> 0.7.9'
 gem 'compare-xml', '~> 1.0'
-gem 'dalli', '~> 5.5.0'
+gem 'dalli', '~> 5.5.1'
 gem 'exception_notification', '~> 5.0.1'
 gem 'fancybox-rails', '~> 0.3.0'
 gem 'friendly_id', '~> 5.7.0'
@@ -147,7 +147,7 @@ gem 'drb', '~> 2.3.0'
 gem 'ostruct', '~> 0.6.3'
 gem 'pstore', '~> 0.3.0'
 gem 'rdoc', '~> 8.1.0'
-gem 'uri', '~> 1.1.3'
+gem 'uri', '~> 1.1.4'
 
 # Gems only used by the research export task
 gem 'gender_detector', '~> 2.1.0'
@@ -162,7 +162,7 @@ gem 'globalize', '~> 7.1.3'
 gem 'locale', '~> 2.1.5'
 gem 'unicode', '~> 0.4.4'
 gem 'unidecoder', '~> 1.1.0'
-gem 'money', '~> 7.1.1'
+gem 'money', '~> 7.2.0'
 
 # mime-types 3.0.0 requires Ruby 2.0.0, and _something_ is trying to update it
 gem 'mime-types', '< 4.0.0', require: false
@@ -191,7 +191,7 @@ gem "ollama-ai", "~> 1.3.0"
 
 group :test do
   gem 'fivemat', '~> 1.3.7'
-  gem 'webmock', '~> 5.0.0'
+  gem 'webmock', '~> 5.1.1'
   gem 'simplecov', '~> 1.3.2'
   gem 'simplecov-lcov', '~> 0.9.0'
   gem 'capybara', '~> 3.40.0'
